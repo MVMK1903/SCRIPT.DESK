@@ -9,7 +9,7 @@ const path = require('path'); const { chromium } = require('playwright');
       const wait = ms => new Promise(r => setTimeout(r, ms)); const o = {};
       const els = [{ t: 'h', x: 'INT. HOUSE - DAY' }]; for (let i = 0; i < 60; i++) els.push({ t: 'a', x: 'Nina walks across the room and looks out of the window number ' + i + '.' });
       P = sampleProject(); P.draft = Object.assign(P.draft || {}, { els, tplAsked: true, fmt: 'film' }); go('write'); await wait(700);
-      const R = s => { const e = document.querySelector(s); if (!e || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width } };
+      const R = s => { const e = document.querySelector(s); if (!e) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden' || (!e.offsetParent && cs.position !== 'fixed') || !e.getBoundingClientRect().width) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width } };
       const paper = R('#wrPaper'); o.paperCentre = Math.round((paper.l + paper.r) / 2); o.vw = innerWidth;
       o.sideHidden = !R('.side'); o.scenesHidden = !R('.wr-side'); o.ai = !!R('#wrAI'); o.aiRight = R('#wrAI') && R('#wrAI').l > paper.r;
       o.barAbovePaper = R('.wr-bar').b <= paper.t + 2; o.barW = Math.round(R('.wr-bar').w); o.paperW = Math.round(paper.w);

@@ -2684,6 +2684,28 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 .pf-f textarea{width:100%;min-height:84px;resize:vertical;font:inherit}
 .pf-note{font-size:12.5px;color:var(--muted);margin:2px 0 12px;line-height:1.45}
 @media (max-width:560px){.pf-stats{grid-template-columns:1fr 1fr 1fr}.pf-top{align-items:flex-start}}
+
+/* Write page: more room for the page itself */
+@media (min-width:821px){
+ body.wr-write:not(.wr-focus) .top{display:none}
+ body.wr-write:not(.wr-focus) .wr{padding-top:6px}
+ body.wr-write:not(.wr-focus) .wr-paper{zoom:var(--pz,1);padding-top:calc(var(--u) * .6)}
+ body.wr-write .wr-main .wr-bar,body.wr-write .wr .wr-bar{padding:4px 8px!important;margin:0 0 8px!important;gap:8px}
+ body.wr-write .wr-bar{flex-wrap:nowrap!important}
+ body.wr-write .wr-bar .wr-types{flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+ body.wr-write .wr-bar .wr-stat{position:fixed;left:14px;bottom:8px;margin:0!important;text-align:left!important;font-size:11px;line-height:1.35;opacity:.75;pointer-events:none;z-index:5;max-width:220px}
+ body.wr-write .wr-bar .wr-zoom{display:inline-flex;gap:0;flex:none;border:1px solid var(--line,rgba(128,128,128,.3));border-radius:10px;overflow:hidden}
+ body.wr-write .wr-bar .wr-zoom .btn{border:0;border-radius:0;box-shadow:none;background:transparent;min-height:0;padding:5px 9px}
+ body.wr-write .wr-bar .wr-zoom .btn[aria-pressed=true]{color:var(--accent)!important;font-weight:700;background:var(--accent-soft,rgba(255,138,61,.14))}
+ body.wr-write .wr>.wr-ai{top:var(--wxh-top,70px);max-height:calc(100vh - 110px)}
+ body.wr-write .sbar{flex-wrap:nowrap}
+ body.wr-write .sbar .stabs{flex:0 1 auto}
+ body.wr-write .sbar-r{margin-left:auto;gap:8px;padding:4px 0}
+ body.wr-write .sbar-r .lastnote{display:none}
+ body.wr-write #wrMenuBtn{display:none}
+ body.wr-write .wr-bar .wr-types button{padding-left:8px;padding-right:8px}
+}
+@media (max-width:820px){.wr-zoom{display:none}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -4228,11 +4250,22 @@ R.write=()=>{fmtApply();const D=draft();const hasScript=P.scenes.length>0;
   return {html:head+''+
   `<div class="wr"><aside class="wr-side"><div class="seg wx-side-tabs" role="tablist"><button type="button" data-wrside="scenes" aria-pressed="true">Scenes</button><button type="button" data-wrside="notes" aria-pressed="false">Notes</button></div><div id="wrScenes"></div><div id="wrNotes" hidden></div></aside>
    <div class="wr-main" id="wrMain">${wxToolsHtml()}<div class="wr-bar"><div class="wr-nav"><button type="button" class="btn sm" id="wrMenuBtn" aria-expanded="false">☰ Menu</button><button type="button" class="btn sm" id="wrScBtn" aria-expanded="false">Scenes</button></div><div class="wr-types" role="toolbar" aria-label="Element type">${WKEYS.map((k,i)=>`<button type="button" data-wrt="${k}" aria-pressed="false" title="${WT[k]} (Ctrl+${i+1})">${WT_SHORT[k]}</button>`).join('')}</div>
-     ${fmtSel()}<span class="wr-stat"><span id="wrCount"></span><br><span id="wrSaved"></span></span></div>
+     <span class="wr-zoom" role="group" aria-label="Page size"><button type="button" class="btn sm" data-wrzoom="fit" aria-pressed="true" title="Shrink the page so the whole sheet fits on screen">Fit page</button><button type="button" class="btn sm" data-wrzoom="100" aria-pressed="false" title="Show the page at full size">100%</button></span>${fmtSel()}<span class="wr-stat"><span id="wrCount"></span><br><span id="wrSaved"></span></span></div>
      <div class="wr-paper fmt-${fmtOf()} tpl-${tplEff()}${/[\u0600-\u06FF\u0900-\u0DFF]/.test(JSON.stringify(draft().els.slice(0,120)))?' ind':''}" id="wrPaper" style="${tplVars(tplEff())}"><div class="wr-sheets" id="wrSheets" aria-hidden="true"></div><div class="wr-marks" id="wrMarks" aria-hidden="true"></div><div class="wr-doc" id="wrDoc" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Screenplay"></div></div>
      <p class="wr-hint"><span id="wrHint">Scene heading · Enter → Action · Tab → Action</span><br>Ctrl+1…7 element · Shift+Enter new line · Ctrl+F find · Ctrl+Shift+N note · Ctrl+Z undo · Ctrl+S save</p></div>${wrAIHtml()}</div>`,exp:null}};
 function wxViewRestore(){try{if(localStorage.getItem('scriptdesk.wxView')==='1'){const b=document.querySelector('[data-wxview]');if(b)b.click()}}catch(e){}}
-function wxSetH(){const t=document.querySelector('.wr-main .wx-tools');if(t)document.documentElement.style.setProperty('--wxh',t.offsetHeight+'px')}
+
+const WRZ_KEY='scriptdesk.wrZoom';
+function wrZoomMode(){try{return localStorage.getItem(WRZ_KEY)==='100'?'100':'fit'}catch(e){return 'fit'}}
+function wrZoomApply(){const root=document.documentElement,paper=$('#wrPaper');if(!paper)return;
+  const on=page==='write'&&matchMedia('(min-width:821px)').matches&&!document.body.classList.contains('wr-focus')&&!document.body.classList.contains('wr-tw');
+  const mode=wrZoomMode();document.querySelectorAll('[data-wrzoom]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wrzoom===mode)));
+  if(!on||mode==='100'){root.style.removeProperty('--pz');return}
+  const c=$('#content'),t=document.querySelector('.wr-main .wx-tools'),bar=document.querySelector('.wr-main .wr-bar');if(!c||!bar)return;
+  const W=paper.offsetWidth,pageH=W/8.5*11,avail=innerHeight-c.getBoundingClientRect().top-(t?t.offsetHeight:0)-bar.offsetHeight-22;
+  const z=Math.max(.72,Math.min(1,avail/pageH));root.style.setProperty('--pz',z.toFixed(3));}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wrzoom]');if(!b)return;try{localStorage.setItem(WRZ_KEY,b.dataset.wrzoom)}catch(x){}wrZoomApply()});
+function wxSetH(){const t=document.querySelector('.wr-main .wx-tools');if(t)document.documentElement.style.setProperty('--wxh',t.offsetHeight+'px');wrZoomApply()}
 window.addEventListener('resize',()=>{if(typeof page!=='undefined'&&page==='write')wxSetH()});
 function wrMount(){const d=wrDoc();if(!d)return;wxViewRestore();wxSetH();setTimeout(wxSetH,300);const D=draft();if(!D.tpl&&!D.tplAsked&&['screen','tv'].includes(fmtOf())&&!D.els.some(e=>String(e.x||'').trim()))setTimeout(()=>{if(!$('#ov')&&page==='write')tplPick({start:true})},120);WR.hist=[];WR.redo=[];
   d.innerHTML=(D.els.length?D.els:[{t:'h',x:''}]).map(wrBlockHtml).join('');
@@ -4550,7 +4583,7 @@ function wxSaveView(){try{localStorage.setItem('scriptdesk.wrview',JSON.stringif
 function wxApplyView(){const b=document.body;b.classList.toggle('wr-tw',!!WXV.tw&&page==='write');b.classList.toggle('wr-focus',!!WXV.focus&&page==='write');b.classList.toggle('wr-write',page==='write');b.classList.toggle('pg-max',page!=='home');if(page!=='write')b.classList.remove('wr-scenes');if(page==='home')b.classList.remove('wr-menuopen');b.classList.toggle('wr-mid',!!WXV.mid);
   const d=wrDoc();if(d)d.setAttribute('spellcheck',WXV.spell?'true':'false');
   document.querySelectorAll('[data-wrx]').forEach(x=>{const k=x.dataset.wrx;if(['tw','focus','mid','spell','chk','aichk'].includes(k))x.setAttribute('aria-pressed',WXV[k]?'true':'false')});
-  let ex=$('#wxExit');if(WXV.focus&&page==='write'){if(!ex){ex=document.createElement('button');ex.id='wxExit';ex.className='btn sm wx-exit';ex.textContent='Exit focus';ex.onclick=()=>{WXV.focus=false;wxSaveView();wxApplyView()};document.body.appendChild(ex)}}else if(ex)ex.remove()}
+  let ex=$('#wxExit');if(WXV.focus&&page==='write'){if(!ex){ex=document.createElement('button');ex.id='wxExit';ex.className='btn sm wx-exit';ex.textContent='Exit focus';ex.onclick=()=>{WXV.focus=false;wxSaveView();wxApplyView()};document.body.appendChild(ex)}}else if(ex)ex.remove();wrZoomApply()}
 function wxCurOrLast(){let b=wrCur();const d=wrDoc();if(!b&&d){b=d.lastElementChild;placeCaret(b)}return b}
 /* --- Script notes --- */
 function wxNote(b){b=b||wxCurOrLast();if(!b)return;const cur=b.dataset.note||'';const no=wxSceneNoOf(b);

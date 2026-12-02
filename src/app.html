@@ -6555,7 +6555,7 @@ const sectionOf=id=>SECTIONS.find(m=>m.tabs.some(t=>t[0]===id)||(m.extra||[]).in
 const secTabs=m=>m.tabs.filter(t=>{const g=PG[t[0]];return g&&!(g.hide&&g.hide())});
 function lastTabs(){try{return JSON.parse(localStorage.getItem('scriptdesk.lastTab')||'{}')||{}}catch(e){return {}}}
 function rememberTab(){const m=sectionOf(page);if(!m)return;if(P&&page!=='home'&&page!=='tasks'){try{localStorage.setItem('scriptdesk.lastPage',page)}catch(e){}}const o=lastTabs();if(o[m.id]===page)return;o[m.id]=page;try{localStorage.setItem('scriptdesk.lastTab',JSON.stringify(o))}catch(e){}}
-function secTarget(sid){const m=SECTIONS.find(x=>x.id===sid);if(!m)return sid;const tabs=secTabs(m);if(sectionOf(page)===m)return page;const last=lastTabs()[m.id];return tabs.some(t=>t[0]===last)?last:(tabs[0]||m.tabs[0])[0]}
+function secTarget(sid){if(sid==='home')return 'home';const m=SECTIONS.find(x=>x.id===sid);if(!m)return sid;const tabs=secTabs(m);if(sectionOf(page)===m)return page;const last=lastTabs()[m.id];return tabs.some(t=>t[0]===last)?last:(tabs[0]||m.tabs[0])[0]}
 function syncStabs(){const el=document.getElementById('stabs');if(!el)return;const m=P?sectionOf(page):null;const tabs=m?secTabs(m):[];
   if(!m||tabs.length<2){el.innerHTML='';return}
   el.innerHTML=`<div class="mtabs" role="tablist" aria-label="${esc(m.label)}" style="--sc:${m.c}"><span class="msec"><i class="ic-b" aria-hidden="true"><i class="ic i-${esc(tabs[0][0])}"></i></i>${esc(m.label)}</span>${tabs.map(t=>`<button type="button" role="tab" data-mtab="${t[0]}" aria-selected="${t[0]===page}" class="${t[0]===page?'on':''}">${esc(t[1])}</button>`).join('')}</div>`;

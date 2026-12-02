@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-Zuk/nKH1PePmqk6HNZnoKtPQ+GP6TD+VQzoslnppBL0=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-LfheQMz/zBJgi/E70xOslC0Or+oEjK2zJ6ci4/VLdyk=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2725,6 +2725,15 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
  body.wr-write .wr-bar .wr-types button{padding-left:8px;padding-right:8px}
 }
 @media (max-width:820px){.wr-zoom{display:none}}
+@media (min-width:821px){
+ body:has(#content .a4w) .top,body:has(#content .fs-main) .top{display:none}
+ #content .a4w{overflow-x:visible}
+ #content .a4w .a4{zoom:var(--az,1)}
+ .a4-zoom{display:inline-flex;gap:0;margin:0 0 6px;border:1px solid var(--line,rgba(128,128,128,.3));border-radius:10px;overflow:hidden;position:sticky;top:0;z-index:5;background:var(--bg)}
+ .a4-zoom .btn{border:0;border-radius:0;box-shadow:none;background:transparent;min-height:0;padding:5px 9px}
+ .a4-zoom .btn[aria-pressed=true]{color:var(--accent)!important;font-weight:700;background:var(--accent-soft,rgba(255,138,61,.14))}
+}
+@media (max-width:820px){.a4-zoom{display:none}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -4283,7 +4292,17 @@ function wrZoomApply(){const root=document.documentElement,paper=$('#wrPaper');i
   const c=$('#content'),t=document.querySelector('.wr-main .wx-tools'),bar=document.querySelector('.wr-main .wr-bar');if(!c||!bar)return;
   const W=paper.offsetWidth,pageH=W/8.5*11,avail=innerHeight-c.getBoundingClientRect().top-(t?t.offsetHeight:0)-bar.offsetHeight-22;
   const z=Math.max(.72,Math.min(1,avail/pageH));root.style.setProperty('--pz',z.toFixed(3));}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wrzoom]');if(!b)return;try{localStorage.setItem(WRZ_KEY,b.dataset.wrzoom)}catch(x){}wrZoomApply()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-wrzoom]');if(!b)return;try{localStorage.setItem(WRZ_KEY,b.dataset.wrzoom)}catch(x){}wrZoomApply();docFitApply()});
+function docFitApply(){const root=document.documentElement,w=document.querySelector('#content .a4w'),a4=w&&w.querySelector('.a4');
+  const wide=matchMedia('(min-width:821px)').matches;
+  if(!a4||!wide){root.style.removeProperty('--az');document.querySelectorAll('.a4-zoom').forEach(x=>x.remove());return}
+  if(!w.previousElementSibling||!w.previousElementSibling.classList.contains('a4-zoom')){const z=document.createElement('div');z.className='a4-zoom wr-zoom';z.setAttribute('role','group');z.setAttribute('aria-label','Page size');z.innerHTML='<button type="button" class="btn sm" data-wrzoom="fit" title="Shrink the sheet so the whole page fits on screen">Fit page</button><button type="button" class="btn sm" data-wrzoom="100" title="Show the sheet at full size">100%</button>';w.parentNode.insertBefore(z,w)}
+  const mode=wrZoomMode();document.querySelectorAll('.a4-zoom [data-wrzoom]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.wrzoom===mode)));
+  if(mode==='100'){root.style.removeProperty('--az');return}
+  const c=$('#content'),zb=w.previousElementSibling,top=w.getBoundingClientRect().top-(c?c.scrollTop*0:0);
+  const avail=innerHeight-Math.max(0,Math.min(top,innerHeight*.5))-20,h=Math.max(1123,a4.scrollHeight/(parseFloat(getComputedStyle(a4).zoom)||1));
+  root.style.setProperty('--az',Math.max(.72,Math.min(1,avail/h)).toFixed(3))}
+(function(){let q=0;const run=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(docFitApply)};const c=document.getElementById('content');if(c)new MutationObserver(run).observe(c,{childList:true});addEventListener('resize',run)})();
 function wxSetH(){const t=document.querySelector('.wr-main .wx-tools');if(t)document.documentElement.style.setProperty('--wxh',t.offsetHeight+'px');wrZoomApply()}
 window.addEventListener('resize',()=>{if(typeof page!=='undefined'&&page==='write')wxSetH()});
 function wrMount(){const d=wrDoc();if(!d)return;wxViewRestore();wxSetH();setTimeout(wxSetH,300);const D=draft();if(!D.tpl&&!D.tplAsked&&['screen','tv'].includes(fmtOf())&&!D.els.some(e=>String(e.x||'').trim()))setTimeout(()=>{if(!$('#ov')&&page==='write')tplPick({start:true})},120);WR.hist=[];WR.redo=[];

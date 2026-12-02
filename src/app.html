@@ -2875,7 +2875,10 @@ const isNight=s=>/NIGHT|MIDNIGHT/.test(U(s.time));
 const NIGHTISH=/NIGHT|DUSK|EVENING|EVNG|\bEVE\b/i;/* evening and its short forms read as night in colours and counts */
 const A=id=>P.artists.find(a=>a.id===id);
 const aName=id=>{const a=A(id);return a?a.name:''};
-function findArtist(n){const k=norm(n);if(!k)return null;return P.artists.find(a=>norm(a.name)===k||(a.aliases||[]).some(x=>norm(x)===k))||null}
+const nkey=n=>norm(n).replace(/ /g,'');
+/* "J.P SINGH", "J. P SINGH" and "JP SINGH" are one person: if no exact match, match with the spaces and dots ignored */
+function findArtist(n){const k=norm(n);if(!k)return null;const ex=P.artists.find(a=>norm(a.name)===k||(a.aliases||[]).some(x=>norm(x)===k));if(ex)return ex;
+  const q=nkey(n);return q.length>=4?P.artists.find(a=>nkey(a.name)===q||(a.aliases||[]).some(x=>nkey(x)===q))||null:null}
 function addArtist(name,tier,flag){const a={id:uid(),name:U(name).replace(/\s+/g,' '),aliases:[],designation:'',tier:tier||'Secondary',actor:'',phone:'',flag:flag||''};P.artists.push(a);dirty.meta=true;return a}
 function cleanCastName(n){return U(String(n||'').replace(/\(.*?\)/g,' ').replace(/\s+(ON|OVER|THROUGH|IN|FROM)\s+(THE\s+|A\s+)?(PHONE|MOBILE|CELL|CELLPHONE|SCREEN|TV|LAPTOP|RADIO|SPEAKER|VIDEO CALL|CALL|INTERCOM)\b.*$/i,'').replace(/\s*[-–:]\s*(V\.?O\.?|O\.?S\.?|ON PHONE|ON MOBILE)$/i,'').replace(/\s+/g,' ').trim())}
 function namesToIds(list,flag){const ids=[];list.forEach(n=>{n=cleanCastName(n);if(!n||!looksLikeName(n))return;let a=findArtist(n);if(!a)a=addArtist(n,'Secondary',flag||'');if(!ids.includes(a.id))ids.push(a.id)});return ids}
@@ -3144,7 +3147,7 @@ function applyLessons(k,list){const L=((P&&P.lessons)||[]).filter(x=>x.k===k);if
 function lessonsText(){const L=((P&&P.lessons)||[]).slice(0,40);if(!L.length)return '';
   return 'The user corrected earlier results for this film. Follow these corrections in every scene: '+L.map(x=>x.to?`write "${x.from}" as "${x.to}" (${LISTS[x.k]})`:`never list "${x.from}" under ${LISTS[x.k]}`).join('; ')+'.'}
 function rosterText(){return P.artists.map(a=>a.name+(a.aliases&&a.aliases.length?' (also: '+a.aliases.join(', ')+')':'')).join('; ')||'none yet'}
-async function aiCast(){const cnt={};P.scenes.forEach(s=>(s.cues||[]).filter(looksLikeName).forEach(c=>cnt[c]=(cnt[c]||0)+1));
+async function aiCast(){const cnt={},canon={};P.scenes.forEach(s=>(s.cues||[]).filter(looksLikeName).forEach(c=>{const k=nkey(c)||c;const n=canon[k]||(canon[k]=c);cnt[n]=(cnt[n]||0)+1}));
   const cands=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,150).map(([n,c])=>n+' ('+c+' scenes)').join('\n')||'(no character cues detected — find the characters from the text)';
   const sample=cutBytes(P.scenes.map(s=>'SCENE '+s.no+' '+eff(s)+' '+s.loc+'\n'+s.text).join('\n\n'),Math.min(70000,aiBudget()*0.8));
   const r=await ask(`You are a production coordinator on an Indian film. Build the CHARACTER LIST for this screenplay. The script may be in English, Telugu, Tinglish (Telugu in Roman letters), Hindi or another language, in any format.
@@ -7899,9 +7902,24 @@ async function aiCall(prompt,opts){opts=opts||{};const c=aiCfg();if(poolOn(c)){i
     throw e}}}
 const anthropicCall=aiCall;
 function parseLooseJSON(t){try{return JSON.parse(t)}catch(e){}const f=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(f){try{return JSON.parse(f[1])}catch(e){}}
-  const a=[t.indexOf('{'),t.indexOf('[')].filter(i=>i>=0);const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a.length&&Math.min(...a)<b){try{return JSON.parse(t.slice(Math.min(...a),b+1))}catch(e){}}throw {code:'invalid_json',text:t}}
+  const a=[t.indexOf('{'),t.indexOf('[')].filter(i=>i>=0);const b=Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'));if(a.length&&Math.min(...a)<b){try{return JSON.parse(t.slice(Math.min(...a),b+1))}catch(e){}}const rp=repairJSON(t);if(rp!==null)return rp;throw {code:'invalid_json',text:t}}
+/* A free model often adds a trailing comma or stops mid-reply. Close what is open and keep every complete item, so one slip does not lose the whole batch. */
+function repairJSON(t){let s=String(t||'');const a=[s.indexOf('{'),s.indexOf('[')].filter(i=>i>=0);if(!a.length)return null;s=s.slice(Math.min(...a)).replace(/,\s*([}\]])/g,'$1');
+  const close=x=>{const st=[];let q=false,e=false;for(const ch of x){if(q){if(e)e=false;else if(ch==='\\')e=true;else if(ch==='"')q=false;continue}if(ch==='"')q=true;else if(ch==='{'||ch==='[')st.push(ch);else if(ch==='}'||ch===']')st.pop()}
+    let o=x+(q?'"':'');o=o.replace(/[\s,:]+$/,'');return o+st.reverse().map(c=>c==='{'?'}':']').join('')};
+  const tryP=x=>{try{return {v:JSON.parse(x)}}catch(e){return null}};let r=tryP(s);if(r)return r.v;
+  /* cut off mid-item: keep only whole items. Find the commas that separate the items of the first list, and stop after the last whole one */
+  {const st=[];let q=false,e=false,d0=-1;const cm=[];for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(e)e=false;else if(ch==='\\')e=true;else if(ch==='"')q=false;continue}
+    if(ch==='"')q=true;else if(ch==='{'||ch==='['){st.push(ch);if(ch==='['&&d0<0)d0=st.length}else if(ch==='}'||ch===']')st.pop();else if(ch===','&&d0>0&&st.length===d0)cm.push(i)}
+    if(!/[}\]]\s*$/.test(s)||st.length){for(let k=cm.length-1;k>=0;k--){r=tryP(close(s.slice(0,cm[k])));if(r)return r.v}}
+    else{r=tryP(close(s));if(r)return r.v}}
+  return null}
 function standaloneSampler(){const f=(p,o)=>aiCall(typeof p==='string'?p:p.map(m=>m.content).join('\n\n'),o);
-  f.json=async(p,o)=>{const r=await aiCall((typeof p==='string'?p:p.map(m=>m.content).join('\n\n'))+'\n\nYour reply will be machine-parsed: reply with the JSON only, in valid json.',Object.assign({},o,{json:true}));if(r.truncated)throw {code:'invalid_json',text:r.text};return parseLooseJSON(r.text)};
+  f.json=async(p,o)=>{const base=(typeof p==='string'?p:p.map(m=>m.content).join('\n\n'))+'\n\nYour reply will be machine-parsed: reply with the JSON only, in valid json.';let last;
+    for(let i=0;i<2;i++){const r=await aiCall(i?base+'\n\nYour last reply could not be read (it was cut off or not valid JSON). Reply again with ONLY the JSON, no notes, no code fences, and keep it as short as the task allows.':base,Object.assign({},o,{json:true}));
+      if(!r.truncated){try{return parseLooseJSON(r.text)}catch(e){last=e;continue}}
+      last={code:'invalid_json',text:r.text};if(i===1){const part=repairJSON(r.text);if(part!==null)return part}}
+    throw last};
   f.limits=async()=>({maxPromptBytes:262144,images:{maxCount:4,maxInputBytes:20000000,mediaTypes:['image/jpeg','image/png']}});return f}
 function refreshAI(){if(aiReady()){AI.sample=standaloneSampler();AI.limits={images:{maxCount:4}}}else{AI.sample=null;AI.limits=null}syncTop()}
 async function listModels(c){const prov=c.provider,p=PROVIDERS[prov],key=c.keys[prov]||'',base=(c.base[prov]||p.base).replace(/\/+$/,'');let r;

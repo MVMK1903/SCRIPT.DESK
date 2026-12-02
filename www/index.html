@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-keV5keXem58f/ZKcY0uAMfU9aURKeDxU0dRkfatyVXs=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-4oFJIHxPGWRRA0Rn0nrtkjJ1ougjP+OiBIyKnvt4lEE=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-public" content="1">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2861,7 +2861,7 @@ async function openEncBackup(env){if(!env||env.scriptdesk!=='enc1')throw new Err
   askPass('Open encrypted backup','Passphrase for this file',async pass=>{try{const j=JSON.parse(await envOpen(env,pass));const p=upgrade(j);if(!Array.isArray(p.scenes))throw 0;p.id=uid();P=p;P.updated=Date.now();touch(P.scenes.map(s=>s.id));closeModal();page='slo';render();toast('Backup opened as a new project.')}catch(e){toast('Wrong passphrase, or the file is damaged.')}})}
 
 function toast(m,ms){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)},ms||3800)}
-function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]')&&loadScript.done[src])return res();const s=document.createElement('script');s.src=src;s.onload=()=>{loadScript.done[src]=1;res()};s.onerror=()=>rej(new Error('Could not load a required component. Check your connection and try again.'));document.head.appendChild(s)})}
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]')&&loadScript.done[src])return res();const s=document.createElement('script');s.src=src;s.onload=()=>{loadScript.done[src]=1;if(src===CDN.jspdf)sdPatchPdf();res()};s.onerror=()=>rej(new Error('Could not load a required component. Check your connection and try again.'));document.head.appendChild(s)})}
 loadScript.done={};
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)>3)return 9;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function natKey(no){const m=String(no||'').match(/(\d+)\s*([A-Z]?)/i);return m?(+m[1])*100+(m[2]?m[2].toUpperCase().charCodeAt(0)-64:0):999999}
@@ -5484,7 +5484,7 @@ function wmApply(doc,o){const text=wmText(o);if(!text)return;const c=WM_COL[o.co
     else{const fs=o.pos==='center'?fit(W*0.8,64):Math.max(9,16*k);doc.setFontSize(fs);const m=30,X={center:W/2,top:W/2,bottom:W/2,tl:m,bl:m,tr:W-m,br:W-m}[o.pos],Y={center:H/2+fs*0.35,top:m+fs*0.6,bottom:H-m+fs*0.2,tl:m+fs*0.6,tr:m+fs*0.6,bl:H-m+fs*0.2,br:H-m+fs*0.2}[o.pos];
       doc.text(text,X,Y,{align:['tl','bl'].includes(o.pos)?'left':['tr','br'].includes(o.pos)?'right':'center'})}
     doc.restoreGraphicsState()}doc.setTextColor(0,0,0)}
-async function pdfOut(doc){const o=await wmAsk();if(o===null){toast('Download cancelled.');return null}if(o)wmApply(doc,o);return doc.output('arraybuffer')}
+async function pdfOut(doc){const o=await wmAsk();if(o===null){toast('Download cancelled.');return null}if(o)wmApply(doc,o);sdPdfStamp(doc);return doc.output('arraybuffer')}
 function wmSettings(){const o=wmPrefs();o.ask=true;wmSave(o);toast('ScriptDesk will ask about the watermark at your next PDF download.')}
 
 /* ================= Motion (v2.5): ripples, staggered reveals, exits, tab indicator ================= */
@@ -7287,7 +7287,20 @@ function openSceneCheck(fresh){const sc=P.scenes;const warn=s=>[!s.loc&&'no loca
   <div class="modal-f"><span class="small muted" style="margin-right:auto">${AI.sample?'The breakdown takes a few minutes for a full script.':'AI is off in this view. Reports will fill in as you type.'}</span><button class="btn" data-close>${fresh?'Later':'Done'}</button>${AI.sample?`<button class="btn pri" data-act="startBreakdown">Start AI breakdown</button>`:''}</div>`)}
 
 /* ================= Export ================= */
-async function saveFile(filename,data){if(data==null)return;try{DISK.exportCopy(filename,data)}catch(e){}if(STANDALONE){try{await standaloneSave(filename,data)}catch(e){if(!(e&&e.name==='AbortError'))toast('The file could not be saved. Try again.')}return}const dl=await capDownloads();if(!dl){toast('Downloads are not available in this view.');return}
+/* ScriptDesk mark: every PDF, Excel, script file and email carries it. There is no setting to turn it off. */
+const SD_MARK='Made with ScriptDesk';
+function sdPdfStamp(doc){if(!doc||doc._sdStamped)return;doc._sdStamped=1;try{const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();doc.saveGraphicsState();
+  doc.setGState(new doc.GState({opacity:.07}));doc.setTextColor(90,90,90);doc.setFont('helvetica','bold');const a=Math.atan2(H,W);doc.setFontSize(Math.min(70,W/6));const w=doc.getTextWidth('ScriptDesk');doc.text('ScriptDesk',W/2-Math.cos(a)*w/2,H/2+Math.sin(a)*w/2,{angle:a*180/Math.PI});
+  doc.setGState(new doc.GState({opacity:.75}));doc.setFontSize(8);doc.setFont('helvetica','normal');doc.text(SD_MARK,W/2,H-12,{align:'center'});doc.restoreGraphicsState()}doc.setTextColor(0,0,0)}catch(e){}}
+function sdPatchPdf(){try{const J=window.jspdf&&window.jspdf.jsPDF;if(!J||J._sd)return;
+  const W=function(...a){const d=new J(...a);const o=d.output.bind(d),sv=d.save.bind(d);d.output=function(...x){sdPdfStamp(d);return o(...x)};d.save=function(...x){sdPdfStamp(d);return sv(...x)};return d};
+  W.prototype=J.prototype;Object.assign(W,J);W._sd=1;window.jspdf.jsPDF=W}catch(e){}}
+function xlsxOut(wb){try{wb.Props=Object.assign({},wb.Props,{Comments:SD_MARK});(wb.SheetNames||[]).forEach(n=>{const ws=wb.Sheets[n];if(ws)XLSX.utils.sheet_add_aoa(ws,[[''],[SD_MARK]],{origin:-1})})}catch(e){}return XLSX.write(wb,{bookType:'xlsx',type:'array'})}
+function sdMarkFile(fn,data){const ext=String(fn).split('.').pop().toLowerCase();if(!/^(txt|fdx|fountain)$/.test(ext)||/backup-codes/i.test(fn))return data;
+  const u8=data instanceof Uint8Array;if(!u8&&typeof data!=='string')return data;let t=u8?new TextDecoder().decode(data):data;if(t.indexOf(SD_MARK)>=0)return data;
+  t+=ext==='fdx'?'\n<!-- '+SD_MARK+' -->\n':ext==='fountain'?'\n\n[['+SD_MARK+']]\n':'\n\n— '+SD_MARK+' —\n';return u8?new TextEncoder().encode(t):t}
+function sdMsg(m){return (m?m+'\n\n':'')+'— '+SD_MARK}
+async function saveFile(filename,data){if(data==null)return;data=sdMarkFile(filename,data);try{DISK.exportCopy(filename,data)}catch(e){}if(STANDALONE){try{await standaloneSave(filename,data)}catch(e){if(!(e&&e.name==='AbortError'))toast('The file could not be saved. Try again.')}return}const dl=await capDownloads();if(!dl){toast('Downloads are not available in this view.');return}
   try{await dl.save({filename,data});toast('Saved '+filename)}catch(e){const c=e&&e.code;if(c==='declined')return;if(c==='rate_limited')toast('A save prompt is already open.');else if(c==='rejected_extension'||c==='extension_not_enabled')toast('This file type cannot be saved in this view.');else toast('The file could not be saved. Try again.')}}
 function mimeOf(n){return ({xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pdf:'application/pdf',json:'application/json',txt:'text/plain',fdx:'application/xml',fountain:'text/plain',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',csv:'text/csv',zip:'application/zip'})[String(n).split('.').pop().toLowerCase()]||'application/octet-stream'}
 /* Saving outside Claude: phone apps hand the file to the share sheet, the Windows / Mac app and browsers show the normal save prompt. */
@@ -7299,7 +7312,7 @@ async function standaloneSave(filename,data){const blob=data instanceof Blob?dat
 let _dl;async function capDownloads(){if(_dl!==undefined)return _dl;try{_dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){_dl=null}return _dl}
 function fname(rep,ext){return `${(P.title||'film').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')}_${rep.replace(/[^\w]+/g,'_')}.${ext}`}
 async function exportPage(kind){if(!P||!lastExp){toast('Open a report first.');return}const name=PG[page]?PG[page].t:'Report';
-  try{if(kind==='xlsx'){await loadXlsx();const wb=XLSX.utils.book_new();lastExp.sheets.forEach(sh=>addSheet(wb,sh,name,DOC_CLASSIC.includes(page)));await saveFile(fname(name,'xlsx'),XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
+  try{if(kind==='xlsx'){await loadXlsx();const wb=XLSX.utils.book_new();lastExp.sheets.forEach(sh=>addSheet(wb,sh,name,DOC_CLASSIC.includes(page)));await saveFile(fname(name,'xlsx'),xlsxOut(wb))}
     else{const pdf=await buildPdf(name,lastExp,DOC_CLASSIC.includes(page));await saveFile(fname(name,'pdf'),await pdfOut(pdf))}}catch(e){toast((e&&e.message)||'Export failed. Try again.')}}
 
 /* ================= Script book: read the finished script as a bound book ================= */
@@ -7467,19 +7480,19 @@ async function mailSetup(){if(!window.sdMail)return;const box=$('#mSetup'),hint=
   $('#mSave').onclick=async()=>{const r=await window.sdMail.save($('#mKey').value,$('#mFrom').value);if(r&&r.error){toast(r.error);return}toast('Email is set up.');mailSetup()}}
 async function sendMail(){const to=$('#mTo').value.split(/[,;\s]+/).filter(Boolean);if(!to.length||to.some(x=>!MAIL_RE.test(x))){toast('Enter a valid email address.');return}
   const sub=$('#mSub').value.trim(),msg=$('#mMsg').value.trim(),kind=$('#mFmt').value,name=PG[page]?PG[page].t:'Report',btn=$('#mGo');btn.disabled=true;btn.textContent='Preparing…';
-  try{let fn,data;if(kind==='xlsx'){await loadXlsx();const wb=XLSX.utils.book_new();lastExp.sheets.forEach(sh=>addSheet(wb,sh,name,DOC_CLASSIC.includes(page)));fn=fname(name,'xlsx');data=XLSX.write(wb,{bookType:'xlsx',type:'array'})}
+  try{let fn,data;if(kind==='xlsx'){await loadXlsx();const wb=XLSX.utils.book_new();lastExp.sheets.forEach(sh=>addSheet(wb,sh,name,DOC_CLASSIC.includes(page)));fn=fname(name,'xlsx');data=xlsxOut(wb)}
     else{const pdf=await buildPdf(name,lastExp,DOC_CLASSIC.includes(page));fn=fname(name,'pdf');
       const wo=Object.assign(wmPrefs(),{on:$('#mWmOn').checked,text:$('#mWmT').value,pos:$('#mWmP').value,date:$('#mWmD').checked});
       if(wo.on&&!wmText(wo)){toast('Type the watermark text, or untick the watermark.');btn.disabled=false;btn.textContent='Send';return}
       if(wo.on)wmApply(pdf,wo);data=pdf.output('arraybuffer')}
     lsSet('mailTo',to.join(', '));
-    if(window.sdMail&&MAILCFG&&(MAILCFG.has||MAILCFG.gmail)){btn.textContent='Sending…';const r=await window.sdMail.send({to,subject:sub,text:msg,filename:fn,b64:b64(data)});
+    if(window.sdMail&&MAILCFG&&(MAILCFG.has||MAILCFG.gmail)){btn.textContent='Sending…';const r=await window.sdMail.send({to,subject:sub,text:sdMsg(msg),filename:fn,b64:b64(data)});
       if(r&&r.ok){closeModal();toast('Sent to '+to.join(', '));return}
       toast((r&&r.error)||'The email could not be sent.');btn.disabled=false;btn.textContent='Send';return}
     const blob=new Blob([data],{type:mimeOf(fn)});const file=new File([blob],fn,{type:blob.type});
-    if(!NATIVE&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:sub,text:msg});closeModal();return}catch(e){if(e&&e.name==='AbortError'){btn.disabled=false;btn.textContent='Send';return}}}
+    if(!NATIVE&&/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:sub,text:sdMsg(msg)});closeModal();return}catch(e){if(e&&e.name==='AbortError'){btn.disabled=false;btn.textContent='Send';return}}}
     await saveFile(fn,data);
-    const body=(msg?msg+'\n\n':'')+'Attachment: '+fn+' (attach the saved file before sending)';
+    const body=sdMsg(msg)+'\n\nAttachment: '+fn+' (attach the saved file before sending)';
     const a=document.createElement('a');a.href='mailto:'+to.map(encodeURIComponent).join(',')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
     closeModal();toast('Mail opened. Attach '+fn+' and send.')}
   catch(e){toast((e&&e.message)||'Could not prepare the email.');btn.disabled=false;btn.textContent='Send'}}
@@ -7487,7 +7500,7 @@ async function exportAll(){if(!P)return;try{await loadXlsx();const wb=XLSX.utils
   const jobs=[['slo'],['sloLoc'],['sloArt'],['sloFight','fmode','fight'],['sloFight','fmode','song'],['locations'],['artists'],['locScenes'],['artScenes'],['breakdown'],['special','spmode','item'],['special','spmode','scene'],['costume','cmode','scene'],['costume','cmode','artist'],['artprops','apmode','overall'],['artprops','apmode','scene'],['profiles'],['structure'],['shots'],['sched'],['order','oday','all'],['dood'],['gear','gmode','script'],['gear','gmode','needs'],['gear','gmode','scenes'],['gear','gmode','list'],['gear','gmode','move'],['scenic'],['budget','bmode','sheet'],['budget','bmode','track'],['budget','bmode','rates'],['budget','bmode','rules']];
   try{if(P.changes&&P.changes.length)addSheet(wb,{name:'Change history',cols:[{h:'Date & time',w:22},{h:'Sheet',w:28},{h:'Change',w:80}],rows:P.changes.map(c=>[fmtWhen(c.at),c.sheet,c.what])},'Change history',false);
     jobs.forEach(([id,k,v])=>{if(k)VIEW[k]=v;const r=R[id]();((r&&r.exp)?r.exp.sheets:[]).forEach(sh=>addSheet(wb,(k==='cmode'&&v==='artist')?Object.assign({},sh,{name:'Costume - artist-wise'}):sh,PG[id].t,DOC_CLASSIC.includes(id)))})}finally{Object.keys(VIEW).forEach(k=>delete VIEW[k]);Object.assign(VIEW,saved)}
-  await saveFile(fname('All reports','xlsx'),XLSX.write(wb,{bookType:'xlsx',type:'array'}))}catch(e){toast((e&&e.message)||'Export failed. Try again.')}}
+  await saveFile(fname('All reports','xlsx'),xlsxOut(wb))}catch(e){toast((e&&e.message)||'Export failed. Try again.')}}
 let XLSX_STYLED=false;
 async function loadXlsx(){if(window.XLSX)return;try{await loadScript(CDN.xlsxStyle);XLSX_STYLED=true}catch(e){await loadScript(CDN.xlsx);XLSX_STYLED=false}}
 const XL_FILL={eff:'9DC3E6',loc:'FFE699',desc:'DDEBF7','':'D9D9D9'};

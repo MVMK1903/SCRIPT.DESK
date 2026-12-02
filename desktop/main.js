@@ -301,7 +301,8 @@ ipcMain.handle('sd:mail:send', async (e, m) => {
   if (!to.length || to.some(x => !MAIL_RE.test(x))) return { error: 'Enter a valid email address.' };
   const b64 = String(m.b64 || ''); if (!b64 || b64.length > 30 * 1024 * 1024) return { error: 'The file is empty or too large to email.' };
   const filename = String(m.filename || 'report').replace(/[^\w.\- ]+/g, '_').slice(0, 120);
-  const text = String(m.text || '').slice(0, 5000);
+  let text = String(m.text || '').slice(0, 5000);
+  if (!/Made with ScriptDesk/.test(text)) text = (text ? text + '\n\n' : '') + '— Made with ScriptDesk';
   // Rate limit, then ask the person in a window the page cannot reach or click for it.
   const now = Date.now(); MAIL_SENDS.splice(0, MAIL_SENDS.length, ...MAIL_SENDS.filter((t) => now - t < 60000));
   if (MAIL_SENDS.length >= 5) return { error: 'Too many emails in a minute. Wait a moment and try again.' };

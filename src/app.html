@@ -2860,6 +2860,36 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look] .wr-scr button[aria-current="true"] span,:root[data-look] .wr-scr button.on span,:root[data-look] .wr-scr button[aria-pressed="true"] span{color:var(--fg)!important}
 :root[data-look] .shotcard .sc-h .small,:root[data-look] .shotcard .sc-h .faint{color:#4d4739!important}
 :root[data-look] .shotcard .sc-h .eff-d{color:#6e4300!important}
+/* Design pass: calmer hierarchy - stat strips, flat rail, quiet tables, sentence-case labels */
+:root[data-look] .hx-eye{text-transform:none!important;letter-spacing:0!important;font:500 13px/1.2 inherit!important;color:var(--muted)!important}
+:root[data-look] .hx-goto{display:none!important}
+:root[data-look] .hx-stats{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))!important;gap:0!important;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--rx);overflow:hidden}
+:root[data-look] .hx-stat{background:transparent!important;border:0!important;border-top:0!important;border-radius:0!important;box-shadow:none!important;padding:16px 20px!important;border-left:1px solid var(--line)!important;display:flex;flex-direction:column-reverse;gap:4px}
+:root[data-look] .hx-stat:first-child{border-left:0!important}
+:root[data-look] .hx-stat b{font:700 30px/1 var(--f-display)!important;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+:root[data-look] .hx-stat span{font-size:12.5px;color:var(--muted);font-weight:500}
+:root[data-look] .hx-cols{align-items:start!important}
+:root[data-look] .hx-card,:root[data-look] .hx-tile{border-radius:var(--rx)!important;box-shadow:none!important}
+:root[data-look] .hx-tile{transition:border-color .15s ease,background .15s ease}
+:root[data-look] .hx-tile:hover{border-color:var(--sc,var(--accent))!important}
+:root[data-look] .hx-chg{display:flex;flex-direction:column;gap:2px;margin:10px 0 14px;padding:2px 0 2px 12px;border-left:2px solid var(--accent);font-size:13.5px;color:var(--fg)}
+:root[data-look] .hx-chg .when{font-size:12px;color:var(--muted)!important}
+:root[data-look] .hx-h2{font:600 15px/1.2 inherit;color:var(--fg);margin-top:28px}
+:root[data-look] .stats{gap:0!important;display:inline-flex!important;flex-wrap:wrap;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--rx);overflow:hidden}
+:root[data-look] .stat{padding:10px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column-reverse;gap:3px}
+:root[data-look] .stat:first-child{border-left:0}
+:root[data-look] .stat b{font:700 24px/1 var(--f-display)!important}
+:root[data-look] .stat span{font-size:12px;color:var(--muted);font-weight:500}
+:root[data-look] .tw .t thead th,:root[data-look] .tw .t thead th.c-loc,:root[data-look] .tw .t thead th.c-eff{background:var(--bg-2)!important;color:var(--muted)!important;font:600 11.5px/1.2 inherit!important;letter-spacing:.03em!important;text-transform:none!important;border-bottom:1px solid var(--line)!important;padding-top:11px;padding-bottom:11px}
+:root[data-look] .tw .t tbody tr{transition:background .12s ease}
+:root[data-look] .tw .t tbody tr:hover td{background:color-mix(in srgb,var(--accent) 7%,transparent)!important}
+:root[data-look] .tw .t tbody td{border-bottom:1px solid var(--line)}
+:root[data-look] .tw .t tbody tr:last-child td{border-bottom:0}
+:root[data-look] .t select.mini{border-color:transparent!important;background-color:transparent!important;box-shadow:none!important;color:var(--muted)}
+:root[data-look] .t tr:hover select.mini,:root[data-look] .t select.mini:focus{border-color:var(--line)!important;background-color:var(--bg)!important}
+:root[data-look] .tt-tb{margin:12px 0 10px}
+:root[data-look="savera"][data-theme] .tw,:root[data-look="savera"][data-theme] .card{border-radius:var(--rx)!important;box-shadow:none!important}
+:root[data-look="savera"][data-theme] body:not(.pg-max) .side{margin:0!important;border-radius:0!important;border:0!important;border-right:1px solid var(--line)!important;box-shadow:none!important;background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-LfheQMz/zBJgi/E70xOslC0Or+oEjK2zJ6ci4/VLdyk=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-qldYlEVzAf1UdY+RG9PsvkfTxYzxVnlSdmFEpyHWe2U=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2015,13 +2015,26 @@ table.t{border-radius:10px!important;box-shadow:0 0 0 1px var(--hair,#ffffff1f)!
  body.wr-write:not(.wr-focus) .wr{padding-top:14px}
  body.wr-write .wr>.wr-side,body.wr-write .wr>.wr-ai{top:70px}
 }
-.wr-ai h3{margin:0;font:700 14px/1.2 var(--f-ui)}
-.wa-cur{font-size:12px;color:var(--muted);padding:8px 10px;border-radius:10px;background:rgba(127,127,127,.1);min-height:2.4em;overflow-wrap:anywhere}
-.wa-sec{display:flex;flex-direction:column;gap:8px}.wa-sec>b{font-size:12px;letter-spacing:.04em;color:var(--muted)}
-.wa-btns{display:flex;flex-wrap:wrap;gap:6px}.wa-btns button{border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;border-radius:99px;padding:6px 11px;font:600 12px var(--f-ui);cursor:pointer}.wa-btns button:hover{border-color:var(--accent);color:var(--accent)}
-.wa-opt{padding:9px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.25);display:flex;flex-direction:column;gap:6px;font-size:13px;overflow-wrap:anywhere}
-.wa-empty{font-size:12.5px;color:var(--muted)}
-.wa-dir{display:flex;gap:6px;align-items:center}.wa-dir input{flex:1;min-width:0;border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;border-radius:10px;padding:7px 9px;font:12.5px var(--f-ui)}
+.wa-hd{display:flex;gap:10px;align-items:center}.wa-hd .bibo{width:36px;height:36px;margin:0;vertical-align:0}
+.wa-hd h3{margin:0;font:700 15px/1.2 var(--f-ui);letter-spacing:-.01em}.wa-hd p{margin:2px 0 0;font-size:12px;color:var(--muted);line-height:1.35}
+.wa-cur{font-size:12.5px;color:var(--fg);padding:9px 11px;border-radius:12px;background:var(--accent-soft,rgba(255,138,61,.12));border-left:3px solid var(--accent);min-height:2.4em;overflow-wrap:anywhere}
+.wa-tabs{display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(127,127,127,.12)}
+.wa-tab{flex:1;border:0;background:transparent;color:var(--muted);border-radius:9px;padding:7px 6px;font:600 12.5px var(--f-ui);cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.wa-tab[aria-selected=true]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.wa-tab em{font:700 10.5px/1 var(--f-ui);font-style:normal;background:var(--accent);color:#fff;border-radius:99px;padding:3px 6px}
+.wa-pane{display:flex;flex-direction:column;gap:10px}.wa-pane[hidden]{display:none}
+.wa-btns{display:flex;flex-wrap:wrap;gap:6px}.wa-btns button{border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;border-radius:99px;padding:6px 11px;font:600 12px var(--f-ui);cursor:pointer;transition:border-color .15s,color .15s,background .15s}.wa-btns button:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft,rgba(255,138,61,.1))}
+.wa-act{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid rgba(127,127,127,.28);background:transparent;color:inherit;border-radius:14px;padding:11px 12px;cursor:pointer;font:inherit;transition:border-color .15s,background .15s}
+.wa-act b{font:700 13px var(--f-ui)}.wa-act span{font-size:12px;color:var(--muted)}.wa-act:hover{border-color:var(--accent);background:var(--accent-soft,rgba(255,138,61,.1))}
+.wa-stats{font-size:12.5px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.1);overflow-wrap:anywhere}
+.wa-dir{display:flex;gap:6px;align-items:center}.wa-dir input{flex:1;min-width:0;border:1px solid rgba(127,127,127,.3);background:transparent;color:inherit;border-radius:12px;padding:8px 10px;font:12.5px var(--f-ui)}.wa-dir input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.wa-tip{margin:0;font-size:11.5px;color:var(--muted);line-height:1.4}
+.wa-res{border-top:1px solid rgba(127,127,127,.2);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.wa-opt{padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.25);border-left:3px solid var(--accent);display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.45;overflow-wrap:anywhere;margin-bottom:8px}
+.wa-empty{font-size:12.5px;color:var(--muted);line-height:1.45}
+.wa-think{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted)}.wa-think i{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:waDot 1s infinite ease-in-out}.wa-think i:nth-child(2){animation-delay:.15s}.wa-think i:nth-child(3){animation-delay:.3s}.wa-think span{margin-left:4px}
+@keyframes waDot{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.wa-think i{animation:none;opacity:.7}}
 body.wr-focus .wr-ai{display:none!important}
 /* disabled buttons stay readable: no half-transparent text on a tinted fill */
 :root .btn:disabled,:root[data-look] .btn.pri:disabled,:root[data-look] .btn:disabled,.btn:disabled,.btn.pri:disabled{opacity:1!important;cursor:not-allowed;background:var(--fill-2,rgba(128,128,128,.18))!important;color:var(--muted)!important;border:1px solid var(--line,rgba(128,128,128,.35))!important;box-shadow:none!important;font-weight:600}
@@ -4156,7 +4169,17 @@ async function wcRun(ai,manual){
 const WRW={sel:null,opts:null,busy:false};
 const RW_MODES=[['fix','Fix grammar'],['pro','Screenplay style'],['expand','Expand'],['short','Shorter'],['vivid','More visual'],['punch','Punchier'],['emo','More emotion']];
 const RW_ASK={expand:'Expand it with a little more filmable detail (what we see and hear) without adding new events.',describe:'Details only, never a new event.',pro:'Rewrite it in the house style below: present tense, short, visual, filmable.',fix:'Fix spelling, grammar and punctuation only. Change nothing else.',short:'Make it shorter and tighter.',vivid:'Make it more visual and cinematic: what we see and hear.',punch:'Make it punchier and more natural to say aloud.',emo:'Make the emotion stronger without adding new events.'};
-function wrAIHtml(){return `<aside class="wr-ai" id="wrAI" aria-label="Writing assistant"><h3>Writing assistant</h3><div class="wa-cur" id="wrAIcur">Click a line to work on it.</div><div class="wa-sec"><b>REWRITE THIS LINE</b><div class="wa-btns">${RW_MODES.map(m=>`<button type="button" data-rw="${m[0]}">${m[1]}</button>`).join('')}</div><div class="wa-btns"><button type="button" data-as="add">Describe (add detail)</button><button type="button" data-as="words">Related words</button></div><div class="wa-dir"><input type="text" id="wrAIdir" placeholder="Or tell it how, e.g. “angrier, fewer words”" maxlength="200"><button type="button" class="btn sm" data-as="custom">Go</button></div><div id="wrAIout"><div class="wa-empty">Select words to work on only those, or leave the cursor in a line to work on all of it.</div></div></div><div class="wa-sec"><b>THIS SCENE</b><div id="wrAIscene" class="wa-cur">Click a line to check its scene.</div><div class="wa-btns"><button type="button" data-as="feedback">Feedback (5 notes)</button><button type="button" data-as="ideas">Brainstorm ideas</button></div></div><div class="wa-sec"><b>SUGGESTIONS</b><div class="wa-btns"><button type="button" data-aichk="1">Check this line with Bibo</button></div><div id="wrAIlist"><div class="wa-empty">Nothing to fix right now.</div></div></div></aside>`}
+function wrAIHtml(){const act=(k,t,d)=>`<button type="button" class="wa-act" data-as="${k}"><b>${t}</b><span>${d}</span></button>`;
+  return `<aside class="wr-ai" id="wrAI" aria-label="Bibo assistance"><header class="wa-hd">${BIBO_I.replace('width="24" height="24"','width="36" height="36"')}<div><h3>Bibo assistance</h3><p>Click a line, then choose what you need.</p></div></header>
+  <div class="wa-cur" id="wrAIcur">Click a line to work on it.</div>
+  <div class="wa-tabs" role="tablist" aria-label="Bibo tools"><button type="button" role="tab" class="wa-tab" data-watab="rw" aria-selected="true">Rewrite</button><button type="button" role="tab" class="wa-tab" data-watab="sc" aria-selected="false">Scene</button><button type="button" role="tab" class="wa-tab" data-watab="ck" aria-selected="false">Check<em id="waBadge" hidden></em></button></div>
+  <div class="wa-pane" data-wapane="rw"><div class="wa-btns">${RW_MODES.map(m=>`<button type="button" data-rw="${m[0]}">${m[1]}</button>`).join('')}</div>
+   <div class="wa-btns"><button type="button" data-as="add">Add detail</button><button type="button" data-as="words">Related words</button></div>
+   <div class="wa-dir"><input type="text" id="wrAIdir" placeholder="Tell Bibo how, e.g. “angrier, fewer words”" maxlength="200" aria-label="Tell Bibo how to change this line"><button type="button" class="btn sm pri" data-as="custom">Send</button></div>
+   <p class="wa-tip">Select words to change only those. With nothing selected, Bibo works on the whole line.</p></div>
+  <div class="wa-pane" data-wapane="sc" hidden><div class="wa-stats" id="wrAIscene">Click a line to check its scene.</div>${act('feedback','Scene feedback','Five specific notes to improve it')}${act('ideas','Brainstorm ideas','Six ideas for what could happen next')}</div>
+  <div class="wa-pane" data-wapane="ck" hidden><button type="button" class="wa-act" data-aichk="1"><b>Check this line</b><span>Bibo looks for spelling, format and clarity</span></button><div id="wrAIlist"><div class="wa-empty">Nothing to fix right now.</div></div></div>
+  <div class="wa-res"><div id="wrAIout"><div class="wa-empty">Bibo’s answers will show here. You choose what to use. Nothing changes until you click.</div></div></div></aside>`}
 function wrAIdesk(){return page==='write'&&matchMedia('(min-width:821px)').matches&&!!$('#wrAI')}
 function wrAIscene(b){const el=$('#wrAIscene');if(!el)return;const m=wrSceneMetrics(b);if(!m||m.words<15){el.textContent='Write a little more of this scene to check it.';return}const n=wrSceneNotes(m);el.innerHTML='<div>'+m.words+' words · '+Math.round(m.share*100)+'% dialogue · '+m.speeches+' speeches · longest run '+m.run+'</div>'+(n.length?n.map(x=>'<div style="margin-top:6px;color:var(--warn)">'+esc(x)+'</div>').join(''):'<div style="margin-top:6px">Within the range of produced scripts.</div>')}
 function wrAIcur(){const el=$('#wrAIcur');if(!el)return;const b=wrCur();if(!b){return}clearTimeout(WRW.st);WRW.st=setTimeout(()=>wrAIscene(b),350);
@@ -4164,10 +4187,11 @@ function wrAIcur(){const el=$('#wrAIcur');if(!el)return;const b=wrCur();if(!b){r
   const t=b.textContent.trim();el.textContent=(WT[b.dataset.t]||'Line')+': '+(WRW.sel.text?'“'+WRW.sel.text.slice(0,80)+'” selected':t.slice(0,90)||'(empty)')}
 document.addEventListener('selectionchange',()=>{if(wrAIdesk())wrAIcur()});
 function wcItemHtml(x,i){const note=x.kind==='note';return `<div class="wc-item"><div class="wc-txt">${note?esc(x.why):esc(x.from.replace(/ /g,'·'))+' → '+esc(x.to.replace(/ /g,'·'))}</div>${note?'':`<div class="wc-why">${esc(x.why)}</div>`}<div class="wc-btns">${note?'':`<button type="button" class="wc-ok" data-wc="acc" data-i="${i}">Accept</button>`}<button type="button" data-wc="ign" data-i="${i}">${note?'Got it':'Ignore'}</button></div></div>`}
-function wrAIlistRender(items){const box=$('#wrAIlist');if(!box)return;
+function wrAIlistRender(items){const box=$('#wrAIlist');if(!box)return;waBadge(WXV.chk?items.length:0);
   if(!WXV.chk){box.innerHTML='<div class="wa-empty">Suggestions are off (Tools → Suggestions).</div>';return}
   if(!items.length){box.innerHTML='<div class="wa-empty">Nothing to fix right now.</div>';return}
   box.innerHTML=items.slice(0,30).map(wcItemHtml).join('')}
+function waBadge(n){const b=$('#waBadge');if(!b)return;b.hidden=!n;b.textContent=n>99?'99+':n}
 const WR_KIND={a:'action line',d:'dialogue',c:'character name',p:'parenthetical',h:'scene heading',t:'transition',s:'shot'};
 function wrSceneText(el){const d=wrDoc();if(!d||!el)return '';const k=[...d.children];let i=k.indexOf(el);if(i<0)return '';let a=i;while(a>0&&k[a].dataset.t!=='h')a--;let b=i+1;while(b<k.length&&k[b].dataset.t!=='h')b++;return k.slice(a,b).map(x=>{const t=x.textContent.trim();return x.dataset.t==='c'?'\n'+t:t}).join('\n').slice(0,7000)}
 /* One entry point for every assistant button. kind: rewrite (3 versions of the selection), add (3 details to add after it), words (alternatives for a word), feedback (5 areas to improve in the scene), ideas (6 ideas for what could happen next). The writer always chooses; nothing is written without a click. */
@@ -4179,7 +4203,7 @@ async function wrAssist(kind,mode,dir){
   if(!part.trim()&&kind!=='feedback'&&kind!=='ideas'){out.innerHTML='<div class="wa-empty">That line is empty.</div>';return}
   if(kind==='words'&&(!cur.text||cur.text.split(/\s+/).length>3)){out.innerHTML='<div class="wa-empty">Select one word or a short phrase (up to 3 words) first.</div>';return}
   if(!AI.sample){out.innerHTML='<div class="wa-empty">This needs a service for Bibo. Open Settings and choose one (free options available). The suggestions above work without it.</div>';return}
-  WRW.busy=true;out.innerHTML='<div class="wa-empty">Thinking…</div>';
+  WRW.busy=true;out.innerHTML='<div class="wa-think"><i></i><i></i><i></i><span>Bibo is thinking</span></div>';
   const lk=WR_KIND[el.dataset.t]||'line',lang='The writer may write in English, Tinglish (Telugu or Hindi words in English letters) or any Indian language. Keep the writer\'s language, names, places and meaning. Do not translate. ';
   try{
     if(kind==='rewrite'||kind==='add'){
@@ -4212,6 +4236,7 @@ function wrRewriteUse(i){const o=WRW.opts;if(!o||!o.el.isConnected||!o.list[i])r
   const rest=text.slice(k+o.part.length);if(o.part!==o.whole&&/[.!?,;:]$/.test(rep)&&/^[.!?,;:]/.test(rest))rep=rep.replace(/[.!?,;:]+$/,'');wrPush();const nx=text.slice(0,k)+rep+rest;setText(o.el,nx);placeCaret(o.el,k+rep.length);wrTouch(false);WC.el=o.el;wcSchedule(o.el);WRW.opts=null;const out=$('#wrAIout');if(out)out.innerHTML='<div class="wa-empty">Done. Undo with Ctrl+Z.</div>'}
 document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('#wrAI button'))e.preventDefault()});
 document.addEventListener('click',e=>{const t=e.target.closest?e.target:null;if(!t)return;
+  const wt=t.closest('[data-watab]');if(wt){const k=wt.dataset.watab;document.querySelectorAll('#wrAI [data-watab]').forEach(b=>b.setAttribute('aria-selected',String(b===wt)));document.querySelectorAll('#wrAI [data-wapane]').forEach(p=>p.hidden=p.dataset.wapane!==k);return}
   const rw=t.closest('[data-rw]');if(rw){wrRewrite(rw.dataset.rw);return}
   const as=t.closest('[data-as]');if(as){const k=as.dataset.as;if(k==='custom'){const v=($('#wrAIdir')||{}).value||'';if(!v.trim()){toast('Type how you want it changed first.');return}wrAssist('rewrite','custom',v)}else wrAssist(k);return}
   if(t.closest('[data-aichk]')){const b=wrCur()||(WRW.sel&&WRW.sel.el);if(b&&b.isConnected){WC.el=b;wcRun(false);wcRun(true,true)}else toast('Click inside a line first.');return}

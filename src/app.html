@@ -2345,6 +2345,13 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
 .brand .sdword{height:34px}
 @media (max-width:820px){.brand .sdword{height:28px}}
 .ga-brand .sdword{height:36px}
+
+/* Opening animation: plays every time the app opens; tap, click or Esc skips it */
+#sdIntro{position:fixed;inset:0;z-index:2147483000;background:#0d0e12;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+#sdIntro.out{opacity:0;pointer-events:none}
+#sdIntro video{width:100%;height:100%;object-fit:contain;display:block}
+#sdIntro button{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 18px;font:600 14px system-ui;cursor:pointer;min-height:44px}
+#sdIntro button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look")||"savera";if(["savera","sandhya","night","blossom","citrus"].indexOf(k)<0)k="savera";document.documentElement.dataset.look=k;document.documentElement.dataset.theme="light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -8504,7 +8511,30 @@ function otpBoxes(id,onDone){const w=$('#'+id),b=[...w.querySelectorAll('input')
   return{val,focus:()=>b[0].focus(),clear:()=>{b.forEach(x=>x.value='');b[0].focus()},shake:()=>{w.classList.remove('bad');void w.offsetWidth;w.classList.add('bad')}}}
 
 /* ================= Boot ================= */
+/* ================= Opening animation ================= */
+const SD_INTRO=/*INTRO*/"";
+function sdIntro(){
+  return new Promise(res=>{
+    try{
+      if(!SD_INTRO||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||/[?&]nointro\b/.test(location.search)||(navigator.webdriver&&!/[?&]intro\b/.test(location.search))){res();return}
+      const o=document.createElement('div');o.id='sdIntro';o.setAttribute('role','dialog');o.setAttribute('aria-label','ScriptDesk intro');
+      const v=document.createElement('video');v.src=SD_INTRO;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+      const b=document.createElement('button');b.type='button';b.textContent='Skip';
+      o.append(v,b);document.body.appendChild(o);
+      let done=false;
+      const end=()=>{if(done)return;done=true;document.removeEventListener('keydown',key);o.classList.add('out');setTimeout(()=>{o.remove();res()},460)};
+      const key=e=>{if(e.key==='Escape'||e.key==='Enter'||e.key===' ')end()};
+      document.addEventListener('keydown',key);
+      o.onclick=end;v.onended=end;v.onerror=end;
+      setTimeout(end,13000);
+      const go=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;const q=v.play();if(q&&q.catch)q.catch(end)})};
+      go();
+    }catch(e){res()}
+  });
+}
+
 (async function boot(){
+  await sdIntro();
   if(SEC.on)await secGate();
   {let note='';try{note=sessionStorage.getItem('scriptdesk.auth.note')||'';sessionStorage.removeItem('scriptdesk.auth.note')}catch(e){}await gaGate(note)}
   try{await DISK.init();DISK.sched(true)}catch(e){}

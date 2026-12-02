@@ -2875,7 +2875,7 @@ function cutBytes(s,max){if(byteLen(s)<=max)return s;let lo=0,hi=s.length;while(
 
 /* ================= State ================= */
 let P=null;                 // open project
-let page=lsGet('page')||'slo';
+let page='home'; /* every visit starts on Home, Overview, never on the last page */
 const VIEW=lsGet('views')||{};
 const AI={sample:null,limits:null};
 let DB=null,UID=null,cloudOK=false;
@@ -8080,7 +8080,7 @@ const gaNs=(sub,pre)=>(pre||'g')+(/^\d{1,40}$/.test(String(sub))?String(sub):Str
 function gaLastSet(o){try{if(o)localStorage.setItem('scriptdesk.auth.last',JSON.stringify(o));else localStorage.removeItem('scriptdesk.auth.last')}catch(e){}}
 function gaLastGet(){try{return JSON.parse(localStorage.getItem('scriptdesk.auth.last')||'null')}catch(e){return null}}
 /* switch the device's data to this account's own store (no reload needed before the projects are loaded) */
-function gaUseNs(ns){GA_NS=ns;LSKEY='scriptdesk.v2.'+(ns?ns+'.':'');const pg=lsGet('page');if(pg&&PG[pg])page=pg;const v=lsGet('views');if(v)Object.assign(VIEW,v)}
+function gaUseNs(ns){GA_NS=ns;LSKEY='scriptdesk.v2.'+(ns?ns+'.':'');const pg=lsGet('page');page='home';const v=lsGet('views');if(v)Object.assign(VIEW,v)}
 /* the projects that were on this device before sign-in existed move into the first account that signs in */
 async function gaMigrate(ns){try{if(localStorage.getItem('scriptdesk.auth.migrated'))return false}catch(e){return false}
   const pre='scriptdesk.v2.',ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(pre)&&!/^scriptdesk\.v2\.[gf]\w+\./.test(k)&&k!==pre+'sec')ks.push(k)}
@@ -8949,7 +8949,7 @@ function shPop(on){const s=document.getElementById('shelf');SH.pop=on;const old=
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const s=document.getElementById('shelf');if(s&&!s.hidden)shDraw()});
 async function shelfRefresh(){try{SH.list=await listProjects()}catch(e){SH.list=lsGet('index')||[]}shDraw()}
 async function shelfOpen(){const s=shBuild();SH.menu=null;s.hidden=false;s.classList.remove('sh-warm');void s.offsetWidth;s.classList.add('sh-warm');document.documentElement.classList.add('sh-on');SH.list=lsGet('index')||[];shDraw();await shelfRefresh()}
-function shelfClose(){const s=document.getElementById('shelf');if(s)s.hidden=true;SH.menu=null;SH.pop=false;document.documentElement.classList.remove('sh-on')}
+function shelfClose(){const s=document.getElementById('shelf');if(s)s.hidden=true;SH.menu=null;SH.pop=false;document.documentElement.classList.remove('sh-on');if(P&&page!=='home'){page='home';try{render()}catch(e){}}}
 
 /* ---------- Apple HIG pass: ⌘ labels on Mac/iPhone/iPad, keyboard shortcuts sheet (⌘/), ⌘S anywhere, swipe a sheet down to close ---------- */
 const IS_APPLE=/Mac|iPhone|iPad|iPod/.test((navigator.platform||'')+' '+(navigator.userAgent||''));

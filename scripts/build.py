@@ -194,8 +194,6 @@ def main():
         json.dump(files, open(os.path.join(WWW, 'vendor', 'manifest.json'), 'w'))
     # Inline the local SVG illustrations (src/illustrations + manifest.json) so the single-file app needs no image files.
     app = app.replace('/*ILLUS*/{}', json.dumps(load_illustrations(), ensure_ascii=False, separators=(',', ':')))
-    import base64 as _b64
-    app = app.replace('/*INTRO*/""', json.dumps('data:video/mp4;base64,' + _b64.b64encode(open(os.path.join(ROOT, 'src', 'intro', 'intro.mp4'), 'rb').read()).decode()))
     app = app.replace('/*SHELF*/{}', json.dumps(load_shelf(), separators=(',', ':')))
     app = app.replace('/*HOME*/{}', json.dumps(load_home(), separators=(',', ':')))
     page = HEAD.format(vendor='<meta name="sd-vendor" content="1">\n' if vendor else '') + app + '\n</body>\n</html>\n'

@@ -8,7 +8,7 @@ await pg.goto('file://'+F+'?intro');await pg.waitForSelector('#sdIntro');
 await pg.waitForTimeout(2500);
 const st=await pg.evaluate(()=>{const v=document.querySelector('#sdIntro video');return{t:v.currentTime,paused:v.paused,w:v.videoWidth}});
 console.log(st);t('video plays',st.w===960&&st.t>0.5&&!st.paused);
-await pg.screenshot({path:process.env.S||'intro.png'});
+await pg.screenshot({path:process.env.S||require('os').tmpdir()+'/intro.png'});
 await pg.click('#sdIntro button');await pg.waitForTimeout(900);
 t('skip removes overlay',!(await pg.$('#sdIntro')));
 t('no page errors',errs.length===0);if(errs.length)console.log(errs);

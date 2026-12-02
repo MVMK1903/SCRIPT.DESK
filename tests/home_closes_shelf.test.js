@@ -11,6 +11,6 @@ if(!open1||!r.hidden||r.page!=='home'||r.h1!=='Overview'){console.log('FAIL',ope
 (async()=>{const b=await require('playwright').chromium.launch();const pg=await (await b.newContext({viewport:{width:1440,height:800}})).newPage();
 await pg.goto('file://'+process.env.F);await pg.waitForTimeout(1500);
 await pg.evaluate(()=>{document.querySelectorAll('#galock').forEach(x=>x.remove());P=sampleProject();go('tasks')});
-await pg.locator('button[data-sec="home"]:visible').first().click();await pg.waitForTimeout(300);
+await pg.click('#wrMenuTop');await pg.locator('.side button[data-sec="home"]').click();await pg.waitForTimeout(300);
 const r=await pg.evaluate(()=>({page,h1:(document.querySelector('.hx h1')||{}).textContent}));await b.close();
 if(r.page!=='home'||r.h1!=='Overview'){console.log('FAIL nav Home',r);process.exit(1)}console.log('ok sidebar Home always opens Overview');})();

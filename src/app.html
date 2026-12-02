@@ -2634,6 +2634,8 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 #bRun.rec .bibo{animation:biboHop 1.2s ease-in-out infinite}
 @keyframes biboHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.05)}}
 @media (prefers-reduced-motion:reduce){#bRun.rec .bibo{animation:none}}
+/* ---------- toolbar sits in the top bar, beside "Choose your look", on wide screens ---------- */
+@media (min-width:1100px){.appbar .tops{margin-left:auto;margin-right:6px;flex-wrap:nowrap!important;gap:8px!important;min-width:0;width:auto!important;justify-content:flex-end}.appbar .tops #bRun .bibo{bottom:-4px;width:50px;height:50px}.appbar{overflow:visible}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look")||"savera";if(["savera","sandhya","night","blossom","citrus"].indexOf(k)<0)k="savera";document.documentElement.dataset.look=k;document.documentElement.dataset.theme="light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -2652,7 +2654,7 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
         <input id="fTitle" aria-label="Film title" placeholder="Film title">
         <input id="fProd" aria-label="Production house" placeholder="Production house">
       </div>
-      <div class="tops">
+      <div class="tops" id="tops">
         <span class="job" id="job" hidden></span>
         <span class="sync" id="sync"><i></i><span>Ready</span></span>
         <button class="btn sm warn" id="bChecks" hidden></button>
@@ -7194,6 +7196,8 @@ function curLook(){return document.documentElement.dataset.look||'savera'}
 function setLook(k){if(!LOOKS.some(x=>x[0]===k))k='savera';document.documentElement.dataset.look=k;try{localStorage.setItem('scriptdesk.look',k)}catch(e){}setTheme('light')}
 function lookPicker(){const cur=curLook();openModal(`<div class="modal-h"><h2>Choose your look</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b"><div class="lk-g" role="radiogroup" aria-label="App look">${LOOKS.map(([k,n,d,g])=>`<button class="lk-c" role="radio" data-look="${k}" aria-checked="${cur===k}"><i style="background:${g}"></i><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div><p class="small muted" style="margin-top:12px">Script pages and A4 downloads always stay on white paper.</p></div>`);
   document.querySelectorAll('.lk-c').forEach(b=>b.onclick=()=>{setLook(b.dataset.look);document.querySelectorAll('.lk-c').forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'))})}
+/* wide screens: the toolbar (saved, checks, edit, undo, scripts, mail, download, Bibo) lives in the top bar next to "Choose your look"; narrow screens keep it under the title */
+(()=>{const t=document.getElementById('tops'),ab=document.querySelector('.appbar'),tp=document.querySelector('.top'),th=document.getElementById('bTheme');if(!t||!ab||!tp||!th)return;const mq=matchMedia('(min-width:1100px)');const place=()=>{if(mq.matches){if(t.parentNode!==ab)ab.insertBefore(t,th)}else if(t.parentNode!==tp)tp.appendChild(t)};place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place)})();
 $('#bTheme').onclick=lookPicker;$('#bTheme').title='Choose your look';$('#bTheme').setAttribute('aria-label','Choose your look');
 setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
 $('#bUndo').onclick=undo;

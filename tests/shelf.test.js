@@ -12,6 +12,8 @@ await pg.click('#shelf [data-sh-tab="archive"]');t('archives lists it',(await pg
 await pg.click('#shelf .sh-more');await pg.click('#shelf [data-sh-arc]');await pg.click('#shelf [data-sh-tab="scripts"]');
 await pg.fill('#shQ','zzzz-no-match');t('search filters',(await pg.$$eval('#shelf .sh-open',x=>x.length))===0);await pg.fill('#shQ','');
 await pg.click('#shelf [data-sh-view="list"]');t('list view',await pg.isVisible('#shelf .sh-list'));await pg.click('#shelf [data-sh-view="grid"]');
+t('no separate Projects item',!(await pg.$('#shelf [data-sh-go="projects"]')));
+await pg.click('#shelf .sh-new');t('New Script offers write and import',(await pg.$$eval('#shelf .sh-newm button',x=>x.length))===2);await pg.click('#shelf .sh-new');
 await pg.click('#shelf .sh-open');await pg.waitForTimeout(800);t('opening a script hides the shelf',await pg.isHidden('#shelf'));
 await pg.click('#bProjects');await pg.waitForTimeout(300);t('Projects button brings the shelf back',await pg.isVisible('#shelf'));
 t('no page errors',!errs.length);if(errs.length)console.log(errs);await b.close();process.exit(ok?0:1)})();

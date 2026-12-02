@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-m1ZWom6KXagt3QYySV30AHJ7tffV+MqPmq4hctnT69w=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-/hiWNGpnDeb8aSuvVm0a0H47qfPta1eocZAd5jIG2sE=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-public" content="1">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2488,6 +2488,7 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
 .sh-studio span{width:43px;height:43px;border-radius:50%;background:#3b3734;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
 .sh-new{display:flex;align-items:center;gap:16px;margin:34px 16px 36px;height:51px;padding:0 24px;border:0;border-radius:26px;background:linear-gradient(180deg,#bd2422,#a71c1b);color:#fff!important;font:500 17px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(179,32,31,.28)}
 .sh-new:hover{background:var(--sh-red-h)}
+#shelf .sh-newm{position:fixed;right:auto;width:222px;margin:0;z-index:8}
 .sh-nav{display:flex;flex-direction:column;gap:0}
 .sh-nav button{display:flex;align-items:center;gap:18px;height:51px;padding:0 16px 0 28px;border:0;border-radius:8px;background:none;font:400 17px "Plus Jakarta Sans",system-ui,sans-serif;text-align:left;cursor:pointer;color:#ece5db!important}
 .sh-nav button:hover{background:rgba(255,255,255,.04)}
@@ -8870,15 +8871,15 @@ function shBuild(){let s=document.getElementById('shelf');if(s)return s;s=docume
     <label class="sh-srch">${SH_IC.search}<input id="shQ" type="search" placeholder="Search scripts, projects..." aria-label="Search scripts" autocomplete="off"></label>
     <button type="button" class="sh-bell" aria-label="Recent activity" aria-expanded="false">${SH_IC.bell}<i hidden></i></button><button type="button" class="sh-me" aria-label="Account and security"></button></header>
     <aside class="sh-side" aria-label="Library"><div class="sh-studio"><span aria-hidden="true">S</span>My Studio</div>
-      <button type="button" class="sh-new" data-sh-act="new">${SH_IC.plus}New Script</button>
-      <nav class="sh-nav" aria-label="Library"><button type="button" data-sh-tab="scripts">${SH_IC.book}Scripts<b>0</b></button><button type="button" data-sh-go="projects">${SH_IC.clap}Projects</button><button type="button" data-sh-go="team">${SH_IC.team}Collaboration</button><button type="button" data-sh-tab="archive">${SH_IC.box}Archives</button></nav>
+      <button type="button" class="sh-new" data-sh-act="new" aria-haspopup="menu" aria-expanded="false">${SH_IC.plus}New Script</button>
+      <nav class="sh-nav" aria-label="Library"><button type="button" data-sh-tab="scripts">${SH_IC.book}Scripts<b>0</b></button><button type="button" data-sh-go="team">${SH_IC.team}Collaboration</button><button type="button" data-sh-tab="archive">${SH_IC.box}Archives</button></nav>
       <div class="sh-sep"></div><nav class="sh-nav" aria-label="More"><button type="button" data-sh-go="settings">${SH_IC.gear}Settings</button><button type="button" data-sh-go="help">${SH_IC.help}Help Center</button></nav></aside>
     <main class="sh-main">${SH_LAMP}<div class="sh-beam" aria-hidden="true"></div><div class="sh-in"></div></main>`;
   document.body.appendChild(s);
   s.addEventListener('input',e=>{if(e.target.id==='shQ'){SH.q=e.target.value;shDraw()}});
   s.addEventListener('change',e=>{if(e.target.id==='shSort'){SH.sort=e.target.value;lsSet('shelfView',{view:SH.view,sort:SH.sort});shDraw()}});
   s.addEventListener('keydown',e=>{if(e.key==='Escape'&&(SH.menu||SH.pop)){SH.menu=null;shPop(false);shDraw()}});
-  s.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(SH.menu){SH.menu=null;shDraw()}if(SH.pop&&!e.target.closest('.sh-pop'))shPop(false);return}const d=b.dataset;
+  s.addEventListener('click',async e=>{const nmo=s.querySelector('.sh-newm');if(nmo&&!e.target.closest('.sh-newm,.sh-new')){nmo.remove();s.querySelector('.sh-new').setAttribute('aria-expanded','false')}const b=e.target.closest('button');if(!b){if(SH.menu){SH.menu=null;shDraw()}if(SH.pop&&!e.target.closest('.sh-pop'))shPop(false);return}const d=b.dataset;
     if(!b.closest('.sh-pop')&&!b.classList.contains('sh-bell')&&SH.pop)shPop(false);
     if(d.shMore){SH.menu=SH.menu===d.shMore?null:d.shMore;shDraw();const f=s.querySelector('.sh-menu button');if(f&&SH.menu)f.focus();return}
     if(d.shOpen){SH.menu=null;await openProject(d.shOpen);if(P&&P.id===d.shOpen)shelfClose();return}
@@ -8887,8 +8888,8 @@ function shBuild(){let s=document.getElementById('shelf');if(s)return s;s=docume
     if(d.shDel){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';return}const id=d.shDel;SH.menu=null;await deleteProject(id);if(P&&P.id===id)P=null;toast('Project deleted');await shelfRefresh();return}
     if(d.shView){SH.view=d.shView;lsSet('shelfView',{view:SH.view,sort:SH.sort});shDraw();return}
     if(d.shTab){SH.tab=d.shTab;SH.menu=null;shDraw();return}
-    if(d.shAct==='new'){shelfClose();page='projects';render();setTimeout(()=>{const w=document.querySelector('[data-act="wrNew"]');if(w)w.click()},0);return}
-    if(d.shGo==='projects'){shelfClose();page='projects';render();return}
+    if(d.shAct==='new'){const m=s.querySelector('.sh-newm');if(m){m.remove();b.setAttribute('aria-expanded','false');return}b.setAttribute('aria-expanded','true');s.insertAdjacentHTML('beforeend',`<div class="sh-newm sh-menu" role="menu"><button role="menuitem" data-sh-act="write">Write a new script</button><button role="menuitem" data-sh-act="import">Import a script</button></div>`);const nm=s.querySelector('.sh-newm'),r=b.getBoundingClientRect();nm.style.left=Math.max(16,r.left)+'px';nm.style.top=(r.bottom+6)+'px';nm.querySelector('button').focus();return}
+    if(d.shAct==='write'||d.shAct==='import'){const m=s.querySelector('.sh-newm');if(m)m.remove();shelfClose();if(d.shAct==='import'){openImport();return}page='projects';render();setTimeout(()=>{const w=document.querySelector('[data-act="wrNew"]');if(w)w.click()},0);return}
     if(d.shGo==='team'||b.classList.contains('sh-me')){if(GA.user)(GA.fb?fbAccount:openAccount)();else toast('Sign in to manage your account and teams.');return}
     if(d.shGo==='settings'){openSettings();return}
     if(d.shGo==='help'){openModal(`<div class="modal-h"><h2>Help Center</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b">${HOME_ITEMS.map(f=>`<h3 style="margin:14px 0 4px">${esc(f.t)}</h3><p class="small muted" style="margin:0 0 6px">${esc(f.s)}</p><ul class="small" style="margin:0 0 8px;padding-left:18px">${f.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="small" style="margin-top:16px">Questions or problems: <b>bhargavwritings4@gmail.com</b></p></div>`);return}

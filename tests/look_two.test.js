@@ -10,4 +10,4 @@ await pg.screenshot({path:process.env.SHOT||'/tmp/dark.png'});
 await pg.reload();await pg.waitForTimeout(1200);
 const t2=await pg.evaluate(()=>document.documentElement.dataset.theme);
 await b.close();
-if(n!==2||d.t!=='dark'||d.bg!=='rgb(18, 18, 20)'||t2!=='dark'||er.length){console.log('FAIL',n,d,t2,er);process.exit(1)}console.log('ok two looks, dark persists');})();
+if(n!==2||d.t!=='dark'||d.bg!=='rgb(14, 14, 16)'||t2!=='dark'||er.length){console.log('FAIL',n,d,t2,er);process.exit(1)}console.log('ok two looks, dark persists');})();

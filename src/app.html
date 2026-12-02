@@ -2477,7 +2477,7 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
 .sh-nav svg{flex:none;width:24px;height:24px}
 .sh-sep{height:1px;background:#34302d;margin:24px 16px 22px}
 /* main wall */
-.sh-main{position:relative;overflow:auto;overflow-x:hidden;background:linear-gradient(180deg,rgba(14,9,6,0) 0,rgba(14,9,6,0) calc(max(100%,1500px)*.38),#0e0906 calc(max(100%,1500px)*.5625)) left top/100% auto local no-repeat,var(--sh-wall) -30px -50px/max(100%,1500px) auto local no-repeat,#0e0906}
+.sh-main{position:relative;overflow:auto;overflow-x:hidden;background:linear-gradient(180deg,rgba(14,9,6,0) 0,rgba(14,9,6,0) calc(max(100%,1300px)*.4),#0e0906 calc(max(100%,1300px)*.5625)) left top/100% auto local no-repeat,var(--sh-wall) -24px -12px/max(100%,1300px) auto local no-repeat,#0e0906}
 .sh-main::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:#000;opacity:0}
 #shelf.sh-warm .sh-main::before{animation:shWarm 1.1s ease-out both}
 @keyframes shWarm{0%{opacity:.75}35%{opacity:.5}45%{opacity:.62}100%{opacity:0}}
@@ -2485,7 +2485,7 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
   radial-gradient(130% 100% at 30% 20%,#33281f 0%,#271f1a 40%,#1b1613 78%,#141110 100%)}
 
 .sh-main::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.10;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
-.sh-in{position:relative;z-index:2;padding:34px clamp(16px,4vw,48px) 60px clamp(16px,10.5vw,150px)}
+.sh-in{position:relative;z-index:2;padding:34px clamp(16px,4vw,48px) 60px clamp(16px,14vw,210px)}
 .sh-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
 .sh-bar h1{text-shadow:0 2px 12px rgba(0,0,0,.6);margin:0;font:400 44px/1.1 "DM Serif Display","Libre Caslon Display",Georgia,serif;color:var(--sh-ink);letter-spacing:-.005em}
 .sh-count{min-width:36px;height:30px;padding:0 10px;box-sizing:border-box;border-radius:15px;background:#332e2a;border:1px solid #403a35;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
@@ -2542,7 +2542,7 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
 .bd-title{position:absolute;left:11.5%;right:2%;top:10%;z-index:3;text-shadow:0 1px 0 rgba(255,255,255,.12),0 -1px 0 rgba(0,0,0,.25);margin:0;text-align:center;font-family:Anton,"Oswald","Bebas Neue","League Gothic","Arial Narrow",Impact,sans-serif-condensed,sans-serif;font-weight:400;text-transform:uppercase;line-height:.98;color:var(--ink);letter-spacing:.005em}
 .bd-title span{display:block;white-space:nowrap}
 .bd-lab{position:absolute;left:11.5%;right:0;bottom:8.5%;z-index:3;text-align:center;font:700 calc(var(--bw)*.044) "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.24em;color:var(--lab)}
-.bd.s-red{--c1:#c9261f;--c2:#8e1611;--ink:#f1e3cd;--lab:#f0a68c;--tab:#d6b98d;--art:#2a0705}
+.bd.s-red{--c1:#c9261f;--c2:#8e1611;--ink:#f1e3cd;--lab:#f1e3cd;--tab:#d6b98d;--art:#2a0705}
 .bd.s-lake{--c1:#b7c2c8;--c2:#6f8592;--ink:#151b21;--lab:#f2efe9;--tab:#d6b98d;--art:#1e2a33}
 .bd.s-mustard{--c1:#e9b23c;--c2:#b97f15;--ink:#1d1406;--lab:#efe6d6;--tab:#d6b98d;--art:#2a1c06}
 .bd.s-paper{--c1:#f0e7d6;--c2:#d6c6a8;--ink:#1a1612;--lab:#efe6d6;--tab:#d6b98d;--art:#15110d}
@@ -2575,7 +2575,8 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
   .sh-nav button{height:40px;padding:0 12px;gap:8px;font-size:15px;white-space:nowrap}
   .sh-nav button b{margin-left:4px}
   .sh-nav svg{width:20px;height:20px}
-  .sh-main{background-size:100% auto,max(100%,900px) auto}
+  .sh-main{background-size:100% auto,max(100%,760px) auto;background-position:0 0,-14px -6px,0 0}
+  .sh-bar{padding-left:104px;row-gap:10px}
   .sh-in{padding:22px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
   .sh-bar h1{font-size:32px}
   .sh-sort{margin-left:0;flex:1 1 auto;font-size:14px}.sh-view{margin-left:auto;height:40px}.sh-view button{width:52px}

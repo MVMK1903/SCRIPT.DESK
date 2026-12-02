@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const pg=await (await b.newContext({viewport:{width:1440,height:800}})).newPage();
+await pg.goto('file://'+process.env.F);await pg.waitForTimeout(1500);
+await pg.evaluate(()=>{document.querySelectorAll('#galock').forEach(x=>x.remove());P=sampleProject();page='write';render();shelfOpen()});
+await pg.waitForTimeout(500);
+const open1=await pg.evaluate(()=>!document.getElementById('shelf').hidden);
+await pg.evaluate(()=>go('home'));await pg.waitForTimeout(300);
+const r=await pg.evaluate(()=>({hidden:document.getElementById('shelf').hidden,page,h1:(document.querySelector('.hx h1')||{}).textContent}));
+await b.close();
+if(!open1||!r.hidden||r.page!=='home'||r.h1!=='Overview'){console.log('FAIL',open1,r);process.exit(1)}console.log('ok home closes shelf, shows Overview');})();

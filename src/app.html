@@ -2890,6 +2890,11 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look] .tt-tb{margin:12px 0 10px}
 :root[data-look="savera"][data-theme] .tw,:root[data-look="savera"][data-theme] .card{border-radius:var(--rx)!important;box-shadow:none!important}
 :root[data-look="savera"][data-theme] body:not(.pg-max) .side{margin:0!important;border-radius:0!important;border:0!important;border-right:1px solid var(--line)!important;box-shadow:none!important;background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Unslop: sentence-case section labels, no decorative glows */
+:root[data-look] .msec,:root[data-look] .ln-lab{text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
+:root[data-look] .btn,:root[data-look] .sday,:root[data-look] .empty,:root[data-look] .savedpill{box-shadow:none!important}
+:root[data-look] .btn.pri,:root[data-look] .btn.sm.pri{box-shadow:none!important}
+:root[data-look] .btn.pri:hover,:root[data-look] .btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)!important}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 

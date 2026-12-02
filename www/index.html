@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-ClGJo5m0GrzZJiRF3nTSRD3jzm+sPf79Nk2u7xKnq90=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-saw4RNYKegbbF3IzfrJEXWUxHDlpBnIofi2hs4wz7qc=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-public" content="1">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2690,12 +2690,27 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
  body.pg-max.wr-menuopen .side{display:flex;position:fixed;left:14px;top:calc(var(--appbar-h) + 6px);bottom:14px;width:var(--side);z-index:60;box-shadow:0 18px 50px rgba(0,0,0,.35);margin:0}
  body.pg-max #wrMenuTop{display:inline-flex}
 }
+/* ---------- profile: a local profile that works offline; the avatar sits beside the look picker ---------- */
+#bAcct{display:none!important}
+.pf-btn{padding:3px!important;min-width:44px;min-height:44px;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.pf-btn img{width:36px;height:36px;border-radius:50%;object-fit:cover;display:block}
+.pf-ini{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;font-size:15px}
+.pf-top{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.pf-av{width:84px;height:84px;border-radius:50%;object-fit:cover;flex:none;background:var(--fill-2);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:var(--accent-text);overflow:hidden}
+.pf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-acts{display:flex;flex-wrap:wrap;gap:8px}
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}
+.pf-stats div{background:var(--fill);border-radius:12px;padding:10px 12px}.pf-stats b{display:block;font-size:20px}.pf-stats span{font-size:12.5px;color:var(--muted)}
+.pf-f textarea{width:100%;min-height:84px;resize:vertical;font:inherit}
+.pf-note{font-size:12.5px;color:var(--muted);margin:2px 0 12px;line-height:1.45}
+@media (max-width:560px){.pf-stats{grid-template-columns:1fr 1fr 1fr}.pf-top{align-items:flex-start}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
 <div class="shell">
   <header class="appbar">
     <div style="display:flex;align-items:center;min-width:0"><button type="button" class="btn sm" id="wrMenuTop" aria-expanded="false" aria-label="Open menu">☰ Menu</button><div class="brand"><span class="sdword" role="img" aria-label="ScriptDesk"></span></div></div>
+    <button class="btn sm pf-btn" id="bProfile" aria-label="Your profile" title="Your profile"></button>
     <button class="btn sm ghost icon i-sun" data-ic id="bTheme" title="Choose your look" aria-label="Choose your look"></button>
   </header>
   <aside class="side">
@@ -2941,7 +2956,7 @@ const undoStack=[];
 /* ================= Model ================= */
 function newScene(o){const s=Object.assign({id:uid(),no:'',ie:'',time:'',loc:'',timeline:'',heading:'',text:'',title:'',desc:'',setup:'',artists:[],costumes:[],fight:null,song:null,notes:'',status:'new',flags:[],locked:{},cues:[]},blankLists(),o||{});if(!/^[\w-]{1,64}$/.test(String(s.id)))s.id=uid();return s}
 function blankLists(){const o={};LK.forEach(k=>o[k]=[]);return o}
-function newProject(o){return Object.assign({id:uid(),v:2,title:'Untitled film',production:'',front:'',scenes:[],artists:[],profiles:{},structure:null,changes:[],created:Date.now(),updated:Date.now(),sample:false},o||{})}
+function newProject(o){return Object.assign({id:uid(),v:2,title:'Untitled film',production:(()=>{try{return profileGet().studio||''}catch(e){return ''}})(),front:'',scenes:[],artists:[],profiles:{},structure:null,changes:[],created:Date.now(),updated:Date.now(),sample:false},o||{})}
 const eff=s=>[U(s.ie),U(s.time)].filter(Boolean).join(' / ');
 const isNight=s=>/NIGHT|MIDNIGHT/.test(U(s.time));
 const NIGHTISH=/NIGHT|DUSK|EVENING|EVNG|\bEVE\b/i;/* evening and its short forms read as night in colours and counts */
@@ -4945,7 +4960,7 @@ const PH={mem:new Map(),
   async del(id){this.mem.delete(id);if(DISK.mode){try{await DISK.erase(this.path(id))}catch(e){}}try{await IDB.del('ph.'+id)}catch(e){}}};
 const PH_Q={small:520,standard:900,high:1500};
 function phMeta(id,o){return Object.assign({id,at:Date.now(),by:meName(),sync:0},o||{})}
-function meName(){const u=(typeof GA!=='undefined'&&GA.user)||null;return String((u&&(u.name||u.email))||'Me').slice(0,60)}
+function meName(){const u=pfSignedIn()||null;return String((u&&(u.name||u.email))||'Me').slice(0,60)}
 function phImg(m,alt,cls){return `<img class="${cls||'ph-i'}" data-ph="${esc(m.id)}" alt="${esc(alt||m.cap||'Photo')}" loading="lazy">`}
 async function phHydrate(root){const els=[...(root||document).querySelectorAll('img[data-ph]:not([src])')];for(const el of els){const d=await PH.get(el.dataset.ph);if(d)el.src=d;else{el.classList.add('ph-miss');el.alt='Photo is on another device'}}}
 async function phAddFiles(files){const ids=[];for(const f of files){if(!f||!/^image\//.test(f.type||'image/'))continue;try{ids.push(await PH.put(await shrinkImage(f,1600)))}catch(e){toast(e&&e.message==='locked'?'Unlock your vault to add photos.':'A picture could not be added.')}}return ids}
@@ -7251,7 +7266,34 @@ function setLook(k){k=k==='dark'?'dark':'light';document.documentElement.dataset
 function lookPicker(){const cur=curLook();openModal(`<div class="modal-h"><h2>Choose your look</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b"><div class="lk-g" role="radiogroup" aria-label="App look">${LOOKS.map(([k,n,d,g])=>`<button class="lk-c" role="radio" data-look="${k}" aria-checked="${cur===k}"><i style="background:${g}"></i><b>${esc(n)}</b><span>${esc(d)}</span></button>`).join('')}</div><p class="small muted" style="margin-top:12px">Script pages and A4 downloads always stay on white paper.</p></div>`);
   document.querySelectorAll('.lk-c').forEach(b=>b.onclick=()=>{setLook(b.dataset.look);document.querySelectorAll('.lk-c').forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'))})}
 /* wide screens: the toolbar (saved, checks, edit, undo, scripts, mail, download, Bibo) lives in the top bar next to "Choose your look"; narrow screens keep it under the title */
-(()=>{const t=document.getElementById('tops'),ab=document.querySelector('.appbar'),tp=document.querySelector('.top'),th=document.getElementById('bTheme');if(!t||!ab||!tp||!th)return;const mq=matchMedia('(min-width:1100px)');const place=()=>{if(mq.matches){if(t.parentNode!==ab)ab.insertBefore(t,th)}else if(t.parentNode!==tp)tp.appendChild(t)};place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place)})();
+(()=>{const t=document.getElementById('tops'),ab=document.querySelector('.appbar'),tp=document.querySelector('.top'),th=document.getElementById('bProfile')||document.getElementById('bTheme');if(!t||!ab||!tp||!th)return;const mq=matchMedia('(min-width:1100px)');const place=()=>{if(mq.matches){if(t.parentNode!==ab)ab.insertBefore(t,th)}else if(t.parentNode!==tp)tp.appendChild(t)};place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place)})();
+/* ---------- profile (stored on this device; nothing is sent anywhere) ---------- */
+const PF_ROLES=['Writer','Director','Producer','Assistant director','Script supervisor','Production manager','Cinematographer','Editor','Actor','Other'];
+function pfSignedIn(){try{return !!GA.user}catch(e){return false}}
+function profileGet(){const p=lsGet('profile')||{};const u=(()=>{try{return GA.user||{}}catch(e){return{}}})();const img=typeof p.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo)?p.photo:'';return{name:String(p.name||u.name||'').slice(0,80),role:PF_ROLES.includes(p.role)?p.role:'',studio:String(p.studio||'').slice(0,80),email:String(p.email||u.email||'').slice(0,120),phone:String(p.phone||'').slice(0,30),city:String(p.city||'').slice(0,60),langs:String(p.langs||'').slice(0,100),bio:String(p.bio||'').slice(0,300),photo:img||((u.picture&&!p.photoCleared)?String(u.picture):'')}}
+function pfPaint(){const b=document.getElementById('bProfile');if(!b)return;const p=profileGet();const ini=esc((p.name||p.email||'You').trim()[0].toUpperCase());b.innerHTML=p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span class="pf-ini" aria-hidden="true">${ini}</span>`;const l=p.name?'Your profile: '+p.name:'Your profile';b.title=l;b.setAttribute('aria-label',l)}
+function pfPhoto(file,done){if(!file||!/^image\//.test(file.type)){toast('Choose a picture file (JPG or PNG).');return}if(file.size>12e6){toast('That picture is too large. Choose one under 12 MB.');return}const r=new FileReader();r.onerror=()=>toast('That picture could not be read.');r.onload=()=>{const im=new Image();im.onerror=()=>toast('That picture could not be read.');im.onload=()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(im,sx,sy,m,m,0,0,N,N);done(c.toDataURL('image/jpeg',.85))};im.src=String(r.result)};r.readAsDataURL(file)}
+function profileOpen(){const p=profileGet();let photo=p.photo&&p.photo.startsWith('data:')?p.photo:'';let cleared=false;const idx=lsGet('index')||[];const mine=idx.filter(x=>!x.sample);const scenes=mine.reduce((a,x)=>a+(+x.scenes||0),0);
+  openModal(`<div class="modal-h"><h2>Your profile</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b pf-f">
+  <div class="pf-top"><div class="pf-av" id="pfAv"></div><div class="pf-acts"><label class="btn sm" for="pfFile">Choose photo</label><input type="file" id="pfFile" accept="image/*" hidden><button type="button" class="btn sm ghost" id="pfRm">Remove photo</button></div></div>
+  <div class="pf-stats"><div><b>${mine.length}</b><span>Scripts</span></div><div><b>${scenes}</b><span>Scenes</span></div><div><b>${p.role?esc(p.role):'-'}</b><span>Your role</span></div></div>
+  <div class="two"><div class="fieldbox"><label for="pfName">Full name</label><input type="text" id="pfName" maxlength="80" autocomplete="name" value="${esc(p.name)}"></div><div class="fieldbox"><label for="pfRole">Role</label><select id="pfRole"><option value="">Choose a role</option>${PF_ROLES.map(r=>`<option${p.role===r?' selected':''}>${esc(r)}</option>`).join('')}</select></div></div>
+  <div class="two"><div class="fieldbox"><label for="pfStudio">Production house</label><input type="text" id="pfStudio" maxlength="80" autocomplete="organization" placeholder="Used for new scripts" value="${esc(p.studio)}"></div><div class="fieldbox"><label for="pfCity">City</label><input type="text" id="pfCity" maxlength="60" autocomplete="address-level2" value="${esc(p.city)}"></div></div>
+  <div class="two"><div class="fieldbox"><label for="pfEmail">Email</label><input type="email" id="pfEmail" maxlength="120" autocomplete="email" value="${esc(p.email)}"></div><div class="fieldbox"><label for="pfPhone">Phone</label><input type="tel" id="pfPhone" maxlength="30" autocomplete="tel" value="${esc(p.phone)}"></div></div>
+  <div class="fieldbox"><label for="pfLangs">Languages you write in</label><input type="text" id="pfLangs" maxlength="100" placeholder="Telugu, Hindi, English" value="${esc(p.langs)}"></div>
+  <div class="fieldbox"><label for="pfBio">About you</label><textarea id="pfBio" maxlength="300" placeholder="A line or two about your work">${esc(p.bio)}</textarea></div>
+  <p class="pf-note">${pfSignedIn()?'Name, email and photo start from your sign-in. ':''}Your profile is saved on this device only. It works without internet and is never sent anywhere.</p>
+  </div><div class="modal-f">${pfSignedIn()?'<button type="button" class="btn ghost" id="pfAcct">Account and security</button>':''}<span style="flex:1"></span><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn pri" id="pfSave">Save profile</button></div>`);
+  const av=document.getElementById('pfAv');const drawAv=()=>{const n=(document.getElementById('pfName').value||p.email||'You').trim();av.innerHTML=photo?`<img src="${esc(photo)}" alt="">`:esc(n[0].toUpperCase())};drawAv();
+  document.getElementById('pfName').oninput=drawAv;
+  document.getElementById('pfFile').onchange=e=>{pfPhoto(e.target.files[0],d=>{photo=d;cleared=false;drawAv()});e.target.value=''};
+  document.getElementById('pfRm').onclick=()=>{photo='';cleared=true;drawAv()};
+  const ac=document.getElementById('pfAcct');if(ac)ac.onclick=()=>{closeModal();setTimeout(()=>(GA.fb?fbAccount:openAccount)(),230)};
+  document.getElementById('pfSave').onclick=()=>{const g=id=>document.getElementById(id).value.trim();const em=g('pfEmail');if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('That email address does not look right.');document.getElementById('pfEmail').focus();return}
+   const o={name:g('pfName').slice(0,80),role:PF_ROLES.includes(g('pfRole'))?g('pfRole'):'',studio:g('pfStudio').slice(0,80),city:g('pfCity').slice(0,60),email:em.slice(0,120),phone:g('pfPhone').slice(0,30),langs:g('pfLangs').slice(0,100),bio:document.getElementById('pfBio').value.trim().slice(0,300),photo:photo&&photo.startsWith('data:image/jpeg')?photo:'',photoCleared:cleared||undefined};
+   if(!lsSet('profile',o)){toast('Your profile could not be saved on this device.');return}
+   pfPaint();closeModal();toast('Profile saved.')}}
+document.getElementById('bProfile').onclick=profileOpen;
 $('#bTheme').onclick=lookPicker;$('#bTheme').title='Choose your look';$('#bTheme').setAttribute('aria-label','Choose your look');
 setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
 $('#bUndo').onclick=undo;
@@ -8313,7 +8355,7 @@ function gaMergeAct(a,b){const m=new Map();[...a,...b].forEach(x=>{if(!x||typeof
 function gdForget(pid){if(!GA.user)return;const st=lsGet('gsync')||{map:{},del:[]};st.del=(st.del||[]).filter(x=>x!==pid);if(st.map&&st.map[pid])st.del.push(pid);lsSet('gsync',st);gdSoon(1500)}
 
 /* ---------- account button and window ---------- */
-function gaAcctBtn(){const b=document.getElementById('bAcct');if(!b)return;if(!GA.user){b.hidden=true;return}b.hidden=false;
+function gaAcctBtn(){try{pfPaint()}catch(e){}const b=document.getElementById('bAcct');if(!b)return;if(!GA.user){b.hidden=true;return}b.hidden=false;
   const ini=esc((GA.user.name||GA.user.email||'?').trim()[0].toUpperCase());
   b.innerHTML=GA.user.picture?`<img src="${esc(GA.user.picture)}" alt="" referrerpolicy="no-referrer"><span class="sr-only">Account: ${esc(GA.user.email)}</span>`:`<span class="ga-ini" aria-hidden="true">${ini}</span><span class="sr-only">Account: ${esc(GA.user.email)}</span>`;
   b.title=GA.user.name+' · '+GA.user.email}
@@ -9030,11 +9072,12 @@ document.addEventListener('keydown',e=>{const mod=IS_APPLE?e.metaKey:e.ctrlKey;i
 
 /* ================= Boot ================= */
 (async function boot(){
+  try{pfPaint()}catch(e){}
   if(SEC.on)await secGate();
   {let note='';try{note=sessionStorage.getItem('scriptdesk.auth.note')||'';sessionStorage.removeItem('scriptdesk.auth.note')}catch(e){}await gaGate(note)}
   try{await DISK.init();DISK.sched(true)}catch(e){}
   page='home'; /* every time the app opens, start on Home */
-  render();
+  render();pfPaint();
   if(!(navigator.webdriver&&!/[?&]shelf\b/.test(location.search)))shelfOpen(); /* the script shelf is the first thing people see after signing in */
   const lastId=lsGet('last');
   if(lastId){const p=await loadProject(lastId);if(p){P=p;render()}}

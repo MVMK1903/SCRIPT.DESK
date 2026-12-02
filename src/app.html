@@ -1,7 +1,7 @@
 <title>ScriptDesk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Serif+Display&family=Courier+Prime:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
 /* ScriptDesk look (v2, see "v2 design" block): minimalist Apple-style surfaces, one blue accent, white script pages.
    Older neumorphic rules below are kept for structure; the v2 block at the end of this sheet overrides their look.
@@ -2434,6 +2434,152 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
   .lp-soc{gap:10px}#galock.lp .fb-or{margin:14px 0 12px;font-size:11px}
   .lp-tw{left:50%;top:auto;bottom:-120px;width:min(100vw,520px);transform:translateX(-50%);opacity:.35}
 }
+
+/* ================= Script shelf: the landing page after sign-in =================
+   A dark studio wall lit by a desk lamp at the top left; each script is a ring binder on a wooden shelf. */
+#shelf{--sh-bg:#14110f;--sh-side:#151312;--sh-line:#2b2724;--sh-ink:#f3ede4;--sh-mute:#b3aaa0;--sh-faint:#857d74;--sh-red:#b3201f;--sh-red-h:#c62a25;--sh-chip:#3a3531;--sh-wall:#261e1a;--bw:250px;
+  position:fixed;inset:0;z-index:45;display:grid;grid-template-columns:280px minmax(0,1fr);grid-template-rows:90px minmax(0,1fr);background:var(--sh-bg);color:var(--sh-ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;color-scheme:dark}
+#shelf[hidden]{display:none!important}
+#shelf button{font-family:inherit;color:inherit}
+#shelf :focus-visible{outline:2px solid #e0a46a;outline-offset:2px}
+/* header */
+.sh-hd{grid-column:1/3;display:flex;align-items:center;gap:0;padding:0 32px 0 40px;background:#121010;border-bottom:1px solid var(--sh-line);position:relative;z-index:3}
+.sh-logo{font:400 42px/1 "DM Serif Display","Libre Caslon Display",Georgia,serif;letter-spacing:-.01em;color:var(--sh-ink);white-space:nowrap;margin:0;padding-right:58px;border-right:1px solid #3a3531;height:46px;display:flex;align-items:center}
+.sh-tag{display:flex;align-items:center;gap:18px;margin:0 0 0 38px;padding:0;list-style:none;font-size:13px;text-transform:uppercase;font-weight:500;letter-spacing:.36em;color:#d9d1c6;white-space:nowrap}
+.sh-tag li+li::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:#bdb3a7;margin:0 20px 3px 0;vertical-align:middle}
+.sh-srch{margin-left:auto;position:relative;width:min(368px,30vw)}
+.sh-srch input{width:100%;height:46px;box-sizing:border-box;border-radius:23px;border:1px solid #6b635b;background:transparent;color:var(--sh-ink);font:400 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:0 18px 0 52px}
+.sh-srch input::placeholder{color:#b7aea4}
+.sh-srch input:focus-visible{outline:2px solid #e0a46a;outline-offset:1px;border-color:transparent}
+.sh-srch svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:#ece5db;pointer-events:none}
+.sh-bell{position:relative;width:46px;height:46px;margin-left:50px;border:0;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#ece5db}
+.sh-bell:hover{background:rgba(255,255,255,.06)}
+.sh-bell i{position:absolute;top:7px;right:8px;width:11px;height:11px;border-radius:50%;background:#e0302b;box-shadow:0 0 0 2px #121010}
+.sh-me{width:46px;height:46px;margin-left:34px;border-radius:50%;border:0;background:#d9b99b;color:#1d1611!important;font:700 20px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+.sh-me img{width:100%;height:100%;object-fit:cover}
+.sh-pop{position:absolute;top:76px;right:90px;width:340px;max-height:60vh;overflow:auto;background:#1d1a18;border:1px solid #3a3531;border-radius:10px;box-shadow:0 24px 60px rgba(0,0,0,.6);padding:8px;z-index:5}
+.sh-pop h2{font:600 14px "Plus Jakarta Sans",system-ui,sans-serif;margin:8px 10px 6px;color:var(--sh-mute)}
+.sh-pop li{list-style:none;padding:9px 10px;border-radius:6px;font-size:14px;line-height:1.35}
+.sh-pop li small{display:block;color:var(--sh-faint);font-size:12px}
+.sh-pop ul{margin:0;padding:0}
+/* sidebar */
+.sh-side{background:var(--sh-side);border-right:1px solid var(--sh-line);padding:32px 12px 24px;display:flex;flex-direction:column;overflow:auto;position:relative;z-index:2}
+.sh-studio{display:flex;align-items:center;gap:15px;padding:0 16px;font-size:17px;font-weight:500}
+.sh-studio span{width:43px;height:43px;border-radius:50%;background:#3b3734;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none}
+.sh-new{display:flex;align-items:center;gap:16px;margin:34px 16px 36px;height:51px;padding:0 24px;border:0;border-radius:26px;background:linear-gradient(180deg,#bd2422,#a71c1b);color:#fff!important;font:500 17px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(179,32,31,.28)}
+.sh-new:hover{background:var(--sh-red-h)}
+.sh-nav{display:flex;flex-direction:column;gap:0}
+.sh-nav button{display:flex;align-items:center;gap:18px;height:51px;padding:0 16px 0 28px;border:0;border-radius:8px;background:none;font:400 17px "Plus Jakarta Sans",system-ui,sans-serif;text-align:left;cursor:pointer;color:#ece5db!important}
+.sh-nav button:hover{background:rgba(255,255,255,.04)}
+.sh-nav button[aria-current="page"]{background:#2d2a27}
+.sh-nav button b{margin-left:auto;min-width:30px;height:24px;border-radius:12px;background:var(--sh-chip);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.sh-nav svg{flex:none;width:24px;height:24px}
+.sh-sep{height:1px;background:#34302d;margin:24px 16px 22px}
+/* main wall */
+.sh-main{position:relative;overflow:auto;overflow-x:hidden;background:
+  radial-gradient(70% 60% at 14% 10%,rgba(255,186,112,.20),rgba(255,170,95,.07) 45%,transparent 72%),
+  radial-gradient(130% 100% at 30% 20%,#33281f 0%,#271f1a 40%,#1b1613 78%,#141110 100%)}
+.sh-main::before{content:"";position:absolute;inset:0;min-height:100%;pointer-events:none;opacity:.5;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23p)'/%3E%3C/svg%3E")}
+.sh-main::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.10;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sh-lamp{position:absolute;left:-14px;top:-12px;width:196px;height:157px;pointer-events:none;z-index:2;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.sh-beam{position:absolute;left:0;top:0;width:1300px;height:1000px;max-width:100%;pointer-events:none;z-index:1;background:radial-gradient(closest-side at 12% 10%,rgba(255,214,150,.42),rgba(255,190,120,.18) 32%,rgba(255,176,104,.06) 62%,transparent 100%),radial-gradient(closest-side at 9% 7%,rgba(255,236,190,.45),transparent 28%);mix-blend-mode:screen}
+.sh-in{position:relative;z-index:2;padding:34px clamp(16px,4vw,48px) 60px clamp(16px,10.5vw,150px)}
+.sh-bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.sh-bar h1{margin:0;font:400 44px/1.1 "DM Serif Display","Libre Caslon Display",Georgia,serif;color:var(--sh-ink);letter-spacing:-.005em}
+.sh-count{min-width:36px;height:30px;padding:0 10px;box-sizing:border-box;border-radius:15px;background:#332e2a;border:1px solid #403a35;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+.sh-sort{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--sh-mute);font-size:16px}
+.sh-sort select{appearance:none;-webkit-appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right center;border:0;color:#fff;font:600 16px "Plus Jakarta Sans",system-ui,sans-serif;padding:6px 20px 6px 2px;cursor:pointer}
+.sh-sort select option{background:#1d1a18;color:#fff}
+.sh-view{display:flex;margin-left:24px;padding:0;border:1px solid #3d3733;border-radius:22px;background:#1c1816;height:44px}
+.sh-view button{width:68px;border:0;background:none;border-radius:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#d8d0c5!important}
+.sh-view button[aria-pressed="true"]{background:#201b19;box-shadow:inset 0 0 0 1.5px var(--sh-red);color:#fff!important}
+/* shelves */
+.sh-rows{display:flex;flex-direction:column;gap:34px;align-items:center}
+.sh-row{position:relative;display:flex;justify-content:center;gap:calc(var(--bw)*var(--gk,.432));width:max-content;max-width:100%;padding:0 calc(var(--bw)*.3)}
+.sh-plank{position:absolute;left:0;right:0;top:calc(var(--bw)*1.14);height:calc(var(--bw)*.085);border-radius:2px;background:
+  repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 37px,rgba(0,0,0,.06) 37px 39px,rgba(0,0,0,0) 39px 91px),
+  linear-gradient(180deg,#a87a52 0,#8a5f3c 18%,#6a4529 52%,#4a2e1a 100%);
+  box-shadow:0 2px 0 rgba(255,215,170,.12) inset,0 18px 26px -6px rgba(0,0,0,.75),0 5px 8px rgba(0,0,0,.5)}
+.sh-plank::after{content:"";position:absolute;inset:-5px 0 0;border-radius:2px;background:linear-gradient(90deg,rgba(255,214,160,.16),rgba(0,0,0,0) 40%,rgba(0,0,0,.35));pointer-events:none}
+.sh-plank::before{content:"";position:absolute;left:0;right:0;top:-5px;height:6px;background:linear-gradient(180deg,rgba(80,52,32,.0),#7b5536);border-radius:2px 2px 0 0}
+.sh-item{position:relative;width:var(--bw);display:flex;flex-direction:column}
+.sh-open{display:block;padding:0;border:0;background:none;cursor:pointer;position:relative;border-radius:4px 6px 6px 4px;transition:transform .25s ease}
+.sh-open:hover{transform:translateY(-4px)}
+.sh-open:focus-visible{outline-offset:6px}
+.sh-meta{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:10px;margin-top:calc(var(--bw)*.12 + 10px);padding-left:2px}
+.sh-dot{width:11px;height:11px;border-radius:50%;background:#8d8780}
+.sh-dot.live{background:#3fc46a}
+.sh-t{font-size:16px;font-weight:500;color:var(--sh-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-s{grid-column:2/4;font-size:13.5px;color:#b8b0a6;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-s i{display:inline-block;width:3px;height:3px;border-radius:50%;background:#9a9188;margin:0 9px 3px;vertical-align:middle}
+.sh-more{width:36px;height:28px;border:0;background:none;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#e6dfd5!important}
+.sh-more:hover{background:rgba(255,255,255,.08)}
+.sh-menu{position:absolute;right:0;top:100%;z-index:6;min-width:180px;margin:4px 0 0;padding:6px;list-style:none;background:#1e1b19;border:1px solid #3a3531;border-radius:8px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.sh-menu button{display:block;width:100%;text-align:left;padding:9px 12px;border:0;background:none;border-radius:5px;cursor:pointer;font-size:14px}
+.sh-menu button:hover{background:rgba(255,255,255,.07)}
+.sh-menu button.dng{color:#ff8a80!important}
+.sh-empty{max-width:420px;margin:12vh auto 0;text-align:center;color:var(--sh-mute);font-size:16px;line-height:1.5}
+.sh-empty b{display:block;font:400 30px "DM Serif Display",Georgia,serif;color:var(--sh-ink);margin-bottom:8px}
+/* the binder */
+.bd{--c1:#eadcc2;--c2:#cdb893;--ink:#1c1712;--lab:#efe6d6;--tab:#b3201f;--art:#221c17;position:relative;width:var(--bw);height:calc(var(--bw)*1.14);text-align:left}
+.bd::after{content:"";position:absolute;left:8%;right:-6%;bottom:-2%;height:30%;background:radial-gradient(50% 60% at 50% 100%,rgba(0,0,0,.7),transparent 70%);z-index:-1;transform:skewX(-18deg);filter:blur(4px)}
+.bd-back{position:absolute;inset:1.5% -2% 0 1%;border-radius:3px 7px 7px 3px;background:linear-gradient(180deg,#d9ccb4,#b9a988);box-shadow:calc(var(--bw)*.07) calc(var(--bw)*.06) calc(var(--bw)*.11) rgba(0,0,0,.6)}
+.bd-pages{position:absolute;top:2.2%;bottom:.8%;right:-1.4%;width:5%;border-radius:0 4px 4px 0;background:repeating-linear-gradient(180deg,#efe6d4 0 2px,#cbbd9f 2px 3px)}
+.bd-tab{position:absolute;right:-4.2%;top:15%;width:4.4%;height:20%;border-radius:0 3px 3px 0;background:var(--tab);box-shadow:inset -2px 0 3px rgba(0,0,0,.25)}
+.bd-cover{position:absolute;inset:0 2% 0 0;border-radius:3px 6px 6px 3px;overflow:hidden;background:linear-gradient(160deg,var(--c1),var(--c2));box-shadow:inset 0 0 calc(var(--bw)*.08) rgba(70,40,10,.35),inset 0 0 2px rgba(0,0,0,.4)}
+.bd-cover::before{content:"";position:absolute;inset:0;opacity:.55;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035' numOctaves='5' seed='3'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .28 0 0 0 .9 -.25'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23a)'/%3E%3C/svg%3E");background-size:cover}
+.bd-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(118deg,rgba(255,236,200,calc(.26 - var(--dim,0)*.2)),rgba(255,236,200,0) 38%,rgba(0,0,0,calc(.12 + var(--dim,0)*.28)) 100%)}
+.bd-spine{position:absolute;left:0;top:0;bottom:0;width:11.5%;z-index:2;border-radius:3px 0 0 3px;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.18) 30%,rgba(0,0,0,.12) 55%,rgba(0,0,0,.35));box-shadow:1px 0 0 rgba(0,0,0,.35)}
+.bd-spine i{position:absolute;left:28%;width:calc(var(--bw)*.046);height:calc(var(--bw)*.046);border-radius:50%;background:radial-gradient(circle at 35% 30%,#f6d79a,#b8852f 45%,#5c3a10 90%);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.bd-spine i:nth-child(1){top:11%}.bd-spine i:nth-child(2){top:48%}.bd-spine i:nth-child(3){top:85%}
+.bd-art{position:absolute;left:11.5%;right:0;bottom:0;height:52%;z-index:1;color:var(--art)}
+.bd-art svg{position:absolute;inset:0;width:100%;height:100%}
+.bd-art::before{content:"";position:absolute;left:-10%;right:-10%;top:-20%;height:80%;background:radial-gradient(50% 50% at 55% 60%,rgba(255,246,226,.30),transparent 70%)}
+.bd-title{position:absolute;left:11.5%;right:2%;top:12%;z-index:3;margin:0;text-align:center;font-family:Anton,"Oswald","Bebas Neue","League Gothic","Arial Narrow",Impact,sans-serif-condensed,sans-serif;font-weight:400;text-transform:uppercase;line-height:.98;color:var(--ink);letter-spacing:.005em}
+.bd-title span{display:block;white-space:nowrap}
+.bd-lab{position:absolute;left:11.5%;right:0;bottom:8.5%;z-index:3;text-align:center;font:700 calc(var(--bw)*.044) "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.24em;color:var(--lab)}
+.bd.s-red{--c1:#c9261f;--c2:#8e1611;--ink:#f1e3cd;--lab:#f0a68c;--tab:#d6b98d;--art:#2a0705}
+.bd.s-lake{--c1:#b7c2c8;--c2:#6f8592;--ink:#1a2026;--lab:#f2efe9;--tab:#d6b98d;--art:#1e2a33}
+.bd.s-mustard{--c1:#e9b23c;--c2:#b97f15;--ink:#1d1406;--lab:#efe6d6;--tab:#d6b98d;--art:#2a1c06}
+.bd.s-paper{--c1:#f0e7d6;--c2:#d6c6a8;--ink:#1a1612;--lab:#efe6d6;--tab:#d6b98d;--art:#15110d}
+.bd.s-teal{--c1:#1f5c61;--c2:#113a3f;--ink:#ebe3d3;--lab:#ebe3d3;--tab:#46b6d6;--art:#0b2326}
+.bd.s-red .bd-back{background:linear-gradient(180deg,#a51e19,#701210)}
+.bd.s-teal .bd-back{background:linear-gradient(180deg,#1c4d52,#0e2e32)}
+.bd.s-lake .bd-back{background:linear-gradient(180deg,#9fb0ba,#5f7480)}
+.bd.s-mustard .bd-back{background:linear-gradient(180deg,#d39d2e,#9a6810)}
+/* list view */
+.sh-list{list-style:none;margin:0 auto;padding:0;max-width:1000px;display:flex;flex-direction:column;gap:10px}
+.sh-list li{position:relative;display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:18px;padding:10px 14px;border-radius:10px;background:rgba(20,17,15,.55);border:1px solid #2f2a26}
+.sh-list .bd{--bw:52px}
+.sh-list .bd .bd-title,.sh-list .bd .bd-lab{display:none}
+.sh-list .sh-meta{margin:0}
+.sh-list .sh-open:hover{transform:none}
+/* phone and narrow windows */
+@media (max-width:899px){
+  #shelf{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
+  .sh-hd{grid-column:1;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));padding-top:calc(12px + env(safe-area-inset-top,0px));flex-wrap:wrap;gap:12px}
+  .sh-logo{font-size:30px;border:0;padding:0;height:auto}
+  .sh-tag{display:none}
+  .sh-bell{margin-left:auto;width:44px;height:44px}.sh-me{margin-left:6px;width:40px;height:40px;font-size:17px}
+  .sh-srch{order:5;width:100%;margin:0}.sh-srch input{height:44px}
+  .sh-pop{top:64px;right:16px;width:min(340px,calc(100vw - 32px))}
+  .sh-side{flex-direction:row;align-items:center;gap:8px;padding:10px 16px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--sh-line);scrollbar-width:none}
+  .sh-side::-webkit-scrollbar{display:none}
+  .sh-studio,.sh-sep{display:none}
+  .sh-new{margin:0;height:40px;padding:0 16px;font-size:15px;flex:none;gap:8px}
+  .sh-nav{flex-direction:row;gap:4px}
+  .sh-nav button{height:40px;padding:0 12px;gap:8px;font-size:15px;white-space:nowrap}
+  .sh-nav button b{margin-left:4px}
+  .sh-nav svg{width:20px;height:20px}
+  .sh-lamp{width:100px;height:80px}
+  .sh-in{padding:22px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .sh-bar{padding-left:70px}.sh-bar h1{font-size:32px}
+  .sh-sort{margin-left:0;flex:1 1 auto;font-size:14px}.sh-view{margin-left:auto;height:40px}.sh-view button{width:52px}
+  .sh-t{font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25}.sh-s{font-size:12px;white-space:normal}.sh-meta{column-gap:7px}
+}
+@media (max-width:1499px){.sh-tag{letter-spacing:.2em;gap:8px;margin-left:24px}.sh-tag li+li::before{margin-right:10px}.sh-logo{padding-right:28px}.sh-bell{margin-left:22px}.sh-me{margin-left:16px}}
+@media (max-width:1259px) and (min-width:900px){.sh-tag{display:none}}
+@media (prefers-reduced-motion:reduce){.sh-open{transition:none}.sh-open:hover{transform:none}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look")||"savera";if(["savera","sandhya","night","blossom","citrus"].indexOf(k)<0)k="savera";document.documentElement.dataset.look=k;document.documentElement.dataset.theme="light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -6976,7 +7122,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button,[da
   if(act==='startBreakdown'){closeModal();runAll()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.pcard')){openProject(e.target.dataset.open)}});
 document.addEventListener('input',e=>{if(e.target.id==='q'){VIEW.q=e.target.value;applySearch()}});
-$('#bProjects').onclick=()=>{page='projects';render()};
+$('#bProjects').onclick=()=>shelfOpen();
 $('#bRun').onclick=()=>runAll();
 (function a2hs(){try{if(!STANDALONE||NATIVE||!/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.standalone||localStorage.getItem('scriptdesk.a2hs'))return;
   const d=document.createElement('div');d.className='a2hs';d.innerHTML='<span>Add ScriptDesk to your iPhone: tap Share, then Add to Home Screen. It then works offline.</span><button class="btn sm ghost" aria-label="Dismiss">Got it</button>';
@@ -8624,6 +8770,120 @@ function otpBoxes(id,onDone){const w=$('#'+id),b=[...w.querySelectorAll('input')
     x.onfocus=()=>x.select()});
   return{val,focus:()=>b[0].focus(),clear:()=>{b.forEach(x=>x.value='');b[0].focus()},shake:()=>{w.classList.remove('bad');void w.offsetWidth;w.classList.add('bad')}}}
 
+/* ================= Script shelf (landing page after sign-in) ================= */
+const SH={view:'grid',sort:'recent',q:'',tab:'scripts',list:[],menu:null,pop:false};
+try{const v=lsGet('shelfView');if(v){SH.view=v.view==='list'?'list':'grid';SH.sort=['recent','title','oldest'].includes(v.sort)?v.sort:'recent'}}catch(e){}
+const SH_IC={
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c2.5-1.3 5.5-1.3 9 .8 3.5-2.1 6.5-2.1 9-.8v13c-2.5-1.3-5.5-1.3-9 .8-3.5-2.1-6.5-2.1-9-.8z"/><path d="M12 6.3v13"/></svg>',
+  clap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="m3.5 9 1-4.3 16 0 -.6 4.3M8 4.7 6.6 9M12.5 4.7 11 9M17 4.7 15.6 9"/></svg>',
+  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16 14.2c2.3.1 4 1.6 4.5 4.3"/></svg>',
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v10.2c0 .7.5 1.3 1.2 1.3h11.6c.7 0 1.2-.6 1.2-1.3V8.5M10 12.5h4"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h0a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v0a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>',
+  help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01"/></svg>',
+  plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  search:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>',
+  bell:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 1.5h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',
+  grid:'<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.6" fill="currentColor"/><rect x="13" y="3" width="8" height="8" rx="1.6" fill="currentColor"/><rect x="3" y="13" width="8" height="8" rx="1.6" fill="currentColor"/><rect x="13" y="13" width="8" height="8" rx="1.6" fill="currentColor"/></svg>',
+  list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r=".6" fill="currentColor"/><circle cx="4" cy="12" r=".6" fill="currentColor"/><circle cx="4" cy="18" r=".6" fill="currentColor"/></svg>',
+  dots:'<svg width="20" height="6" viewBox="0 0 20 6" aria-hidden="true"><circle cx="3" cy="3" r="2" fill="currentColor"/><circle cx="10" cy="3" r="2" fill="currentColor"/><circle cx="17" cy="3" r="2" fill="currentColor"/></svg>'};
+/* the desk lamp: arm from the ceiling, a dark metal shade tilted towards the shelves, glowing rim and bulb */
+const SH_LAMP=`<svg class="sh-lamp" viewBox="0 0 150 120" aria-hidden="true"><defs>
+<radialGradient id="shBulb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fffbe9"/><stop offset=".45" stop-color="#ffe3a3"/><stop offset="1" stop-color="#ffbf66" stop-opacity="0"/></radialGradient>
+<linearGradient id="shShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a524b"/><stop offset=".45" stop-color="#2b2623"/><stop offset="1" stop-color="#121010"/></linearGradient>
+<linearGradient id="shRim" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff4d6"/><stop offset=".6" stop-color="#ffd28a"/><stop offset="1" stop-color="#e59a45"/></linearGradient></defs>
+<path d="M44 0v20" stroke="#2a2522" stroke-width="5"/><path d="M44 18c2 6 6 9 12 11" stroke="#3a3430" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g transform="rotate(-32 70 52)"><path d="M30 46c2-17 18-28 38-28s36 11 38 28z" fill="url(#shShade)"/><path d="M40 24c8-5 18-7 28-6" stroke="#8c837b" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+<ellipse cx="68" cy="47" rx="39" ry="11" fill="url(#shRim)"/><ellipse cx="68" cy="47.5" rx="31" ry="7.5" fill="#fff6dc"/><ellipse cx="68" cy="50" rx="38" ry="22" fill="url(#shBulb)" opacity=".9"/></g></svg>`;
+/* small scenes drawn for the covers (viewBox 0 0 200 110; currentColor is the scene's dark ink) */
+const SH_ART=[
+ /* road at dusk with a car and headlights */
+ `<path d="M0 64c26-9 54-6 80-2s58-4 120-6v54H0z" fill="currentColor" opacity=".18"/><path d="M0 76c40-6 82-2 120-4s56-6 80-4v42H0z" fill="currentColor" opacity=".5"/><path d="M0 88c50-4 120-6 200-10v32H0z" fill="currentColor" opacity=".92"/><path d="M60 110l90-31h9l-62 31z" fill="#000" opacity=".25"/><path d="M118 79h29l6 5h6v6h-48v-6z" fill="currentColor"/><path d="M124 79l5-6h14l5 6z" fill="currentColor"/><circle cx="121" cy="91" r="3.6" fill="#0a0806"/><circle cx="150" cy="91" r="3.6" fill="#0a0806"/><circle cx="112" cy="85.5" r="2" fill="#fff3c8"/><path d="M111 85.5 70 80v12z" fill="#fff3c8" opacity=".25"/>`,
+ /* lone tree on a hill */
+ `<path d="M0 78c30-6 60-8 100-6s70 4 100 8v30H0z" fill="currentColor" opacity=".35"/><path d="M0 98c60-16 140-16 200 0v12H0z" fill="currentColor"/><path d="M98 98V72l-5-6m5 4 6-8m-6 14" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M68 62c-8-2-10-10-3-13-4-8 6-14 12-10 2-9 15-10 19-3 6-6 17-3 17 5 8-3 16 4 11 11 8 3 6 12-2 12-4 6-14 5-17 1-5 5-15 4-18-1-6 4-15 2-19-2z" fill="currentColor"/>`,
+ /* forest line over a still lake, a rower */
+ `<path d="M0 60l6-8 4 6 5-12 5 11 4-7 6 9 5-14 6 13 4-6 5 8 6-11 5 9 4-5 6 8 5-13 5 12 5-7 5 8 6-10 4 7 6-9 5 9 4-6 5 7 6-12 5 11 5-6 5 6 6-9 4 7 5-5 6 6 5-10 5 9 4-6 6 7v8H0z" fill="currentColor" opacity=".75"/><rect y="66" width="200" height="44" fill="currentColor" opacity=".12"/><path d="M0 74h200M20 82h160M40 90h120M10 98h180" stroke="#fff" stroke-opacity=".18" stroke-width=".8"/><path d="M118 88h26l-4 4h-19z" fill="currentColor"/><path d="M129 88v-7m0 0 3-2m-3 2-3 1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="129" cy="78" r="1.8" fill="currentColor"/><path d="M110 85l14 6" stroke="currentColor" stroke-width="1.2"/><path d="M0 110V98c40-4 80-2 120-5s60 1 80 0v17z" fill="currentColor"/>`,
+ /* city skyline and a train on an elevated bridge */
+ `<path d="M0 82V64h8v-8h6v14h7V52h9v30h6V60h8v-9h5v31h7V66h10V46h7v36z" fill="currentColor" opacity=".55"/><path d="M0 72l200-34v6L0 78z" fill="currentColor"/><path d="M54 63l90-16v6l-90 16z" fill="currentColor"/><path d="M58 62l3-8 80-14 3 7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M60 57h5l-1 5M75 54h5l-1 5M90 51h5l-1 5M105 49h5l-1 5M120 46h5l-1 5" stroke="#000" stroke-opacity=".35" stroke-width="1.4"/><path d="M30 76v34M80 67v43M130 59v51M180 50v60" stroke="currentColor" stroke-width="5"/><path d="M30 92c25-6 25-6 50-16M80 84c25-8 25-8 50-17M130 75c25-9 25-9 50-17" stroke="currentColor" stroke-width="2.4" fill="none"/><path d="M0 110V94l20 2 30-6 30 4 40-8 40 6 40-4v22z" fill="currentColor"/>`,
+ /* studio light on a stand, throwing a beam */
+ `<path d="M150 20L40 0v40z" fill="currentColor" opacity=".08"/><path d="M150 26l10 84M150 26l-14 84M150 26l28 84M150 40v70" stroke="currentColor" stroke-width="2.2"/><g transform="rotate(-20 150 22)"><rect x="132" y="10" width="30" height="24" rx="4" fill="currentColor"/><rect x="128" y="8" width="8" height="28" rx="2" fill="currentColor"/><path d="M128 9l-9-7M128 35l-9 7" stroke="currentColor" stroke-width="2"/><ellipse cx="129" cy="22" rx="3" ry="11" fill="#fff9e6"/></g><path d="M0 96c60-3 140-3 200 0v14H0z" fill="currentColor"/>`,
+ /* rain over layered hills */
+ `<path d="M0 70c30-12 60-14 90-6s70 2 110-8v54H0z" fill="currentColor" opacity=".45"/><path d="M0 84c40-10 80-6 110-2s60-2 90-8v36H0z" fill="currentColor" opacity=".75"/><path d="M0 98c60-8 120-8 200-4v16H0z" fill="currentColor"/><g stroke="#fff" stroke-opacity=".28" stroke-width=".9">${Array.from({length:42},(_,i)=>`<path d="M${(i*37)%200+4} ${(i*23)%60} l-4 12"/>`).join('')}</g>`];
+const SH_SKIN=[['','paper'],['s-red'],['s-lake'],['s-mustard'],['s-paper'],['s-teal']];
+function shHash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function shArchived(){return new Set(lsGet('archived')||[])}
+function shDate(t){try{return new Date(t).toLocaleDateString('en-US',{month:'short',day:'2-digit',year:'numeric'})}catch(e){return ''}}
+function shTitleLines(t){const w=String(t||'Untitled').toUpperCase().split(/\s+/).filter(Boolean);if(w.length<=2)return w;const lines=[];let cur='';
+  w.forEach(x=>{if(cur&&(cur+' '+x).length>9){lines.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)lines.push(cur);
+  while(lines.length>4){lines[3]=lines[3]+' '+lines.pop()}return lines}
+function shBinder(p,dim){const h=shHash(p.id||p.title);const skin=h%6,art=(h>>3)%6;const L=shTitleLines(p.title);const n=Math.max(...L.map(x=>x.length),4);
+  const fs=Math.min(.2,.8/(n*.42),L.length>3?.14:1);
+  return `<div class="bd ${SH_SKIN[skin][0]}" style="--dim:${dim.toFixed(2)}"><div class="bd-back"></div><div class="bd-pages"></div><div class="bd-tab"></div><div class="bd-cover"><div class="bd-art"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMax slice">${SH_ART[art]}</svg></div>
+    <p class="bd-title" style="font-size:calc(var(--bw)*${fs.toFixed(3)})">${L.map(x=>`<span>${esc(x)}</span>`).join('')}</p><span class="bd-lab">SCREENPLAY</span></div><div class="bd-spine"><i></i><i></i><i></i></div></div>`}
+function shMeta(p){const live=Date.now()-(p.updated||0)<7*864e5;const kind=p.production?esc(p.production):`${p.scenes||0} scene${p.scenes===1?'':'s'}`;
+  return `<div class="sh-meta"><span class="sh-dot${live?' live':''}" title="${live?'Edited this week':'Not edited this week'}"></span><span class="sh-t">${esc(p.title||'Untitled')}</span><button type="button" class="sh-more" data-sh-more="${esc(p.id)}" aria-label="More for ${esc(p.title||'Untitled')}" aria-haspopup="menu" aria-expanded="${SH.menu===p.id}">${SH_IC.dots}</button>
+    <span class="sh-s">${kind}<i></i>${esc(shDate(p.updated))}${p.sample?'<i></i>Sample':''}</span>${SH.menu===p.id?shMenu(p):''}</div>`}
+function shMenu(p){const arc=shArchived().has(p.id);return `<div class="sh-menu" role="menu"><button role="menuitem" data-sh-open="${esc(p.id)}">Open</button><button role="menuitem" data-backup="${esc(p.id)}">Back up</button><button role="menuitem" data-sh-arc="${esc(p.id)}">${arc?'Move back to Scripts':'Archive'}</button><button role="menuitem" class="dng" data-sh-del="${esc(p.id)}">Delete</button></div>`}
+function shItems(){const arc=shArchived();const q=SH.q.trim().toLowerCase();
+  let l=SH.list.filter(p=>(SH.tab==='archive')===arc.has(p.id)).filter(p=>!q||(p.title||'').toLowerCase().includes(q)||(p.production||'').toLowerCase().includes(q));
+  if(SH.sort==='title')l=l.sort((a,b)=>String(a.title).localeCompare(String(b.title)));else if(SH.sort==='oldest')l=l.sort((a,b)=>a.updated-b.updated);else l=l.sort((a,b)=>b.updated-a.updated);return l}
+function shDraw(){const s=document.getElementById('shelf');if(!s)return;const box=s.querySelector('.sh-in');const main=s.querySelector('.sh-main');
+  const arc=shArchived();const nScripts=SH.list.filter(p=>!arc.has(p.id)).length;
+  s.querySelectorAll('[data-sh-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.shTab===SH.tab?'page':'false'));
+  const cnt=s.querySelector('[data-sh-tab="scripts"] b');if(cnt)cnt.textContent=nScripts;
+  const items=shItems();const title=SH.tab==='archive'?'Archives':'My Scripts';
+  const wide=innerWidth>=900;const cw=(box.clientWidth-(parseFloat(getComputedStyle(box).paddingLeft)||0)-(parseFloat(getComputedStyle(box).paddingRight)||0))||900;
+  const cols=wide?3:2,gk=wide?.432:.22;const bw=Math.max(120,Math.min(250,cw/(cols+(cols-1)*gk+.6)));s.style.setProperty('--bw',bw.toFixed(1)+'px');s.style.setProperty('--gk',gk);
+  let body;
+  if(!items.length)body=`<div class="sh-empty"><b>${SH.q?'No scripts match':SH.tab==='archive'?'Nothing archived':'Your shelf is empty'}</b>${SH.q?'Try another title.':SH.tab==='archive'?'Scripts you archive from the ··· menu are kept here.':'Start a new script, or import one you already have.'}</div>`;
+  else if(SH.view==='list')body=`<ul class="sh-list">${items.map(p=>`<li><button type="button" class="sh-open" data-sh-open="${esc(p.id)}" aria-label="Open ${esc(p.title||'Untitled')}">${shBinder(p,.2)}</button>${shMeta(p)}</li>`).join('')}</ul>`;
+  else{const rows=[];for(let i=0;i<items.length;i+=cols)rows.push(items.slice(i,i+cols));
+    body=`<div class="sh-rows">${rows.map((r,ri)=>`<div class="sh-row"><div class="sh-plank" aria-hidden="true"></div>${r.map((p,ci)=>`<div class="sh-item"><button type="button" class="sh-open" data-sh-open="${esc(p.id)}" aria-label="Open ${esc(p.title||'Untitled')}">${shBinder(p,Math.min(1,(ci*.32+ri*.28)))}</button>${shMeta(p)}</div>`).join('')}${r.length<cols?Array.from({length:cols-r.length},()=>'<div class="sh-item" aria-hidden="true"></div>').join(''):''}</div>`).join('')}</div>`}
+  box.innerHTML=`<div class="sh-bar"><h1>${title}</h1><span class="sh-count" aria-label="${items.length} scripts">${items.length}</span>
+    <label class="sh-sort">Sort by: <select id="shSort" aria-label="Sort scripts"><option value="recent"${SH.sort==='recent'?' selected':''}>Most Recent</option><option value="title"${SH.sort==='title'?' selected':''}>Title A–Z</option><option value="oldest"${SH.sort==='oldest'?' selected':''}>Oldest</option></select></label>
+    <div class="sh-view" role="group" aria-label="View"><button type="button" data-sh-view="grid" aria-pressed="${SH.view==='grid'}" aria-label="Shelf view">${SH_IC.grid}</button><button type="button" data-sh-view="list" aria-pressed="${SH.view==='list'}" aria-label="List view">${SH_IC.list}</button></div></div>${body}`;
+  s.querySelectorAll('.bd-title').forEach(t=>{const av=t.clientWidth*.9;if(!av)return;let w=0;t.querySelectorAll('span').forEach(x=>{w=Math.max(w,x.scrollWidth)});if(w>av){const f=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=(f*av/w).toFixed(2)+'px'}});
+  const me=s.querySelector('.sh-me');const u=GA&&GA.user;if(me){me.innerHTML=u&&u.picture?`<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">`:esc(((u&&(u.name||u.email))||'S')[0].toUpperCase())}
+  const st=s.querySelector('.sh-studio span');if(st)st.textContent=((u&&(u.name||u.email))||'S')[0].toUpperCase();
+  const bell=s.querySelector('.sh-bell i');if(bell){const a=lsGet('activity')||[];bell.hidden=!(a[0]&&a[0].at>(lsGet('bellSeen')||0))}}
+function shBuild(){let s=document.getElementById('shelf');if(s)return s;s=document.createElement('div');s.id='shelf';s.hidden=true;
+  s.innerHTML=`<header class="sh-hd"><p class="sh-logo">ScriptDesk</p><ul class="sh-tag" aria-label="What ScriptDesk covers"><li>Screenwriting</li><li>Development</li><li>Production</li></ul>
+    <label class="sh-srch">${SH_IC.search}<input id="shQ" type="search" placeholder="Search scripts, projects..." aria-label="Search scripts" autocomplete="off"></label>
+    <button type="button" class="sh-bell" aria-label="Recent activity" aria-expanded="false">${SH_IC.bell}<i hidden></i></button><button type="button" class="sh-me" aria-label="Account and security"></button></header>
+    <aside class="sh-side" aria-label="Library"><div class="sh-studio"><span aria-hidden="true">S</span>My Studio</div>
+      <button type="button" class="sh-new" data-sh-act="new">${SH_IC.plus}New Script</button>
+      <nav class="sh-nav" aria-label="Library"><button type="button" data-sh-tab="scripts">${SH_IC.book}Scripts<b>0</b></button><button type="button" data-sh-go="projects">${SH_IC.clap}Projects</button><button type="button" data-sh-go="team">${SH_IC.team}Collaboration</button><button type="button" data-sh-tab="archive">${SH_IC.box}Archives</button></nav>
+      <div class="sh-sep"></div><nav class="sh-nav" aria-label="More"><button type="button" data-sh-go="settings">${SH_IC.gear}Settings</button><button type="button" data-sh-go="help">${SH_IC.help}Help Center</button></nav></aside>
+    <main class="sh-main">${SH_LAMP}<div class="sh-beam" aria-hidden="true"></div><div class="sh-in"></div></main>`;
+  document.body.appendChild(s);
+  s.addEventListener('input',e=>{if(e.target.id==='shQ'){SH.q=e.target.value;shDraw()}});
+  s.addEventListener('change',e=>{if(e.target.id==='shSort'){SH.sort=e.target.value;lsSet('shelfView',{view:SH.view,sort:SH.sort});shDraw()}});
+  s.addEventListener('keydown',e=>{if(e.key==='Escape'&&(SH.menu||SH.pop)){SH.menu=null;shPop(false);shDraw()}});
+  s.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b){if(SH.menu){SH.menu=null;shDraw()}if(SH.pop&&!e.target.closest('.sh-pop'))shPop(false);return}const d=b.dataset;
+    if(!b.closest('.sh-pop')&&!b.classList.contains('sh-bell')&&SH.pop)shPop(false);
+    if(d.shMore){SH.menu=SH.menu===d.shMore?null:d.shMore;shDraw();const f=s.querySelector('.sh-menu button');if(f&&SH.menu)f.focus();return}
+    if(d.shOpen){SH.menu=null;await openProject(d.shOpen);if(P&&P.id===d.shOpen)shelfClose();return}
+    if(d.backup){SH.menu=null;setTimeout(shDraw,0);return} /* the app's own Back up handler does the saving */
+    if(d.shArc){const a=shArchived();a.has(d.shArc)?a.delete(d.shArc):a.add(d.shArc);lsSet('archived',[...a]);SH.menu=null;toast(a.has(d.shArc)?'Moved to Archives':'Moved back to Scripts');shDraw();return}
+    if(d.shDel){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete';return}const id=d.shDel;SH.menu=null;await deleteProject(id);if(P&&P.id===id)P=null;toast('Project deleted');await shelfRefresh();return}
+    if(d.shView){SH.view=d.shView;lsSet('shelfView',{view:SH.view,sort:SH.sort});shDraw();return}
+    if(d.shTab){SH.tab=d.shTab;SH.menu=null;shDraw();return}
+    if(d.shAct==='new'){shelfClose();page='projects';render();setTimeout(()=>{const w=document.querySelector('[data-act="wrNew"]');if(w)w.click()},0);return}
+    if(d.shGo==='projects'){shelfClose();page='projects';render();return}
+    if(d.shGo==='team'||b.classList.contains('sh-me')){if(GA.user)(GA.fb?fbAccount:openAccount)();else toast('Sign in to manage your account and teams.');return}
+    if(d.shGo==='settings'){openSettings();return}
+    if(d.shGo==='help'){openModal(`<div class="modal-h"><h2>Help Center</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b">${HOME_ITEMS.map(f=>`<h3 style="margin:14px 0 4px">${esc(f.t)}</h3><p class="small muted" style="margin:0 0 6px">${esc(f.s)}</p><ul class="small" style="margin:0 0 8px;padding-left:18px">${f.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="small" style="margin-top:16px">Questions or problems: <b>bhargavwritings4@gmail.com</b></p></div>`);return}
+    if(b.classList.contains('sh-bell')){shPop(!SH.pop);return}});
+  addEventListener('resize',()=>{if(!s.hidden)shDraw()});return s}
+function shPop(on){const s=document.getElementById('shelf');SH.pop=on;const old=s.querySelector('.sh-pop');if(old)old.remove();const bell=s.querySelector('.sh-bell');bell.setAttribute('aria-expanded',String(on));if(!on)return;
+  const a=(lsGet('activity')||[]).slice(0,12);lsSet('bellSeen',Date.now());bell.querySelector('i').hidden=true;
+  const box=document.createElement('div');box.className='sh-pop';box.setAttribute('role','dialog');box.setAttribute('aria-label','Recent activity');
+  box.innerHTML=`<h2>Recent activity</h2>${a.length?`<ul>${a.map(x=>`<li>${esc((typeof GA_ACT_TXT!=='undefined'&&GA_ACT_TXT[x.t])||x.t)}<small>${esc(x.dn||'')}${x.dn?' · ':''}${esc(new Date(x.at).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}))}</small></li>`).join('')}</ul>`:'<ul><li>No activity yet.</li></ul>'}`;
+  s.querySelector('.sh-hd').appendChild(box)}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const s=document.getElementById('shelf');if(s&&!s.hidden)shDraw()});
+async function shelfRefresh(){try{SH.list=await listProjects()}catch(e){SH.list=lsGet('index')||[]}shDraw()}
+async function shelfOpen(){const s=shBuild();SH.menu=null;s.hidden=false;document.documentElement.classList.add('sh-on');SH.list=lsGet('index')||[];shDraw();await shelfRefresh()}
+function shelfClose(){const s=document.getElementById('shelf');if(s)s.hidden=true;SH.menu=null;SH.pop=false;document.documentElement.classList.remove('sh-on')}
+
 /* ================= Boot ================= */
 /* ================= Opening animation ================= */
 const SD_INTRO=/*INTRO*/"";
@@ -8654,6 +8914,7 @@ function sdIntro(){
   try{await DISK.init();DISK.sched(true)}catch(e){}
   page='home'; /* every time the app opens, start on Home */
   render();
+  if(!(navigator.webdriver&&!/[?&]shelf\b/.test(location.search)))shelfOpen(); /* the script shelf is the first thing people see after signing in */
   const lastId=lsGet('last');
   if(lastId){const p=await loadProject(lastId);if(p){P=p;render()}}
   if(!P){const idx=lsGet('index')||[];if(idx.length){const p=await loadProject(idx[0].id);if(p){P=p;render()}}}

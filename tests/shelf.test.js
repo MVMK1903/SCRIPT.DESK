@@ -1,0 +1,17 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1366,height:768}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+let ok=true;const t=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)ok=false};
+await pg.goto('file://'+process.env.F+'?shelf');await pg.waitForTimeout(2500);
+await pg.evaluate(()=>document.querySelectorAll('#galock').forEach(x=>x.remove()));
+await pg.evaluate(async()=>{P=sampleProject();saveLocal();page='home';render();await shelfOpen()});await pg.waitForTimeout(400);
+t('shelf shows after opening',await pg.isVisible('#shelf'));
+const n=await pg.$$eval('#shelf .sh-open',x=>x.length);t('a binder per script',n>=1);
+await pg.click('#shelf .sh-more');t('menu opens',await pg.isVisible('#shelf .sh-menu'));
+await pg.click('#shelf [data-sh-arc]');t('archived leaves the shelf',(await pg.$$eval('#shelf .sh-open',x=>x.length))===n-1);
+await pg.click('#shelf [data-sh-tab="archive"]');t('archives lists it',(await pg.$$eval('#shelf .sh-open',x=>x.length))===1);
+await pg.click('#shelf .sh-more');await pg.click('#shelf [data-sh-arc]');await pg.click('#shelf [data-sh-tab="scripts"]');
+await pg.fill('#shQ','zzzz-no-match');t('search filters',(await pg.$$eval('#shelf .sh-open',x=>x.length))===0);await pg.fill('#shQ','');
+await pg.click('#shelf [data-sh-view="list"]');t('list view',await pg.isVisible('#shelf .sh-list'));await pg.click('#shelf [data-sh-view="grid"]');
+await pg.click('#shelf .sh-open');await pg.waitForTimeout(800);t('opening a script hides the shelf',await pg.isHidden('#shelf'));
+await pg.click('#bProjects');await pg.waitForTimeout(300);t('Projects button brings the shelf back',await pg.isVisible('#shelf'));
+t('no page errors',!errs.length);if(errs.length)console.log(errs);await b.close();process.exit(ok?0:1)})();

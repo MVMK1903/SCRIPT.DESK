@@ -2824,7 +2824,8 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look="savera"] .ph .eyebrow,:root[data-look="savera"] .eyebrow,:root[data-look="savera"] .ph>small{letter-spacing:.14em;font-size:11px;color:var(--pm-gold)!important;font-weight:700}
 :root[data-look="savera"][data-theme="dark"] .eyebrow{color:var(--pm-gold)!important}
 /* cards, stats, banners */
-:root[data-look="savera"] :is(.banner,.empty,.hx-card,.hx-stat,.cs-top,.cs-sec,.sday,.shotcard,.ch-card,.dayboard,.pf-card){background:var(--pm-surface)!important;border:1px solid var(--pm-line)!important;border-radius:18px!important;box-shadow:var(--pm-sh-2)!important;transition:box-shadow .2s,transform .2s,border-color .2s}
+:root[data-look="savera"] :is(.banner,.empty,.hx-card,.hx-stat,.pf-card){background:var(--pm-surface)!important}
+:root[data-look="savera"] :is(.banner,.empty,.hx-card,.hx-stat,.cs-top,.cs-sec,.sday,.shotcard,.ch-card,.dayboard,.pf-card){border:1px solid var(--pm-line)!important;border-radius:18px!important;box-shadow:var(--pm-sh-2)!important;transition:box-shadow .2s,transform .2s,border-color .2s}
 :root[data-look="savera"] :is(.hx-card,.shotcard,.ch-card):hover{border-color:var(--pm-line-2)!important;box-shadow:var(--pm-sh-3)!important;transform:translateY(-1px)}
 :root[data-look="savera"] .hx-stat b,:root[data-look="savera"] .hx-stat strong{letter-spacing:-.03em}
 /* paper documents and tables: ivory sheet, fine rules */
@@ -2834,7 +2835,7 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look="savera"] .t tr:hover td{background:rgba(184,138,62,.06)}
 :root[data-look="savera"] .tw::before,:root[data-look="savera"] .card::before{border-top-color:var(--pm-gold)!important}
 /* inputs */
-:root[data-look="savera"] :is(input[type=text],input[type=search],input:not([type]),select,textarea):not(#fTitle):not(#fProd):not(#wrDoc){border:1px solid var(--pm-line-2)!important;border-radius:12px!important;background:var(--pm-surface)!important;transition:border-color .16s,box-shadow .16s}
+:root[data-look="savera"] :is(input[type=text],input[type=search],input:not([type]),select,textarea):not(#fTitle):not(#fProd):not(#wrDoc){border:1px solid var(--pm-line-2)!important;border-radius:12px!important;transition:border-color .16s,box-shadow .16s}
 :root[data-look="savera"] :is(input,select,textarea):focus{outline:0!important;border-color:var(--pm-gold)!important;box-shadow:0 0 0 3px rgba(184,138,62,.22)!important}
 :root[data-look="savera"] :focus-visible{outline:2px solid var(--pm-gold);outline-offset:2px}
 /* Write page: grey canvas stays calm, bars become frosted strips, Bibo panel gets depth */
@@ -2860,6 +2861,24 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look] .nav button[aria-current="page"] .ic-b .ic{color:var(--sc,var(--accent))!important}
 :root[data-look] .mtabs button.on{background:transparent!important;border-bottom-color:var(--pm-gold)!important;font-weight:700!important}
 :root[data-look] .mtabs button.on:hover{background:var(--pm-chip)!important}
+
+/* ── Rectangular tools: every button, chip, tab, field and tool shape is a rectangle with a small radius ── */
+:root[data-look]{--rx:6px}
+:root[data-look] :is(.btn,.btn.sm,.btn.pri,.btn.ghost,.seg,.seg button,.wr-types,.wr-types button,.wr-bar select,.wr-zoom,.wr-zoom .btn,.a4-zoom,.a4-zoom .btn,.wx-sprint,.wx-sprint button,.wx-revchip,.wc-pill,.hx-chips button,.hx-chips span,.sa-chips span,.sa-pill,.mchip,.tag,.tr-chip,.dd-chip,.pin,.pin-a button,.search,.savebar,.savedpill,.lastnote,.gx-tabs,.gx-tabs button,.bk-modes,.bk-modes button,.bk-nav,.bk-snd,.bk-x,.bn-x,.toast,.wa-btns button,.wa-tab,.wa-tabs,.wa-fab,.wa-x,.wa-dir input,.wa-act,.wa-tab em,.nd-badge,.ttx,.ad-del,.ad-plus,.sh-me,.sh-bell,.sh-s,#hlPanel .hl-chip,#hlPanel .hl-chip button,.gst-pick select,.gst-rel select,.gst-ar,.gst-b,.gst-ck,.gst-full figcaption,.top .tops .btn,.ab-title,.wd-ok,.wd-x,.wd-pick,.tk-col h3 span,.bb-dots button,.bbar .tab,.bbar){border-radius:var(--rx)!important}
+:root[data-look] :is(.appbar .tops .btn,.appbar .btn,.appbar button:not(.brand)){border-radius:var(--rx)!important}
+:root[data-look] #bTheme,:root[data-look] .pf-btn,:root[data-look] .pf-btn img,:root[data-look] .pf-av,:root[data-look] .pf-ini{border-radius:8px!important}
+:root[data-look] .wa-fab{border-radius:10px 0 0 10px!important}
+:root[data-look] :is(input[type=text],input[type=search],input[type=email],input[type=tel],input:not([type]),select,textarea){border-radius:var(--rx)!important}
+:root[data-look="savera"] .nav button,:root[data-look="savera"] .nav .ic-b{border-radius:8px!important}
+:root[data-look] .nav button[aria-current="page"]::before{border-radius:0 2px 2px 0}
+
+/* readability fixes found in the contrast sweep */
+:root[data-look] .btn.pri,:root[data-look] .btn.pri:hover,:root[data-look] .btn.pri *{color:#2a1100!important}
+:root[data-look] .btn.pri:disabled{opacity:.55}
+:root[data-look] .wr-scr b{color:var(--accent-text)!important}
+:root[data-look] .wr-scr button[aria-current="true"] span,:root[data-look] .wr-scr button.on span,:root[data-look] .wr-scr button[aria-pressed="true"] span{color:var(--fg)!important}
+:root[data-look] .shotcard .sc-h .small,:root[data-look] .shotcard .sc-h .faint{color:#4d4739!important}
+:root[data-look] .shotcard .sc-h .eff-d{color:#6e4300!important}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 

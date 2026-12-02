@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const pg=await (await b.newContext({viewport:{width:1440,height:800}})).newPage();const er=[];pg.on('pageerror',x=>er.push(x.message));
+await pg.goto('file://'+process.env.F);await pg.waitForTimeout(1500);
+await pg.evaluate(()=>{document.querySelectorAll('#galock').forEach(x=>x.remove());P=sampleProject();go('home')});
+await pg.click('#bTheme');await pg.waitForTimeout(300);
+const n=await pg.locator('.lk-c').count();
+await pg.locator('.lk-c[data-look="dark"]').click();await pg.waitForTimeout(300);
+const d=await pg.evaluate(()=>({t:document.documentElement.dataset.theme,bg:getComputedStyle(document.body).backgroundColor,ls:localStorage.getItem('scriptdesk.look')}));
+await pg.screenshot({path:process.env.SHOT||'/tmp/dark.png'});
+await pg.reload();await pg.waitForTimeout(1200);
+const t2=await pg.evaluate(()=>document.documentElement.dataset.theme);
+await b.close();
+if(n!==2||d.t!=='dark'||d.bg!=='rgb(18, 18, 20)'||t2!=='dark'||er.length){console.log('FAIL',n,d,t2,er);process.exit(1)}console.log('ok two looks, dark persists');})();

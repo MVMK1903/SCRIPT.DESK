@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-DQD6+F6Pdmalk/2n0POVEtjZLN77pP0gt2KQq34NV3o=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-yNJoEzHnc+ydQS+R1RDQyK/xYJR8rFgLhFVUYTtFBfs=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-public" content="1">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -2648,6 +2648,12 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 #job{display:inline-flex;align-items:center}
 @keyframes biboBob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-2px) scale(1.04,.96)}}
 @media (prefers-reduced-motion:reduce){.bibo.work{animation:none}}
+#bRun{position:relative;overflow:visible!important;margin-left:58px;padding-left:16px;background:#fff!important;color:#1c1c1e!important;border:1px solid rgba(0,0,0,.08)!important;border-radius:16px 16px 16px 4px!important;box-shadow:0 1px 3px rgba(0,0,0,.2);font-weight:650}
+#bRun:disabled{opacity:1}
+#bRun .bibo{position:absolute;left:-56px;bottom:-12px;top:auto;width:54px;height:54px;margin:0;padding:0;background:none;border-radius:0;box-shadow:none;transform:none;vertical-align:baseline;pointer-events:none}
+#bRun.rec .bibo{animation:biboHop 1.2s ease-in-out infinite}
+@keyframes biboHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#bRun.rec .bibo{animation:none}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look")||"savera";if(["savera","sandhya","night","blossom","citrus"].indexOf(k)<0)k="savera";document.documentElement.dataset.look=k;document.documentElement.dataset.theme="light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -3162,7 +3168,7 @@ function errMsg(e){return (e&&e.code==='pool_resting'&&e.message)||(e&&e.code===
 function startJob(label,total){JOB={label,done:0,total,ctl:new AbortController(),fatal:null};renderJob();return JOB}
 function endJob(){JOB=null;renderJob()}
 function renderJob(){const el=$('#job');const run=$('#bRun');if(!JOB){el.hidden=true;run.disabled=false;run.classList.remove('rec');run.innerHTML=BIBO_I+'Ask Bibo';return}
-  el.hidden=false;const pct=JOB.total?Math.round(JOB.done/JOB.total*100):0;el.innerHTML=`${BIBO_WORK}<span>${esc(JOB.label)}${JOB.total?` ${JOB.done}/${JOB.total}`:''}</span><span class="prog"><i style="width:${Math.max(5,pct)}%"></i></span><button class="btn sm" id="bStop">Stop</button>`;
+  el.hidden=false;const pct=JOB.total?Math.round(JOB.done/JOB.total*100):0;el.innerHTML=`<span>${esc(JOB.label)}${JOB.total?` ${JOB.done}/${JOB.total}`:''}</span><span class="prog"><i style="width:${Math.max(5,pct)}%"></i></span><button class="btn sm" id="bStop">Stop</button>`;
   $('#bStop').onclick=()=>JOB&&JOB.ctl.abort();run.disabled=true;run.classList.add('rec');run.innerHTML=BIBO_I+'Bibo is working…'}
 async function ask(prompt,opts){if(!AI.sample)throw {code:'not_granted'};return AI.sample.json(prompt,Object.assign({signal:JOB?JOB.ctl.signal:undefined},opts||{}))}
 

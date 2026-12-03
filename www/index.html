@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-0eGIVywuOtxNmuorm0qQpKOw/VX1n9Kb7ZXU9LTDc4c=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-Ly/NttJb25TjORHWIaLkfDsgfPneU9xkMtTFAOQXngI=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2914,6 +2914,10 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look] .btn,:root[data-look] .sday,:root[data-look] .empty,:root[data-look] .savedpill{box-shadow:none!important}
 :root[data-look] .btn.pri,:root[data-look] .btn.sm.pri{box-shadow:none!important}
 :root[data-look] .btn.pri:hover,:root[data-look] .btn:focus-visible{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)!important}
+/* Screen privacy: cover shown when the page is hidden, printed or a screenshot key is pressed */
+#privVeil{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:var(--bg,#0d0e12);color:var(--muted,#888);font:500 15px/1.4 system-ui,sans-serif;text-align:center;padding:24px}
+#privVeil.on{display:flex}
+@media print{body.priv-on>*:not(#privVeil){display:none!important}body.priv-on #privVeil{display:flex!important}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -8300,6 +8304,7 @@ function openSettings(note){const c=aiCfg();const isIOS=/iPhone|iPad|iPod/i.test
   openModal(`<div class="modal-h"><h2>Settings</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b">
   ${note?`<div class="banner">${esc(note)}</div>`:''}
   <div class="fieldbox ai-adv"><label for="sProv">Connection</label><select id="sProv" style="background:var(--bg-2);border:1px solid var(--line);border-radius:5px;padding:7px 10px">${Object.entries(PGROUPS).map(([g,gl])=>`<optgroup label="${esc(gl)}">${Object.entries(PROVIDERS).filter(([,v])=>v.group===g).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(v.name)}  —  ${esc(v.tag)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="fieldbox"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="sPriv" ${PRIV.on()?'checked':''}><span><b>Screen privacy</b><br><span class="small">Covers the script when you switch away, print or press a screenshot key. Windows, Mac and Android apps also block screenshots and screen recording outright.</span></span></label></div>
   <div class="fieldbox"><button class="btn" data-sec="open">Saving &amp; backups: your hard disk and older encrypted backups</button><button class="btn" data-act="wmSet">PDF watermark: ask me at the next download</button></div>
   <div id="sBody" class="ai-adv"></div>
   <div class="pool-box ai-adv"><h3>Bibo’s keys <span class="small muted">· free models found and switched automatically</span></h3>
@@ -9318,6 +9323,26 @@ document.addEventListener('keydown',e=>{const mod=IS_APPLE?e.metaKey:e.ctrlKey;i
   document.addEventListener('touchmove',e=>{if(!m)return;dy=Math.max(0,e.touches[0].clientY-y0);m.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
   document.addEventListener('touchend',()=>{if(!m)return;const s=m;m=null;s.style.transition='transform .25s cubic-bezier(.32,.72,0,1)';
     if(dy>100){s.style.transform='translateY(110%)';setTimeout(()=>{if(s.isConnected)closeModal()},200)}else s.style.transform=''},{passive:true})})();
+
+/* ================= Screen privacy ================= */
+const PRIV=(()=>{
+  const K='scriptdesk.privacy';
+  const on=()=>{try{return localStorage.getItem(K)!=='0'}catch(e){return true}};
+  let veil=null,t=0;
+  const mk=()=>{if(veil&&veil.isConnected)return veil;veil=document.createElement('div');veil.id='privVeil';veil.setAttribute('aria-hidden','true');veil.textContent='ScriptDesk is hidden for privacy.';document.body.appendChild(veil);return veil};
+  const show=()=>{if(!on())return;document.body.classList.add('priv-on');mk().classList.add('on')};
+  const hide=()=>{clearTimeout(t);if(veil)veil.classList.remove('on')};
+  const flash=()=>{show();try{navigator.clipboard&&navigator.clipboard.writeText('').catch(()=>{})}catch(e){}clearTimeout(t);t=setTimeout(hide,1500)};
+  const snap=e=>{if(!on())return;const c=e.code||'';
+    if(c==='PrintScreen'||e.key==='PrintScreen'||(e.metaKey&&e.shiftKey&&/^(Digit[345]|KeyS)$/.test(c)))flash()};
+  document.addEventListener('keydown',snap,true);document.addEventListener('keyup',snap,true);
+  document.addEventListener('visibilitychange',()=>{document.hidden?show():hide()});
+  window.addEventListener('beforeprint',show);window.addEventListener('afterprint',hide);
+  document.addEventListener('contextmenu',e=>{if(on()&&e.target.closest&&e.target.closest('img,canvas'))e.preventDefault()});
+  document.addEventListener('change',e=>{if(e.target&&e.target.id==='sPriv'){try{localStorage.setItem(K,e.target.checked?'1':'0')}catch(x){}if(!e.target.checked)hide()}});
+  document.body.classList.add('priv-on');mk();
+  return {on};
+})();
 
 /* ================= Boot ================= */
 (async function boot(){

@@ -110,6 +110,8 @@ jobs:
       - run: python scripts/build.py --vendor
       - run: npm install && npm run prepare-web && npx cap add android
         working-directory: mobile
+      - name: Block screenshots and screen recording (Android)
+        run: python scripts/secure_android.py mobile/android
       - run: npm run icons -- --android || echo "icon generation skipped"
         working-directory: mobile
       - run: npx cap sync android

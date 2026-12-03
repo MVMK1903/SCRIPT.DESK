@@ -182,6 +182,8 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, allowRunningInsecureContent: false, webviewTag: false, navigateOnDragDrop: false, spellcheck: true }
   });
+  // Screenshots and screen recording show this window as black (Windows and macOS).
+  win.setContentProtection(true);
   win.loadFile(path.join(__dirname, 'www', 'index.html'));
   // Links (e.g. console.anthropic.com) open in the normal browser, not inside the app.
   win.webContents.setWindowOpenHandler(({ url }) => { openOutside(url); return { action: 'deny' }; });

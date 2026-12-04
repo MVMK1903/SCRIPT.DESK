@@ -2961,6 +2961,15 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
  .sb-leg .k{min-height:24px;display:inline-flex;align-items:center;position:relative}
 }
 
+/* Bibo intelligence pages */
+.pm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;margin-bottom:16px}
+.pm-card{border:1px solid var(--line);border-radius:var(--rx);padding:14px 16px;background:var(--bg)}
+.pm-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.pm-h b{font-size:15px}
+.pm-kv{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:6px 12px;font-size:13px;line-height:1.45}.pm-kv>span{color:var(--muted)}
+.pm-kv [contenteditable]{border-bottom:1px dashed var(--line);min-width:6ch;outline:none}.pm-kv [contenteditable]:focus{border-bottom-color:var(--accent)}
+.lnk{border:0;background:none;color:var(--accent-text,var(--accent));text-decoration:underline;padding:0 2px;cursor:pointer;font:inherit}
+.sc-h3{font:600 15px/1.3 var(--f-ui);margin:18px 0 8px}
+.sx-box{border:1px solid var(--line);border-left:4px solid #b45309;border-radius:var(--rx);padding:10px 14px;margin:0 0 14px;background:var(--bg)}.sx-box ul{margin:6px 0 0;padding-left:18px}.sx-box li{margin:4px 0}
 /* Script breakdown sheet (layout D): one scene, everything it needs */
 .bdx-wrap{min-width:0;display:flex;flex-direction:column;gap:8px}.bdx-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .bdx{background:#fff;color:#1c1917;color-scheme:light;padding:28px 32px;display:flex;flex-direction:column;gap:12px;font:400 13px/1.4 var(--f-ui);box-shadow:0 1px 3px rgba(0,0,0,.15),0 10px 28px rgba(0,0,0,.1)}
@@ -3163,7 +3172,7 @@ const PAGES=[
  {g:'Lists',id:'artScenes',nav:'Artist-wise scenes',t:'Artist-wise scene list'},
  {g:'Lists',id:'catalog',nav:'Catalog',t:'Catalog'},
  {g:'Breakdown',id:'breakdown',nav:'Script breakdown',t:'Script breakdown'},
- {g:'Breakdown',id:'special',nav:'Special identification',t:'Special identification'},
+ {g:'Breakdown',id:'special',nav:'Special identification',t:'Special identification'},{g:'Breakdown',id:'continuity',nav:'Continuity check',t:'Continuity check'},{g:'Breakdown',id:'permits',nav:'Permissions and safety',t:'Permissions and safety'},
  {g:'Breakdown',id:'costume',nav:'Costume continuity',t:'Costume continuity'},
  {g:'Breakdown',id:'artprops',nav:'Art / props',t:'Art / props breakdown'},
  {g:'Shooting',id:'shots',nav:'Shot division',t:'Shot division'},
@@ -3176,7 +3185,7 @@ const PAGES=[
  {g:'Shooting',id:'ready',nav:'Day readiness',t:'Day readiness'},
  {g:'Shooting',id:'sides',nav:'Actor sides',t:'Actor sides'},
  {g:'Shooting',id:'gear',nav:'Camera & equipment',t:'Camera & equipment'},
- {g:'Budget',id:'budget',nav:'Budget & rates',t:'Budget & rate card'},
+ {g:'Budget',id:'budget',nav:'Budget & rates',t:'Budget & rate card'},{g:'Budget',id:'scost',nav:'Scene costs',t:'Scene costs'},
  {g:'Budget',id:'tasks',nav:'Tasks',t:'Tasks'}];
 const PG=Object.fromEntries(PAGES.map(p=>[p.id,p]));
 /* data on this device is kept per Google account: the store of the last account that signed in, guarded by the sign-in screen */
@@ -6508,7 +6517,7 @@ async function shotJob(only){if(JOB)return;if(!AI.sample){noAI('Bibo needs a con
   finally{endJob();render(true)}}
 
 /* ---------- AI: shooting schedule and day order ---------- */
-function schedLines(list){return list.map((s,i)=>`s${i} | Sc ${s.no} | ${U(s.ie)||'?'} | ${U(s.time)||'?'} | ${s.loc||'?'} | ${fmtPg(pgE(s))} pg | cast: ${s.artists.map(aName).join(', ')||'-'} | ${(s.juniors||[]).length?'crowd: '+s.juniors.join(', '):'-'} | ${sceneFlags(s).join(', ')||'-'}`)}
+function schedLines(list){return list.map((s,i)=>`s${i} | Sc ${s.no} | ${U(s.ie)||'?'} | ${U(s.time)||'?'} | ${s.loc||'?'} | ${fmtPg(pgE(s))} pg | cast: ${s.artists.map(aName).join(', ')||'-'} | ${(s.juniors||[]).length?'crowd: '+s.juniors.join(', '):'-'} | ${[...sceneFlags(s),(s.child||[]).length&&'child',(s.weapons||[]).length&&'weapons',permitsOf(s).filter(p=>/drone|fire|animal/.test(p.id)).map(p=>p.id).join(' ')].filter(Boolean).join(', ')||'-'}`)}
 async function schedJob(){if(JOB)return;if(!AI.sample){noAI('Bibo needs a connected Bibo. Use "Quick plan (no Bibo)" or arrange the days by hand.');return}
   const S=SCH(),list=P.scenes.slice(),T=parsePg(S.target)||32;snapshot();startJob('Planning the shooting schedule',0);
   try{const r=await ask(`You are an experienced first assistant director scheduling an Indian feature film shoot. Make a practical shooting schedule from this scene list.
@@ -6518,9 +6527,12 @@ Rules, most important first:
 3. At a location, put day scenes and night scenes on separate days, and keep night shoots together in a block.
 4. Keep each main actor's working days as few and as continuous as possible.
 5. Fights, stunts and songs usually need their own day or days. Keep crowd scenes together where possible.
-6. Aim for about ${fmtPg(T)} script pages per shoot day (lengths are in eighths of a page, e.g. "1 3/8 pg"). A heavy action or song scene can take a whole day.
-7. Every scene key must appear exactly once. Refer to scenes by key (s0, s1, …). Never renumber scenes.
-Reply with only JSON: {"days":[{"scenes":["s4","s9"],"note":"short reason, e.g. RAJU HOUSE · day scenes"}],"notes":"one or two lines of overall advice"}
+6. Child artists (marked child) may work at most 5 hours a day and 3 hours without rest: keep their scenes short, early in the day and away from night shoots.
+7. Scenes needing animals, drones, weapons or fire need permissions and specialists: group each kind on as few days as possible, and not in the first days of the schedule so the papers are ready.
+8. Dawn and dusk scenes need the right hour: put at most one such scene in a day.
+9. Aim for about ${fmtPg(T)} script pages per shoot day (lengths are in eighths of a page, e.g. "1 3/8 pg"). A heavy action or song scene can take a whole day.
+10. Every scene key must appear exactly once. Refer to scenes by key (s0, s1, …). Never renumber scenes.
+Reply with only JSON: {"days":[{"scenes":["s4","s9"],"note":"why these scenes share a day, e.g. RAJU HOUSE · day scenes · Raju and Sita only · fire permit day"}],"notes":"one or two lines of overall advice"}
 
 PRODUCER'S NOTES:
 ${S.brief||'(none)'}
@@ -6589,7 +6601,7 @@ R.sched=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),sd=scene
     <label>Shoot city (latitude, longitude)<input type="text" data-sset="latlng" value="${esc(S.latlng||'')}" placeholder="17.385, 78.4867"><span class="small faint">For sunrise and sunset on call sheets. Hyderabad is filled in.</span></label></div>
     <div class="fieldbox" style="margin-top:10px"><label>Notes for Bibo’s planner</label>${ce(`data-pk="sset" data-sf="brief" data-ph="Actor dates (e.g. HERO available 2-20 Nov only), location availability, scenes to shoot first or last, night-shoot limits… Shift+Enter for a new line."`,S.brief||'','brief','Notes for Bibo’s planner')}</div></details>`+
   `<div class="stats"><div class="stat"><b>${shoot.length}</b><span>Shoot days</span></div><div class="stat"><b>${offs}</b><span>Days off / travel</span></div><div class="stat"><b>${P.scenes.length-un.length}/${P.scenes.length}</b><span>Scenes placed</span></div><div class="stat"><b>${fmtPg(totP)}</b><span>Script pages</span></div>${shoot.length?`<div class="stat"><b>${fmtPg(totP/shoot.length)}</b><span>Pages a day</span></div>`:''}</div>`+
-  (S.aiNote?`<div class="banner info small"><span><b>Bibo’s planner:</b> ${esc(S.aiNote)}</span></div>`:'')+
+  (S.aiNote?`<div class="banner info small"><span><b>Bibo’s planner:</b> ${esc(S.aiNote)}</span></div>`:'')+schedIssuesHtml()+
   (un.length?`<section class="sday bin" data-dropday=""><div class="sday-h"><b>Not scheduled yet</b><span class="tag warn">${un.length} scene${un.length===1?'':'s'}</span><span class="small muted">${fmtPg(un.reduce((a,s)=>a+pgE(s),0))} pages</span></div><div class="tw"><table class="t rt">${head}<tbody>${un.map(s=>row(s,null)).join('')}</tbody></table></div></section>`:'')+
   (S.days.length?S.days.map(dayHtml).join(''):`<div class="empty"><b>No schedule yet</b>Press "Plan with Bibo" for a first plan, or "Quick plan (no Bibo)" to group scenes by location and day/night.</div>`),
   exp:{orient:'landscape',sheets:[{name:'Shooting schedule',cols:SCHED_COLS,rows:schedRows()}]}}};
@@ -6767,6 +6779,111 @@ R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoo
     ...(crew.length?[{name:'Crew list',cols:[{h:'Department',w:20},{h:'Role',w:24},{h:'Name',w:30},{h:'Phone',w:20}],rows:crew.map(c=>[c.dept||'',c.role||'',c.name||'',c.phone||''])}]:[]),
     ...(nx?[{name:'Advance schedule',cols:cols2,rows:[[dayLabel(nx,nums,dates),dayScenes(nx).map(s=>'Sc '+s.no+' ('+eff(s)+', '+s.loc+')').join('; ')]]}]:[])]}}};
 
+/* ================= Bibo intelligence: continuity, permissions, scene costs, schedule check ================= */
+const INJ_RE=/gash|wound|blood|bleed|bandage|bruise|cut\b|scar|stitch|burn|plaster|cast\b|limp|black eye|swollen|injur|sling|crutch/i;
+const MESS_RE=/wet|soaked|muddy|mud|dirty|torn|ripped|bloodied|bloody|dusty|sweat|singed|burnt/i;
+const who=(m)=>U(String(m).split(/\s+[–—-]\s+/)[0]||'');
+const lookOf=(m)=>String(m).split(/\s+[–—-]\s+/).slice(1).join(' – ')||String(m);
+function sceneTL(s){return U(s.timeline||'')||'PRESENT'}
+/* ---------- Continuity ---------- */
+function contRules(){const out=[];const sc=P.scenes;const add=(key,lvl,kind,scs,whoN,issue,fix)=>out.push({key,lvl,kind,scs,who:whoN,issue,fix,src:'rules'});
+  P.artists.forEach(a=>{const app=sc.map((s,i)=>({s,i})).filter(x=>x.s.artists.includes(a.id));
+    for(let j=1;j<app.length;j++){const A1=app[j-1],B=app[j];if(sceneTL(A1.s)!==sceneTL(B.s))continue;const near=B.i-A1.i<=2;
+      const mkA=(A1.s.makeup||[]).filter(m=>who(m)===U(a.name)),mkB=(B.s.makeup||[]).filter(m=>who(m)===U(a.name));
+      mkA.filter(m=>INJ_RE.test(m)).forEach(m=>{if(!mkB.some(x=>INJ_RE.test(x)))add(`inj:${a.id}:${A1.s.id}:${B.s.id}`,near?'high':'mid','Injury',[A1.s.no,B.s.no],a.name,`${a.name} has "${lookOf(m)}" in sc ${A1.s.no}, but sc ${B.s.no} says nothing about it.`,`Carry the injury into sc ${B.s.no}, or note that time has passed and it has healed.`)});
+      const cA=(A1.s.costumes||[]).find(c=>c.a===a.id),cB=(B.s.costumes||[]).find(c=>c.a===a.id);
+      if(cA&&MESS_RE.test(cA.c)&&near&&!(cB&&MESS_RE.test(cB.c)))add(`mess:${a.id}:${A1.s.id}:${B.s.id}`,'mid','Costume state',[A1.s.no,B.s.no],a.name,`${a.name}'s costume is "${cA.c}" in sc ${A1.s.no}; sc ${B.s.no} follows soon after and does not carry it.`,'Keep the costume state, or add a costume change.');
+      if(cA&&cB&&norm(cA.c)!==norm(cB.c)&&B.i-A1.i===1&&U(A1.s.loc)===U(B.s.loc)&&U(A1.s.time)===U(B.s.time))add(`chg:${a.id}:${A1.s.id}:${B.s.id}`,'mid','Costume change',[A1.s.no,B.s.no],a.name,`${a.name} changes from "${cA.c}" to "${cB.c}" between back-to-back scenes at the same place and time.`,'Check if the change is intended; otherwise match the costume.');
+      if(cA&&!cB&&near)add(`miss:${a.id}:${B.s.id}`,'low','Costume not written',[A1.s.no,B.s.no],a.name,`No costume written for ${a.name} in sc ${B.s.no}; last look was "${cA.c}" in sc ${A1.s.no}.`,`Add ${a.name}'s costume to sc ${B.s.no} so wardrobe knows.`)}});
+  const seen=new Map();sc.forEach(s=>(s.story||[]).forEach(t=>{const k=norm(t);if(!seen.has(k))seen.set(k,{t,scs:[]});seen.get(k).scs.push(s.no)}));
+  seen.forEach((v,k)=>add(`story:${k}`,'low','Story item',v.scs,'',`"${v.t}" matters to the story; it appears in sc ${v.scs.join(', ')}.`,'Keep the same prop or look every time it appears; photograph it on set.'));
+  sc.forEach(s=>(s.flags||[]).filter(f=>/continu|carry|wet|blood|injur|costume|time jump|appears|disappear/i.test(f)).forEach((f,i)=>add(`flag:${s.id}:${i}`,'mid','Noted by Bibo',[s.no],'',f,'')));
+  return out}
+function contItems(){const ok=new Set(P.contOK||[]);return [...contRules(),...((P.contAI&&P.contAI.items)||[])].map(x=>Object.assign(x,{ok:ok.has(x.key)}))}
+async function contJob(){if(JOB)return;if(!AI.sample){noAI('Bibo needs a connected Bibo for the deep check. The quick checks above still work.');return}
+  const lines=P.scenes.map(s=>`Sc ${s.no} | ${eff(s)} | ${s.loc} | ${s.timeline||'Present'} | ${cut(s.desc,160)} | cast: ${s.artists.map(aName).join(', ')||'-'} | costume: ${(s.costumes||[]).map(c=>(c.a?aName(c.a):c.n)+' – '+c.c).join('; ')||'-'} | makeup: ${(s.makeup||[]).join('; ')||'-'} | props: ${(s.props||[]).join(', ')||'-'} | story items: ${(s.story||[]).join(', ')||'-'}`);
+  startJob('Checking continuity',0);
+  try{const r=await ask(`You are the script supervisor on an Indian feature film. Read this scene-by-scene breakdown in story order and find CONTINUITY problems a shoot could get wrong: injuries, blood, wet or dirty clothes that must carry over; costume or look changes with no reason; props or vehicles that appear or vanish; time-of-day jumps (night scene followed by the same moment in day); a character in two places at once; story items (clues, letters, weapons) that must match; ages and periods in flashbacks. Ignore anything that is fine. Be specific and short.
+Reply with only JSON: {"items":[{"scenes":["5","5A"],"who":"NAME or empty","kind":"Injury|Costume|Prop|Time|Story|Other","issue":"what is wrong","fix":"what to do"}]}
+
+${cutBytes(lines.join('\n'),Math.min(90000,aiBudget()*0.7))}`,{modelTier:'complex'});
+    const it=(r&&r.items)||[];P.contAI={at:Date.now(),items:it.filter(x=>x&&x.issue).slice(0,80).map((x,i)=>({key:'ai:'+norm((x.scenes||[]).join(',')+x.issue).slice(0,80),lvl:/injur|blood|time/i.test(x.kind||'')?'high':'mid',kind:String(x.kind||'Other'),scs:(x.scenes||[]).map(String),who:U(x.who||''),issue:String(x.issue),fix:String(x.fix||''),src:'bibo'}))};
+    logChange(`Continuity checked by Bibo: ${P.contAI.items.length} points`,'prod',true);touch([]);toast(`Bibo found ${P.contAI.items.length} continuity point${P.contAI.items.length===1?'':'s'}.`,5000)}
+  catch(e){toast(e&&e.code==='cancelled'?'Stopped.':errMsg(e),5000)}finally{endJob();render(true)}}
+const LVL={high:['Must fix','#b91c1c'],mid:['Check','#92400e'],low:['Note','#57534e']};
+R.continuity=()=>{const all=contItems(),show=VIEW.contAll?all:all.filter(x=>!x.ok);const ord={high:0,mid:1,low:2};show.sort((a,b)=>(a.ok-b.ok)||(ord[a.lvl]-ord[b.lvl]));
+  const cnt=k=>all.filter(x=>!x.ok&&x.lvl===k).length;
+  const head=pageHead('Continuity check','Bibo follows every character, costume, injury and story item from scene to scene and flags what could break on the shoot. Quick checks run by themselves; the deep check reads the whole breakdown.',`<button class="btn sm pri" data-pa="contAI">${P.contAI?'Deep check again with Bibo':'Deep check with Bibo'}</button><button class="btn sm" data-pa="contAll">${VIEW.contAll?'Hide resolved':'Show resolved'}</button>`);
+  const strip=`<div class="bd-strip" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[['Must fix',cnt('high')],['Check',cnt('mid')],['Notes',cnt('low')],['Resolved',all.filter(x=>x.ok).length]].map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>`;
+  const rows=show.map(x=>`<tr class="${x.ok?'faint':''}"><td><span class="tag" style="border-color:${LVL[x.lvl][1]};color:${LVL[x.lvl][1]}">${LVL[x.lvl][0]}</span></td><td class="nowrap">${esc(x.scs.join(' → '))}</td><td>${esc(x.who||'—')}</td><td>${esc(x.kind)}</td><td class="left">${esc(x.issue)}${x.fix?`<div class="small muted">${esc(x.fix)}</div>`:''}</td><td class="small muted">${x.src==='bibo'?'Bibo deep check':'Quick check'}</td><td><button class="btn sm ghost" data-contok="${esc(x.key)}">${x.ok?'Reopen':'Resolved'}</button></td></tr>`).join('');
+  return {html:head+strip+(P.contAI?`<p class="small faint">Deep check ran ${fmtWhen(P.contAI.at)}. Run it again after changing the script or breakdown.</p>`:'')+(show.length?`<div class="tw"><table class="t rt"><thead><tr><th>Level</th><th>Scenes</th><th>Character</th><th>Kind</th><th>What to watch</th><th>Found by</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty"><b>Nothing to fix</b>No continuity problems found in the breakdown. Run the deep check for a closer read.</div>`),
+    exp:{orient:'landscape',sheets:[{name:'Continuity check',cols:[{h:'Level',w:9},{h:'Scenes',w:10},{h:'Character',w:12},{h:'Kind',w:12},{h:'What to watch',w:45},{h:'What to do',w:30},{h:'Status',w:9}],rows:show.map(x=>[LVL[x.lvl][0],x.scs.join(' → '),x.who,x.kind,x.issue,x.fix,x.ok?'Resolved':'Open'])}]}}};
+/* ---------- Permissions and risk ---------- */
+const PUBLIC_RE=/road|street|highway|park|station|railway|train|bus stand|airport|hospital|temple|church|mosque|govt|government|collectorate|court|police station|beach|port|harbo|jetty|market|bridge|lake|dam|fort|museum|college|school|university|metro|flyover|junction|village|forest/i;
+const PERMITS=[
+ {id:'loc',t:'Location shooting permission',who:'Telangana: TSFDC online shooting permission (tsfilm.telangana.gov.in). Andhra Pradesh: APSFTVTDC single window (apsftvtdc.in).',lead:'Apply at least 7 days ahead',docs:'Production name and address, GST number, location, number of artists, dates and times, police personnel needed.',note:'In Telangana departments and police must decide within 7 days, after which permission is deemed approved; TSFDC charges ₹5,900 a day (₹5,000 + GST).',test:s=>/EXT/i.test(s.ie||'')||PUBLIC_RE.test(s.loc||''),src:'https://indiacinehub.gov.in/permission/shooting-location/1964'},
+ {id:'police',t:'Police bandobast and crowd control',who:'Local police, assessed through the same shooting-permission application.',lead:'With the location permission',docs:'Crowd numbers, roads and timings.',note:'Large crowds, public roads and night exteriors need police personnel on set.',test:s=>crowdN(s)>=30||(/EXT/i.test(s.ie||'')&&isNight(s)&&PUBLIC_RE.test(s.loc||'')),src:'https://indiacinehub.gov.in/permission/shooting-location/1964'},
+ {id:'fire',t:'Fire and pyrotechnics',who:'Fire services NOC; a licensed pyro technician for blasts.',lead:'Before the shoot; check with the local fire station',docs:'Effects plan, fuel and quantities, safety plan.',note:'Fire standby, extinguishers and a fire safety officer on set.',test:s=>/fire|blast|explo|smoke|torch|burn|cracker|flame|pyro/i.test([...(s.sfx||[]),...(s.spl_props||[])].join(' ')),src:''},
+ {id:'animal',t:'Animals: AWBI pre-shoot permission',who:'Animal Welfare Board of India (awbi.gov.in), with a registered animal owner.',lead:'Before the shoot; NOC after the shoot',docs:'Online PSP application (₹25,000 fee), vet pre-shoot fitness certificate (Part A), owner details, shooting intimation, self-declaration.',note:'AWBI gives no NOC without pre-shoot permission, except background, CG, stock or foreign shots. Pigeons are protected wildlife.',test:s=>(s.animals||[]).some(a=>!/cg|cgi|vfx|stock/i.test(a)),src:'https://www.awbi.gov.in/PerformingAnimal'},
+ {id:'child',t:'Child artists: District Magistrate permission',who:'District Magistrate of the shooting district.',lead:'Before the child works',docs:'Form C undertaking, list of children, parents\' consent, the person responsible for them.',note:'No more than 5 hours a day and 3 hours without rest; one person for every five children; education must not stop; NCPCR asks for 20% of earnings in a fixed deposit and a disclaimer in the film.',test:s=>(s.child||[]).length>0,src:'https://www.deccanherald.com/india/5-hr-workday-adequate-rest-2009678'},
+ {id:'drone',t:'Drone flying',who:'DGCA Digital Sky map: green zone needs no permission; yellow zone needs the air traffic control authority (AAI, IAF, Navy, HAL); red zone needs the central government.',lead:'Check the zone before booking',docs:'Registered drone (UIN), certified remote pilot, location owner\'s permission.',note:'Yellow zone reaches 12 km from an airport perimeter. Flying without permission has led to police cases on film shoots.',test:s=>/drone|aerial|uav|quadcopter/i.test([...(s.equipment||[]),...(s.technicians||[]),s.desc||''].join(' ')),src:'https://pib.gov.in/PressReleasePage.aspx?PRID=1757850'},
+ {id:'weapon',t:'Weapons and blank firing',who:'Licensed dummy-weapon supplier with police certificates; special licence under the Arms Rules 2016 for blank-firing guns.',lead:'Before the shoot; carry papers while moving weapons',docs:'Supplier licence, police certificate for each weapon, transport papers.',note:'Use only dummy or certified blank-firing weapons with an armourer on set. Dummy guns have been seized in transit without papers.',test:s=>(s.weapons||[]).length>0||/gun|pistol|rifle|revolver|blank/i.test((s.spl_props||[]).join(' ')),src:'https://www.freepressjournal.in/mumbai/bollywood-film-makers-under-scanner-of-mumbai-customs-for-gun-blazing-and-exploding-car-scenes-without-valid-license'},
+ {id:'traffic',t:'Vehicles on public roads',who:'Traffic police, through the shooting permission.',lead:'With the location permission',docs:'Route, timings, vehicles, road blocks needed.',note:'Chases and stunts on roads need closures and a stunt coordinator.',test:s=>(s.vehicles||[]).length>0&&/EXT/i.test(s.ie||'')&&/road|street|highway|chase|bridge|flyover|junction/i.test((s.loc||'')+' '+(s.desc||'')),src:''},
+ {id:'stunt',t:'Stunt safety',who:'Fight master with a safety team.',lead:'Plan in prep',docs:'Stunt plan, doubles, rigging list.',note:'Ambulance or medic on set, crash pads, insurance for stunt performers.',test:s=>!!s.fight||/stunt|fall|jump|fight/i.test((s.technicians||[]).join(' ')),src:''},
+ {id:'water',t:'Water, sea and boats',who:'Port or water body authority; registered boats.',lead:'Before the shoot',docs:'Boat registration, safety plan.',note:'Lifeguards or divers, life jackets for cast and crew.',test:s=>/sea|beach|river|lake|boat|ferry|harbo|jetty|underwater|pool|swim/i.test((s.loc||'')+' '+(s.vehicles||[]).join(' ')+' '+(s.equipment||[]).join(' ')),src:''}];
+function crowdN(s){return [...(s.juniors||[]),...(s.extras||[])].reduce((a,x)=>a+itemCount(x),0)}
+function itemCount(x){const m=String(x).match(/\((\d+)\)|[×x]\s*(\d+)\b|^(\d+)\s/i);return m?+(m[1]||m[2]||m[3]):1}
+function permitsOf(s){return PERMITS.filter(p=>{try{return p.test(s)}catch(e){return false}})}
+R.permits=()=>{const by=PERMITS.map(p=>({p,sc:P.scenes.filter(s=>{try{return p.test(s)}catch(e){return false}})})).filter(x=>x.sc.length);const sd=sceneDay(),nums=dayNums(),dates=dayDates();
+  const when=sc=>{const ds=uniq(sc.map(s=>sd[s.id]).filter(Boolean));if(!ds.length)return 'Not scheduled yet';return ds.map(id=>{const d=dayById(id);return d?dayLabel(d,nums,dates):''}).filter(Boolean).join(', ')};
+  const head=pageHead('Permissions and safety','Read from the breakdown: what each scene needs before you can shoot it, who gives it and how early to apply. Rules change; confirm with the authority before you shoot.');
+  const cards=by.map(({p,sc})=>`<section class="pm-card"><div class="pm-h"><b>${esc(p.t)}</b><span class="tag">${sc.length} scene${sc.length===1?'':'s'}</span></div>
+    <div class="pm-kv"><span>Who</span><div>${esc(p.who)}</div><span>When</span><div>${esc(p.lead)}</div><span>Papers</span><div>${esc(p.docs)}</div><span>Good to know</span><div>${esc(p.note)}</div><span>Scenes</span><div>${sc.map(s=>`<button class="lnk" data-bdgo="${esc(s.id)}">Sc ${esc(s.no)}</button>`).join(' ')}</div><span>Shoot days</span><div>${esc(when(sc))}</div></div>${p.src?`<a class="small" href="${esc(p.src)}" target="_blank" rel="noopener">Source</a>`:''}</section>`).join('');
+  return {html:head+(by.length?`<div class="pm-grid">${cards}</div>`:`<div class="empty"><b>No permissions flagged</b>Fill the breakdown (or press Fill all scenes with Bibo) and this page lists what each scene needs.</div>`),
+    exp:{orient:'landscape',sheets:[{name:'Permissions and safety',cols:[{h:'Permission',w:20},{h:'Scenes',w:14},{h:'Who',w:30},{h:'When',w:16},{h:'Papers',w:28},{h:'Good to know',w:34},{h:'Shoot days',w:16}],rows:by.map(({p,sc})=>[p.t,sc.map(s=>s.no).join(', '),p.who,p.lead,p.docs,p.note,when(sc)])}]}}};
+/* ---------- Scene cost estimate ---------- */
+function SCOST(){if(!P.scost)P.scost={day:'',cast:{},item:{}};return P.scost}
+function rateOf(re,dflt){const r=RATES().find(x=>re.test(x.r||''));return r&&num(r.v)?num(r.v):dflt}
+function jrRate(x){if(/rich|marwadi|high society|party guests/i.test(x))return rateOf(/^A grade/i,1235);if(/police|constable|doctor|lawyer|student|soldier|security|wedding|nurse|fire/i.test(x))return rateOf(/^B grade/i,1020);return rateOf(/^C grade/i,810)}
+const COST_ITEMS=[['vehicles','Vehicles'],['animals','Animals'],['equipment','Special equipment'],['weapons','Weapons'],['sfx','Special effects'],['technicians','Special technicians']];
+function sceneCost(s){const C=SCOST(),T=parsePg(SCH().target)||32,share=Math.min(1,pgE(s)/T);const L=[];let miss=0;
+  (s.juniors||[]).forEach(x=>{const n=itemCount(x),r=jrRate(x);L.push(['Junior artists',`${x}`,n*r])});
+  [...(s.extras||[]),...(s.company||[])].forEach(x=>{const n=itemCount(x),r=rateOf(/Small character artist/i,1710);L.push(['Small character artists',x,n*r])});
+  (s.child||[]).forEach(x=>{/* a number in brackets is the child's age here */const m=String(x).match(/[×x]\s*(\d+)\b|^(\d+)\s/i),n=m?+(m[1]||m[2]):1,r=rateOf(/^C grade/i,810);L.push(['Child artists',x,n*r])});
+  s.artists.forEach(id=>{const v=num(C.cast[id]);if(v)L.push(['Cast',aName(id)+' (share of day)',v*share]);else miss++});
+  COST_ITEMS.forEach(([k,l])=>(s[k]||[]).forEach(x=>{const v=num(C.item[norm(x)]);if(v)L.push([l,x,v*itemCount(x)]);else miss++}));
+  if(num(C.day))L.push(['Day overhead','Crew, catering, transport (share of day)',num(C.day)*share]);
+  if(permitsOf(s).some(p=>p.id==='loc'))L.push(['Permissions','Location permission, Telangana TSFDC (share of ₹5,900 day)',5900*share]);
+  return {lines:L,total:L.reduce((a,x)=>a+x[2],0),miss}}
+function costItemList(){const m=new Map();P.scenes.forEach(s=>COST_ITEMS.forEach(([k,l])=>(s[k]||[]).forEach(x=>{const key=norm(x);if(!m.has(key))m.set(key,{key,x,l,sc:[]});m.get(key).sc.push(s.no)})));return [...m.values()]}
+R.scost=()=>{const C=SCOST(),rows=P.scenes.map(s=>({s,c:sceneCost(s)})),tot=rows.reduce((a,r)=>a+r.c.total,0),miss=rows.reduce((a,r)=>a+r.c.miss,0);
+  const S=SCH(),shoot=S.days.filter(d=>d.type==='shoot'),nums=dayNums(),dates=dayDates();
+  const dayRows=shoot.map(d=>{const sc=dayScenes(d);const seen=new Set();let t=0;sc.forEach(s=>sceneCost(s).lines.forEach(([g,x,v])=>{const k=g+'|'+norm(x);if(/share of day/.test(x)){t+=v;return}if(seen.has(k))return;seen.add(k);t+=v}));return {d,sc,t}});
+  const head=pageHead('Scene costs','An estimate for each scene and shoot day from the breakdown. Junior and small-artist wages come from the Telugu union rate card; add your own cast fees, item rates and day overhead below. Amounts are before GST.');
+  const strip=`<div class="bd-strip" style="grid-template-columns:repeat(4,minmax(0,1fr))"><div><span>Estimated total</span><b>${INR(tot)}</b></div><div><span>Per scene, average</span><b>${INR(rows.length?tot/rows.length:0)}</b></div><div><span>Shoot days planned</span><b>${shoot.length}</b></div><div><span>Rates still missing</span><b>${miss}</b></div></div>`;
+  const sceneT=`<h3 class="sc-h3">By scene</h3><div class="tw"><table class="t rt"><thead><tr><th>Sc</th><th>Location</th><th>What costs money</th><th>Estimate</th><th>Rates missing</th></tr></thead><tbody>${rows.map(({s,c})=>`<tr><td class="no">${esc(s.no)}</td><td>${esc(s.loc)}</td><td class="left small">${c.lines.map(([g,x,v])=>`${esc(g)}: ${esc(x)} <b>${INR(v)}</b>`).join('<br>')||'<span class="faint">Nothing priced yet</span>'}</td><td class="num"><b>${INR(c.total)}</b></td><td class="num">${c.miss||''}</td></tr>`).join('')}</tbody></table></div>`;
+  const dayT=shoot.length?`<h3 class="sc-h3">By shoot day</h3><div class="tw"><table class="t rt"><thead><tr><th>Day</th><th>Scenes</th><th>Estimate</th></tr></thead><tbody>${dayRows.map(r=>`<tr><td>${esc(dayLabel(r.d,nums,dates))}</td><td>${esc(r.sc.map(s=>s.no).join(', '))}</td><td class="num"><b>${INR(r.t)}</b></td></tr>`).join('')}</tbody></table></div><p class="small faint">A day counts each junior group, artist and item once, even if they appear in several scenes that day.</p>`:'';
+  const castT=`<h3 class="sc-h3">Your rates</h3><div class="pm-grid"><section class="pm-card"><div class="pm-h"><b>Day overhead and cast</b></div><div class="pm-kv"><span>Day overhead (₹ per shoot day)</span><div>${ce(`data-pk="scost" data-sk="day"`,C.day||'','','Day overhead')}</div>${P.artists.map(a=>`<span>${esc(a.name)} (₹ per day)</span><div>${ce(`data-pk="scost" data-sk="cast:${a.id}"`,C.cast[a.id]||'','',a.name+' fee per day')}</div>`).join('')}</div></section>
+    <section class="pm-card"><div class="pm-h"><b>Items (₹ per day, each)</b></div><div class="pm-kv">${costItemList().map(o=>`<span>${esc(o.x)} <i class="faint">· ${esc(o.l)} · sc ${esc(uniq(o.sc).join(', '))}</i></span><div>${ce(`data-pk="scost" data-sk="item:${esc(o.key)}"`,C.item[o.key]||'','','Rate for '+o.x)}</div>`).join('')||'<span class="faint">No vehicles, animals, equipment, weapons, effects or technicians in the breakdown yet.</span><div></div>'}</div></section></div>`;
+  return {html:head+strip+sceneT+dayT+castT,exp:{orient:'landscape',flow:true,sheets:[{name:'Scene costs',cols:[{h:'Sc',w:6},{h:'Location',w:18},{h:'What costs money',w:56},{h:'Estimate (₹)',w:12},{h:'Rates missing',w:8}],rows:rows.map(({s,c})=>[s.no,s.loc,c.lines.map(([g,x,v])=>`${g}: ${x} ${INR(v)}`).join('\n'),Math.round(c.total),c.miss||''])},
+    ...(shoot.length?[{name:'Shoot day costs',cols:[{h:'Day',w:30},{h:'Scenes',w:40},{h:'Estimate (₹)',w:20}],rows:dayRows.map(r=>[dayLabel(r.d,nums,dates),r.sc.map(s=>s.no).join(', '),Math.round(r.t)])}]:[])]}}};
+/* ---------- Schedule check: what in the current plan could go wrong ---------- */
+function schedIssues(){const S=SCH(),T=parsePg(S.target)||32,shoot=S.days.filter(d=>d.type==='shoot'),nums=dayNums(),dates=dayDates(),out=[];if(!shoot.some(d=>d.items.length))return out;
+  const work=Math.max(4,((toMin(S.wrap)??1080)-(toMin(S.call)??420))/60-1);
+  shoot.forEach(d=>{const sc=dayScenes(d),lab=dayLabel(d,nums,dates),pg=dayPages(d);if(!sc.length)return;
+    if(pg>T*1.35)out.push(['high',lab,`${fmtPg(pg)} pages planned against a target of ${fmtPg(T)}. Move a scene to another day.`]);
+    const locs=uniq(sc.map(s=>U(s.loc)).filter(Boolean));if(locs.length>2)out.push(['mid',lab,`${locs.length} locations in one day (${locs.join(', ')}). More than one company move costs hours.`]);
+    const kidPg=sc.filter(s=>(s.child||[]).length).reduce((a,s)=>a+pgE(s),0);if(kidPg){const hrs=work*kidPg/T;if(hrs>5)out.push(['high',lab,`Child artists work about ${hrs.toFixed(1)} hours. The limit is 5 hours a day and 3 hours without rest.`]);if(sc.some(s=>(s.child||[]).length&&isNight(s)))out.push(['mid',lab,'Child artist in a night scene. Plan it early in the call and keep hours short.'])}
+    const dt=dates[d.id];if(dt){const daysTo=Math.round((new Date(dt+'T00:00')-new Date(new Date().toDateString()))/864e5);const need=uniq(sc.flatMap(s=>permitsOf(s).map(p=>p.t)));
+      if(daysTo>=0&&daysTo<7&&need.includes('Location shooting permission'))out.push(['high',lab,`Shoot is ${daysTo===0?'today':daysTo===1?'tomorrow':'in '+daysTo+' days'} and needs location permission (apply at least 7 days ahead). Check it is approved.`]);
+      if(daysTo>=0&&daysTo<14&&need.some(t=>/Animals|Child|Drone|Weapons/.test(t)))out.push(['mid',lab,`Needs ${need.filter(t=>/Animals|Child|Drone|Weapons/.test(t)).map(t=>t.split(':')[0].toLowerCase()).join(', ')} permission soon. Confirm papers are in hand.`])}});
+  P.artists.forEach(a=>{const ds=shoot.map((d,i)=>dayScenes(d).some(s=>s.artists.includes(a.id))?i:-1).filter(i=>i>=0);if(ds.length>1){const span=ds[ds.length-1]-ds[0]+1,hold=span-ds.length;if(hold>=3)out.push(['low',a.name,`Works ${ds.length} days spread over ${span}; ${hold} idle days in between. Grouping them saves hold days.`])}});
+  for(let i=1;i<shoot.length;i++){const a=dayScenes(shoot[i-1]),b=dayScenes(shoot[i]);if(a.length&&b.length&&a.some(isNight)&&b.some(s=>!isNight(s)&&/DAWN|MORN|MRNG/.test(U(s.time))))out.push(['mid',dayLabel(shoot[i],nums,dates),'Morning call right after a night shoot. Give the unit a 12-hour break.'])}
+  return out}
+function schedIssuesHtml(){const L=schedIssues();if(!L.length)return '';return `<div class="sx-box"><b>Bibo's schedule check · ${L.length} point${L.length===1?'':'s'}</b><ul>${L.map(([l,w,t])=>`<li><span class="tag" style="border-color:${LVL[l][1]};color:${LVL[l][1]}">${LVL[l][0]}</span> <b>${esc(w)}</b>: ${esc(t)}</li>`).join('')}</ul></div>`}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-contok],[data-bdgo]');if(!t)return;
+  if(t.dataset.contok!=null){snapshot();const k=t.dataset.contok;P.contOK=P.contOK||[];const i=P.contOK.indexOf(k);if(i>=0)P.contOK.splice(i,1);else P.contOK.push(k);saveLocal();render(true)}
+  else if(t.dataset.bdgo){VIEW.bdsel=t.dataset.bdgo;VIEW.bdmode='desk';go('breakdown')}});
 /* ---------- Page: Camera & equipment (researched suggestions, per-scene picks, own list) ---------- */
 /* Local SVG illustrations: src/illustrations/<category>/*.svg, listed in manifest.json and inlined by scripts/build.py.
    They are conceptual drawings of a kind of equipment, never an exact branded model. */
@@ -7069,6 +7186,7 @@ function prodCommit(el,v){const k=el.dataset.pk;v=String(v).replace(/ /g,' ').t
   if(k==='day'){const d=dayById(el.dataset.day),f=el.dataset.df;if(!d||(d[f]||'')===v)return null;snapshot();d[f]=v;return {sids:[],desc:`Schedule · ${dayLabel(d)} · note edited`}}
   if(k==='oi'){const d=dayById(el.dataset.day),it=d&&d.items.find(x=>x.sid===el.dataset.sid),f=el.dataset.of;if(!it)return null;const s=scById(it.sid);const cur=f==='shots'?(it.shots||shotsOf(s).map(h=>h.no).join(', ')):(it[f]||'');if(cur===v)return null;snapshot();it[f]=v;return {sids:[],desc:`Shoot order · ${dayLabel(d)} · Sc ${s?s.no:''} · ${({t:'Time',shots:'Shots',n:'Notes'})[f]} → "${cut(v)||'—'}"`}}
   if(k==='cs'){const d=dayById(el.dataset.day),f=el.dataset.cf;if(!d)return null;d.cs=d.cs||{};const shown=el.dataset.orig!=null?el.dataset.orig:csData(d).v(f);const cur=d.cs[f]!=null?d.cs[f]:shown;if(cur===v)return null;snapshot();d.cs[f]=v;return {sids:[],desc:`Call sheet · ${dayLabel(d)} · edited`}}
+  if(k==='scost'){const C=SCOST(),f=el.dataset.sk,val=v.replace(/[₹,\s]/g,'');let cur;if(f==='day')cur=C.day||'';else if(f.startsWith('cast:'))cur=C.cast[f.slice(5)]||'';else cur=C.item[f.slice(5)]||'';if(cur===val)return null;snapshot();if(f==='day')C.day=val;else if(f.startsWith('cast:'))C.cast[f.slice(5)]=val;else C.item[f.slice(5)]=val;needsRender=true;return {sids:[],desc:'Scene costs · rate changed'}}
   if(k==='csg'){P.csg=P.csg||{};const f=el.dataset.cf;if((P.csg[f]||'')===v)return null;snapshot();P.csg[f]=v;return {sids:[],desc:'Call sheet · key credits edited'}}
   if(k==='crew'){const c=(P.crew||[])[+el.dataset.ci],f=el.dataset.cf;if(!c||(c[f]||'')===v)return null;snapshot();c[f]=f==='dept'?v:v;return {sids:[],desc:`Crew list · ${f} → "${cut(v)||'—'}"`}}
   if(k==='gear'){const s=scById(el.dataset.sid),f=el.dataset.gf;if(!s)return null;const cur=sceneGear(s);if((cur[f]||'')===v)return null;snapshot();const g=Object.assign({},s.gear&&(s.gear.camera||s.gear.lens||s.gear.light||s.gear.notes)?Object.assign({support:cur.support},s.gear):{camera:cur.camera,lens:cur.lens,light:cur.light,support:cur.support,notes:cur.notes||''});g[f]=v;g.locked=1;s.gear=g;return {sids:[s.id],desc:`Camera & equipment · Sc ${s.no} · ${f} → "${cut(v)||'—'}"`}}
@@ -7089,6 +7207,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pa],[data-
   if(a==='shotAdd'&&s){snapshot();shotsOf(s).push(newShot(s));prodSave(`Sc ${s.no} · shot added`,[s.id])}
   if((a==='shotDel'||a==='shotUp')&&s){const L=shotsOf(s),i=L.findIndex(h=>h.id===t.dataset.shot);if(i<0)return;snapshot();if(a==='shotDel'){const n=L[i].no;L.splice(i,1);prodSave(`Sc ${s.no} · shot ${n} deleted`,[s.id])}else if(i>0){[L[i-1],L[i]]=[L[i],L[i-1]];prodSave(`Sc ${s.no} · shot ${L[i-1].no} moved up`,[s.id])}}
   if(a==='shotRenum'&&s){snapshot();shotsOf(s).forEach((h,i)=>h.no=s.no+'-'+(i+1));prodSave(`Sc ${s.no} · shots renumbered`,[s.id])}
+  if(a==='contAI'){contJob();return}
+  if(a==='contAll'){VIEW.contAll=!VIEW.contAll;render(true);return}
   if(a==='schedAI'){if(S.days.some(x=>x.items.length)&&!armed('Click again to replace the plan'))return;schedJob()}
   if(a==='schedQuick'){if(S.days.some(x=>x.items.length)&&!armed('Click again to replace the plan'))return;snapshot();S.days=quickPlan();S.aiNote='';prodSave(`Quick plan made: ${S.days.length} shoot days`);toast(`${S.days.length} shoot days, grouped by location and day/night. Move anything you like.`)}
   if(a==='dayAdd'){snapshot();S.days.push(newDay());prodSave('Shoot day added')}
@@ -7143,12 +7263,12 @@ const SECTIONS=[
  {id:'write',c:'#047857',label:'Write',tabs:[['write','Write'],['script','Full script'],['notes','Notepad'],['av','AV format']],extra:['translate']},
  {id:'story',c:'#a16207',label:'Story',tabs:[['beats','Beat board'],['outline','Outline'],['structure','Structure'],['dirdesk',"Director's desk"]]},
  {id:'cast',c:'#be185d',label:'Cast & characters',tabs:[['characters','Characters'],['profiles','Profiles'],['artists','Artists'],['artScenes','Artist scenes'],['casting','Casting']]},
- {id:'breakdown',c:'#0f766e',label:'Breakdown',tabs:[['breakdown','Script breakdown'],['special','Special'],['costume','Costume'],['artprops','Art / props'],['catalog','Catalog']]},
+ {id:'breakdown',c:'#0f766e',label:'Breakdown',tabs:[['breakdown','Script breakdown'],['continuity','Continuity'],['permits','Permissions'],['special','Special'],['costume','Costume'],['artprops','Art / props'],['catalog','Catalog']]},
  {id:'locations',c:'#4d7c0f',label:'Locations',tabs:[['locations','Count'],['locScenes','Scenes']]},
  {id:'slo',c:'#b45309',label:'Single line order',tabs:[['slo','By scene'],['scenic','By scenic'],['sloLoc','By location'],['sloArt','By artist'],['sloFight','Stunt / fight']]},
  {id:'plan',c:'#c2410c',label:'Plan',tabs:[['shots','Shot division'],['storyboard','Storyboard'],['sched','Schedule'],['order','Shoot order'],['stripboard','Stripboard'],['dood','Day out of days']]},
  {id:'shoot',c:'#b91c1c',label:'Shoot day',tabs:[['callsheet','Call sheet'],['ready','Day readiness'],['sides','Actor sides'],['gear','Equipment']]},
- {id:'budget',c:'#57534e',label:'Budget',tabs:[['budget','Budget & rates']]}];
+ {id:'budget',c:'#57534e',label:'Budget',tabs:[['budget','Budget & rates'],['scost','Scene costs']]}];
 const sectionOf=id=>SECTIONS.find(m=>m.tabs.some(t=>t[0]===id)||(m.extra||[]).includes(id));
 const secTabs=m=>m.tabs.filter(t=>{const g=PG[t[0]];return g&&!(g.hide&&g.hide())});
 function lastTabs(){try{return JSON.parse(localStorage.getItem('scriptdesk.lastTab')||'{}')||{}}catch(e){return {}}}

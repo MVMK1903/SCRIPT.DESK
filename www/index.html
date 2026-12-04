@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-lizqx7XUYxmGvt09Y/HHblyWa6kyyVazVb2pRqSuYgM=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-RSeWhDpzKZoqV6IoAqZTWUGmWjgb3oDAdMuBNehG4L0=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2930,6 +2930,18 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look] .stats{margin:0 14px 8px 0!important;vertical-align:middle}
 :root[data-look] .stats+.tt-tb{display:inline-flex!important;vertical-align:middle}
 .sg-off{margin-left:12px;padding:2px 9px;font-size:11.5px;vertical-align:middle;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--fg)!important;border-radius:var(--rx)}
+/* Coloured column headings on every document (screen only; exports keep their own colours) */
+:root{--th-no:#dfe3ec;--th-eff:#cfe1f3;--th-loc:#f6e6ae;--th-desc:#e1ecf7;--th-cast:#f4d7de;--th-art:#d6ecd9;--th-num:#cfeaea;--th-x:#ece6da;--th-fg:#26262b}
+:root[data-theme="dark"]{--th-no:#2b3040;--th-eff:#1f3a57;--th-loc:#5a4a14;--th-desc:#25384d;--th-cast:#55283a;--th-art:#1f4a2e;--th-num:#1b4747;--th-x:#333028;--th-fg:#f1f1f4}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone]{color:var(--th-fg)!important;font-weight:650!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=no]{background:var(--th-no)!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=eff]{background:var(--th-eff)!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=loc]{background:var(--th-loc)!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=desc]{background:var(--th-desc)!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=cast]{background:var(--th-cast)!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=art]{background:var(--th-art)!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=num]{background:var(--th-num)!important}
+:root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=x]{background:var(--th-x)!important}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -7442,6 +7454,7 @@ function hlInit(){hlStyle();if(!document.getElementById('hlPanel')){const d=docu
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!d.hidden&&d.contains(document.activeElement))hlToggle(false)})}
   const b=document.getElementById('bHl');if(b&&!b._hl){b._hl=1;b.addEventListener('click',()=>hlToggle())}
   const c=document.getElementById('content');if(c&&!hlObs&&HL_OK){hlObs=new MutationObserver(hlSchedule);hlObs.observe(c,{childList:true,subtree:true,characterData:true})}}
+function hdrTone(h){const k=hdrKind(h);if(k)return k;h=String(h).toLowerCase();if(/^(sc|sl|s\.?)\s*no|^no\.?$|scene no|^sl\b|^#$/.test(h))return 'no';if(/artist|artiste|cast|crowd|junior|extra|character|actor/.test(h))return 'cast';if(/prop|art\b|set dress|vehicle|animal|vfx|sfx|special|equipment|makeup|hair|technician/.test(h))return 'art';if(/page|time|duration|min|count|no\. of|scenes?$|days?$|total|\bcost\b|amount|rate/.test(h))return 'num';return 'x'}
 function hdrKind(h){h=String(h).toLowerCase();if(/effect|day ?\/ ?night|^day$|^effects$/.test(h))return 'eff';if(/location|^set$/.test(h))return 'loc';if(/description|what happens|fight \/ stunt|song \/ montage|^costume$|^item$|scene numbers/.test(h))return 'desc';return ''}
 const SB_KEYS=[['de','Day exterior'],['di','Day interior'],['ne','Night exterior'],['ni','Night interior']];
 /* the stripboard colour code every production office uses: yellow day exterior, white day interior, green night exterior, blue night interior */
@@ -7458,6 +7471,7 @@ document.addEventListener('change',e=>{const t=e.target.closest&&e.target.closes
 document.addEventListener('click',e=>{if(!e.target.closest('[data-sbreset]')||!P)return;snapshot();delete P.sbc;applySbColors();logChange('Colour code · standard colours restored','prod',true);touch([]);render(true)});
 function sheetify(root){const LEFT=/artist|crowd|cast|character|name|note|remark|title|item|prop|costume|vehicle|animal|dept|detail|reason|task|description|what happens/i;
   root.querySelectorAll('.t th').forEach(th=>{const k=hdrKind(th.textContent.trim());if(k)th.classList.add('c-'+k)});
+  root.querySelectorAll('.t th').forEach(th=>{th.dataset.tone=hdrTone(th.textContent.trim())});
   root.querySelectorAll('.t td.eff').forEach(td=>{td.classList.add(NIGHTISH.test(td.textContent)?'n':'d');const tr=td.closest('tr');if(tr&&td.textContent.trim())tr.dataset.sb=sbKey(td.textContent)});
   root.querySelectorAll('table.t').forEach(t=>{const hs=[...t.querySelectorAll('thead th')];if(!hs.length)return;const cols=hs.map((h,i)=>{const x=h.textContent.trim();return LEFT.test(x)||hdrKind(x)==='loc'||hdrKind(x)==='desc'?i:-1}).filter(i=>i>=0);
     cols.forEach(i=>hs[i].classList.add('left'));if(cols.length)t.querySelectorAll('tbody tr').forEach(tr=>{if(tr.cells.length!==hs.length)return;cols.forEach(i=>tr.cells[i].classList.add('left'))})});

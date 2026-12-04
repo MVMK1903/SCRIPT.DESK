@@ -3006,8 +3006,8 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
 
 .csp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:794px;max-width:100%}.csp-bg{display:inline-flex;gap:4px}
 .csp-row{display:flex;gap:12px;align-items:stretch}.csp-row>.csp-sec{flex:var(--w,1) 1 0;min-width:0}
-.csp-sec{position:relative}.csp-box.csp-sec{resize:vertical;overflow:auto}.csp-bare{position:relative}
-.csp-t3.csp-box{min-height:130px}.csp-t2.csp-box{min-height:90px}
+.csp-sec{position:relative}.csp-box.csp-sec,.csp-bare.csp-sec{resize:both;overflow:auto}.csp-bare{position:relative;padding-bottom:2px}
+.csp-t3.csp-box{min-height:120px}.csp-t2.csp-box{min-height:80px}.csp-head{align-items:flex-start;flex-wrap:wrap}.csp-head>.csp-c{flex:1 1 100%;min-height:0}.csp-sec{box-sizing:border-box}.csp-row>.csp-sec[style*="width"],.csp-locs>.csp-sec[style*="width"]{flex:none!important}.csp-head .csp-multi{min-height:0;padding:2px 0}.csp-locs{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;min-width:0}.csp-loc{flex:1 1 21%;padding:4px 8px}.csp-loc .csp-lt{margin:0;font-size:calc(13*var(--u))}.csp-loc [contenteditable]{min-height:1.2em}.csp-loc .csp-lab{display:inline;font-weight:500;color:#6b645a}
 .csp-x{position:absolute;top:2px;right:2px;width:20px;height:20px;padding:0;border:0;border-radius:4px;background:#1c1917;color:#fff;font:600 14px/1 var(--f-ui);cursor:pointer;opacity:0;pointer-events:none;z-index:3}
 .csp-sec:hover>.csp-x,.csp-li:hover>.csp-x,.csp-t tr:hover td:last-child>.csp-x,.csp-x:focus-visible{opacity:1;pointer-events:auto}
 .csp-li{position:relative;padding-right:24px}.csp-li .csp-x{top:3px}.csp-t td{position:relative}.csp-t td:last-child{padding-right:26px}.csp-t td .csp-x{top:3px}
@@ -3016,8 +3016,8 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
 .csp-t th{position:relative}.csp-rz{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:col-resize;z-index:2}.csp-rz:hover,.csp-rz:active{background:rgba(28,25,23,.25)}
 .csp-t{table-layout:fixed}.csp-t td,.csp-t th{overflow-wrap:anywhere}.csp-b{font-weight:600}
 .csp-ln{display:inline-block;min-width:4ch}
-.csp-locs{flex-wrap:wrap}.csp-locs>.csp-sec{flex:1 1 22%}.csp.m .csp-add,.csp.m .csp-x{display:none}
-@media print{.csp-bar,.csp-x,.csp-add,.csp-rz{display:none!important}.csp-box.csp-sec{resize:none;overflow:visible}.csp-fitnote{display:none}}
+.csp.m .csp-add,.csp.m .csp-x{display:none}
+@media print{.csp-bar,.csp-x,.csp-add,.csp-rz{display:none!important}.csp-box.csp-sec,.csp-bare.csp-sec{resize:none;overflow:visible}.csp-fitnote{display:none}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -6562,7 +6562,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   else if(t.dataset.csadd!=null){const id=t.dataset.csadd;csDo('added',(c)=>{c.n=(c.n||0)+1;c.add=c.add||{};(c.add[id]=c.add[id]||[]).push('x'+c.n)})}
   else if(t.hasAttribute('data-csaddbox')){csDo('box added',(c)=>{c.n=(c.n||0)+1;c.boxes=c.boxes||[];c.boxes.push({id:'b'+c.n,t:'New box'})})}
   else if(t.dataset.csrestore){csDo('restored',(c)=>{c.hide=(c.hide||[]).filter(k=>k!=='s:'+t.dataset.csrestore)})}
-  else if(t.hasAttribute('data-csreset')){csDo('layout reset',(c)=>{delete c.hide;delete c.add;delete c.cw;delete c.bh;delete c.boxes})}
+  else if(t.hasAttribute('data-csreset')){csDo('layout reset',(c)=>{delete c.hide;delete c.add;delete c.cw;delete c.bh;delete c.bw;delete c.boxes})}
   else if(t.dataset.csfs){snapshot();P.csg=P.csg||{};P.csg.fs=Math.max(70,Math.min(140,(P.csg.fs||100)+Number(t.dataset.csfs)));prodSave('Call sheet · text size '+P.csg.fs+'%')}
   e.preventDefault()});
 /* drag a column edge */
@@ -6571,8 +6571,9 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.c
   csRz={tid,i:+i,x:e.clientX,w:tb.getBoundingClientRect().width,pct,cols};h.setPointerCapture&&h.setPointerCapture(e.pointerId);e.preventDefault()});
 document.addEventListener('pointermove',e=>{if(!csRz)return;const r=csRz,dp=(e.clientX-r.x)/r.w*100,a=r.pct[r.i]+dp,b=r.pct[r.i+1]-dp;if(a<5||b<5)return;r.cols[r.i].style.width=a+'%';r.cols[r.i+1].style.width=b+'%';r.now=r.pct.map((p,j)=>j===r.i?a:j===r.i+1?b:p)});
 document.addEventListener('pointerup',()=>{if(csRz&&csRz.now){const r=csRz,d=csDay();if(d){snapshot();d.cs=d.cs||{};d.cs.cw=d.cs.cw||{};d.cs.cw[r.tid]=r.now.map(x=>Math.round(x*10)/10);saveLocal()}}csRz=null;
-  /* box corners dragged taller or shorter */
-  const d=csDay();if(!d||!document.getElementById('csPaper'))return;let ch=0;document.querySelectorAll('#csPaper .csp-sec[data-sec]').forEach(el=>{const h=el.style.height;if(!h)return;const px=Math.round(el.getBoundingClientRect().height),id=el.dataset.sec,cur=(d.cs&&d.cs.bh&&d.cs.bh[id])||0;if(px&&Math.abs(px-cur)>2&&el.matches(':hover,:active,:focus-within')===false||px&&Math.abs(px-cur)>2){if(!ch){snapshot();ch=1}d.cs=d.cs||{};d.cs.bh=d.cs.bh||{};d.cs.bh[id]=px}});if(ch){saveLocal();csFit()}});
+  /* boxes and tables dragged by a corner: keep their width and height */
+  const d=csDay();if(!d||!document.getElementById('csPaper'))return;let ch=0;document.querySelectorAll('#csPaper .csp-sec[data-sec]').forEach(el=>{const id=el.dataset.sec,r=el.getBoundingClientRect();
+    [['bh','height',r.height],['bw','width',r.width]].forEach(([k,css,px])=>{if(!el.style[css])return;px=Math.round(px);const cur=(d.cs&&d.cs[k]&&d.cs[k][id])||0;if(px&&Math.abs(px-cur)>2){if(!ch){snapshot();ch=1}d.cs=d.cs||{};d.cs[k]=d.cs[k]||{};d.cs[k][id]=px}})});if(ch){saveLocal();csFit()}});
 /* Call sheet paper: measure against one A4 page (794x1123 px). Over-long sheets are shrunk when printed. */
 const CS_H=1123;
 function csFit(){const p=document.getElementById('csPaper');if(!p)return;p.style.zoom='';p.classList.remove('dense');p.classList.add('m');let h=p.scrollHeight,n=document.getElementById('csFit'),m='Fits one A4 page.';
@@ -6615,9 +6616,10 @@ R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoo
   const xb=(CSX.boxes||[]).map(b=>({id:b.id,items:LM(b.id,[])}));
   /* html pieces */
   const X=(key,lab)=>`<button class="csp-x" data-csdel="${esc(key)}" aria-label="${esc(lab)}" title="${esc(lab)}">×</button>`;
-  const SEC=(id,inner,cls,w)=>hid('s:'+id)?'':`<div class="csp-box csp-sec ${cls||''}" data-sec="${esc(id)}" style="--w:${w||1}${CSX.bh&&CSX.bh[id]?';height:'+CSX.bh[id]+'px':''}">${X('s:'+id,'Delete this section')}<h3>${OV('t:'+id,SEC_NAMES[id]||(((CSX.boxes||[]).find(b=>b.id===id)||{}).t)||'','','Section title')}</h3>${inner}</div>`;
+  const SZ=(id,w)=>'--w:'+(w||1)+(CSX.bh&&CSX.bh[id]?';height:'+CSX.bh[id]+'px;min-height:0':'')+(CSX.bw&&CSX.bw[id]?';width:'+CSX.bw[id]+'px;flex:none':'');
+  const SEC=(id,inner,cls,w)=>hid('s:'+id)?'':`<div class="csp-box csp-sec ${cls||''}" data-sec="${esc(id)}" style="${SZ(id,w)}">${X('s:'+id,'Delete this section')}<h3>${OV('t:'+id,SEC_NAMES[id]||(((CSX.boxes||[]).find(b=>b.id===id)||{}).t)||'','','Section title')}</h3>${inner}</div>`;
   const LST=(id,items)=>items.map(i=>`<div class="csp-li">${OV(i.ok,i.orig,'csp-it','Item')}${X(i.k,'Delete this item')}</div>`).join('')+`<button class="csp-add" data-csadd="${esc(id)}">+ Add</button>`;
-  const TBL=(m)=>hid('s:'+m.id)?'':`<div class="csp-sec csp-bare" data-sec="${m.id}">${X('s:'+m.id,'Delete this table')}<h3>${OV('t:'+m.id,SEC_NAMES[m.id],'','Section title')}</h3><table class="csp-t" data-tid="${m.id}"><colgroup>${m.pct.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${m.cols.map((c,i)=>`<th>${OV('h:'+m.id+':'+i,c.h0,'','Column title')}${i<m.cols.length-1?`<i class="csp-rz" data-rz="${m.id}:${i}" aria-hidden="true"></i>`:''}</th>`).join('')}</tr></thead><tbody>${m.rows.map(r=>`<tr data-rk="${esc(r.k)}"${r.band?` style="--b:${r.band}"`:''}>${r.cells.map((c,i)=>`<td${m.id==='scenes'&&i===1?' class="csp-sc"':''}>${ce(`data-pk="cs" data-day="${d.id}" data-cf="${esc(c.cf)}" data-orig="${esc(c.orig)}" data-ph=" "`,c.v,m.id==='cast'&&i===0||m.id==='scenes'&&i===1?'csp-b':'','Cell')}${i===r.cells.length-1?X('r:'+m.id+':'+r.k,'Delete this row'):''}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${m.cols.length}" class="csp-mu">No rows. Use Add row.</td></tr>`}</tbody></table><button class="csp-add" data-csadd="${m.id}">+ Add row</button></div>`;
+  const TBL=(m)=>hid('s:'+m.id)?'':`<div class="csp-sec csp-bare" data-sec="${m.id}" style="${SZ(m.id)}">${X('s:'+m.id,'Delete this table')}<h3>${OV('t:'+m.id,SEC_NAMES[m.id],'','Section title')}</h3><table class="csp-t" data-tid="${m.id}"><colgroup>${m.pct.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${m.cols.map((c,i)=>`<th>${OV('h:'+m.id+':'+i,c.h0,'','Column title')}${i<m.cols.length-1?`<i class="csp-rz" data-rz="${m.id}:${i}" aria-hidden="true"></i>`:''}</th>`).join('')}</tr></thead><tbody>${m.rows.map(r=>`<tr data-rk="${esc(r.k)}"${r.band?` style="--b:${r.band}"`:''}>${r.cells.map((c,i)=>`<td${m.id==='scenes'&&i===1?' class="csp-sc"':''}>${ce(`data-pk="cs" data-day="${d.id}" data-cf="${esc(c.cf)}" data-orig="${esc(c.orig)}" data-ph=" "`,c.v,m.id==='cast'&&i===0||m.id==='scenes'&&i===1?'csp-b':'','Cell')}${i===r.cells.length-1?X('r:'+m.id+':'+r.k,'Delete this row'):''}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${m.cols.length}" class="csp-mu">No rows. Use Add row.</td></tr>`}</tbody></table><button class="csp-add" data-csadd="${m.id}">+ Add row</button></div>`;
   const ROW=a=>{a=a.filter(Boolean);return a.length?`<div class="csp-row">${a.join('')}</div>`:''};
   const hiddenIds=Object.keys(SEC_NAMES).filter(id=>hid('s:'+id));
   const fs=Math.round(((G.fs||100)))/100;
@@ -6632,8 +6634,7 @@ R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoo
     <div class="csp-k"><span>${OV('kl:2','Lunch','','Label')}</span><b>${E('lunchT',D.v('lunchT'),'—','','Lunch')}</b></div>
     <div class="csp-k"><span>${OV('kl:3','Est. wrap','','Label')}</span><b>${E('wrap',D.v('wrap'),'—','','Estimated wrap')}</b></div>
     <div class="csp-k"><span>${OV('kl:4','Sunrise / sunset','','Label')}</span><b class="sm">${OV('sun',sun||'—','','Sunrise and sunset')}</b></div></div>
-   ${ROW([SEC('crew',ce(`data-pk="csg" data-cf="credits" data-ph="DIRECTOR – name · phone&#10;DOP – name · phone"`,G.credits||'','csp-multi','Key credits'))])}
-   <div class="csp-row csp-locs">${locM.map((o,i)=>`<div class="csp-box csp-sec" style="--w:1">${X('r:loc:'+o.k,'Delete this location')}<span class="csp-lab">Location ${i+1}</span><div class="csp-lt">${OV('loc:'+o.k,o.k.length&&!/^x\d+$/.test(o.k)?o.k:'','csp-ln','Location name')}${o.l.e.length?` <span>· ${esc(uniq(o.l.e).join(', '))}</span>`:''}</div>${E('addr:'+o.k,i===0?D.v('address'):'','Address','',o.v+' address')}</div>`).join('')}</div>
+   <div class="csp-row csp-head">${SEC('crew',ce(`data-pk="csg" data-cf="credits" data-ph="DIRECTOR – name · phone"`,G.credits||'','csp-multi csp-crew','Key credits'),'csp-c',1)}<div class="csp-locs">${locM.map((o,i)=>`<div class="csp-box csp-sec csp-loc" data-sec="loc:${esc(o.k)}" style="${SZ('loc:'+o.k)}">${X('r:loc:'+o.k,'Delete this location')}<div class="csp-lt"><span class="csp-lab">Location ${i+1}</span> ${OV('loc:'+o.k,o.k.length&&!/^x\d+$/.test(o.k)?o.k:'','csp-ln','Location name')}</div>${E('addr:'+o.k,i===0?D.v('address'):'','Address','',o.v+' address')}</div>`).join('')}</div></div>
    ${TBL(M.cast)}
    ${ROW([SEC('extras',LST('extras',M.extras)+E('crowdNote',D.cs.crowdNote,'Numbers, call time','csp-multi','Crowd notes'),'csp-t3'),SEC('props','<div class="csp-cols">'+LST('props',M.props)+'</div>','csp-t3',1.7),SEC('veh',LST('veh',M.veh),'csp-t3')])}
    ${ROW([SEC('mk',LST('mk',M.mk)+E('mkNote','','Notes','csp-multi','Makeup notes'),'csp-t2'),SEC('speq',LST('speq',M.speq)+E('speq','','Drone, crane, rigs','csp-multi','Special equipment'),'csp-t2'),SEC('tech',LST('tech',M.tech)+E('sptech','','Fight master, dance master, VFX artist','csp-multi','Special technicians'),'csp-t2')])}
@@ -6651,7 +6652,7 @@ R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoo
     keys:[['kl:0','Crew call',D.v('crewCall')],['kl:1','Breakfast',D.v('breakfast')],['kl:2','Lunch',D.v('lunchT')],['kl:3','Est. wrap',D.v('wrap')],['kl:4','Sunrise / sunset',ovv('sun',sun)]].map(([k,l,v])=>[ovv(k,l),v]),
     seq:[
       {t:'row',items:[bx('crew',fl(G.credits))]},
-      {t:'row',items:locM.map((o,i)=>['Location '+(i+1)+(o.v?' · '+o.v:'')+(o.l.e.length?' · '+uniq(o.l.e).join(', '):''),[pcs('addr:'+o.k,i===0?D.v('address'):'')||'Address: ']])},
+      {t:'row',items:locM.map((o,i)=>['Location '+(i+1)+(o.v?' · '+o.v:''),[pcs('addr:'+o.k,i===0?D.v('address'):'')||'Address: ']])},
       tq(M.cast),
       {t:'row',minH:80,items:[bx('extras',[...M.extras.map(i=>i.v),...fl(D.cs.crowdNote)]),bx('props',M.props.map(i=>i.v),1.7),bx('veh',M.veh.map(i=>i.v))]},
       {t:'row',minH:60,items:[bx('mk',[...M.mk.map(i=>i.v),...fl(pcs('mkNote'))]),bx('speq',[...M.speq.map(i=>i.v),...fl(pcs('speq'))]),bx('tech',[...M.tech.map(i=>i.v),...fl(pcs('sptech'))])]},

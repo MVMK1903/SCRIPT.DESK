@@ -43,6 +43,13 @@ for(const theme of ['light','dark']){
   const cw=await pg.evaluate(()=>csDay().cs.cw&&csDay().cs.cw.cast);assert(cw&&cw[0]>14,'column widened '+JSON.stringify(cw));
   await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(300);
   assert(await pg.evaluate(()=>parseFloat(document.querySelector('#csPaper table[data-tid="cast"] col').style.width)>14),'column width persists');
+
+  /* boxes resize in both directions and the size is kept */
+  await pg.evaluate(()=>{const b=document.querySelector('#csPaper [data-sec="props"]');b.style.width='300px';b.style.height='140px'});
+  await pg.mouse.move(5,5);await pg.mouse.down();await pg.mouse.up();await pg.waitForTimeout(250);
+  const bs=await pg.evaluate(()=>({h:csDay().cs.bh&&csDay().cs.bh.props,w:csDay().cs.bw&&csDay().cs.bw.props}));assert(bs.h>100&&bs.w>200,'box size kept '+JSON.stringify(bs));
+  await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(300);
+  assert(await pg.evaluate(()=>{const b=document.querySelector('#csPaper [data-sec="props"]');return Math.abs(b.getBoundingClientRect().width-300)<3}),'width restored');
   await pg.screenshot({path:(process.env.OUT||'/tmp/uo')+'/callsheet_'+theme+'.png',fullPage:false});
  }
  await pg.close()}

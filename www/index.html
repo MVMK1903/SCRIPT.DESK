@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-Ly/NttJb25TjORHWIaLkfDsgfPneU9xkMtTFAOQXngI=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-lizqx7XUYxmGvt09Y/HHblyWa6kyyVazVb2pRqSuYgM=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2929,6 +2929,7 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look] .tt-tb .btn.sm{padding:3px 10px;font-size:12px}
 :root[data-look] .stats{margin:0 14px 8px 0!important;vertical-align:middle}
 :root[data-look] .stats+.tt-tb{display:inline-flex!important;vertical-align:middle}
+.sg-off{margin-left:12px;padding:2px 9px;font-size:11.5px;vertical-align:middle;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--fg)!important;border-radius:var(--rx)}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -3848,7 +3849,7 @@ function setSceneField(s,f,t){t=String(t).replace(/ /g,' ').trim();s.locked=s.l
     case 'story':s.story=splitList(t);break;
     case 'desc':case 'title':case 'setup':case 'notes':case 'timeline':s[f]=f==='title'?U(t):t;break;
     case 'fd':case 'fa':case 'ff':case 'fr':case 'funit':{s.fight=s.fight||{unit:'',d:'',a:'',f:'',r:''};const map={fd:'d',fa:'a',ff:'f',fr:'r',funit:'unit'};s.fight[map[f]]=f==='funit'?U(t):t;if(f==='funit')s.locked.unit=1;if(!s.fight.d&&!s.fight.a&&!s.fight.f&&!s.fight.r)s.fight=null;s.locked.fight=1;return}
-    case 'sd':case 'sunit':{s.song=s.song||{unit:'',d:''};if(f==='sd')s.song.d=t;else{s.song.unit=U(t);s.locked.sunit=1}if(!s.song.d&&!s.song.unit)s.song=null;s.locked.song=1;return}
+    case 'sd':case 'sunit':{s.song=s.song||{unit:'',d:''};if(f==='sd')s.song.d=t;else{s.song.unit=U(t);s.locked.sunit=1}if(!s.song.d&&(!s.song.unit||(f==='sd'&&!s.locked.sunit)))s.song=null;s.locked.song=1;assignUnits();return}
     default:if(LK.includes(f))s[f]=splitList(t);else return}
   s.locked[f]=1}
 const FL={no:'Scene number',loc:'Location',eff:'Effect / time',desc:'Description',artists:'Artists',crowd:'Crowd',costumes:'Costumes',title:'Scene title',setup:'Setup',notes:'Notes',timeline:'Timeline',fd:'Fight / stunt',fa:'Fight artists',ff:'Fighters',fr:'Fight requirements',funit:'Fight unit',sd:'Song',sunit:'Song unit'};
@@ -3993,7 +3994,7 @@ const R={};
 function songStart(s,i){return s.song&&s.song.unit&&!(i>0&&P.scenes[i-1].song&&P.scenes[i-1].song.unit===s.song.unit)}
 R.slo=()=>{const sc=P.scenes;const rows=[];sc.forEach((s,i)=>{if(songStart(s,i))rows.push({group:s.song.unit+' : '+(s.song.d||'')});rows.push(sloRow(s))});
   return {html:pageHead('Single line order','Click any cell to edit. Changes update every other report. Grey bands mark songs.',searchBox('Search scenes'))+
-  `<div class="tw"><table class="t rt">${SLO_HEAD}<tbody>${sc.map((s,i)=>(songStart(s,i)?`<tr class="g band"><td colspan="5" class="nol">${esc(s.song.unit)} : <span>${sv(s,'sd',s.song.d,'','Song description')}</span></td></tr>`:'')+`<tr data-q="${esc((s.no+' '+s.loc+' '+eff(s)+' '+s.desc+' '+s.artists.map(aName).join(' ')).toLowerCase())}">${sloCells(s)}</tr>`).join('')}</tbody></table></div>`,
+  `<div class="tw"><table class="t rt">${SLO_HEAD}<tbody>${sc.map((s,i)=>(songStart(s,i)?`<tr class="g band"><td colspan="5" class="nol">${esc(s.song.unit)} : <span>${sv(s,'sd',s.song.d,'','Song description')}</span> <button class="btn sm ghost sg-off" data-act="songOff" data-s="${esc(s.id)}" title="This is not a song: take the song tag off these scenes in every document">Not a song</button></td></tr>`:'')+`<tr data-q="${esc((s.no+' '+s.loc+' '+eff(s)+' '+s.desc+' '+s.artists.map(aName).join(' ')).toLowerCase())}">${sloCells(s)}</tr>`).join('')}</tbody></table></div>`,
   exp:{orient:'landscape',sheets:[{name:'Single line order',cols:SLO_COLS,rows}]}}};
 R.sloLoc=()=>{const gs=locGroups();return {html:pageHead('Location-wise single line order','Scenes grouped by script location.',searchBox())+
   `<div class="tw"><table class="t rt">${SLO_HEAD}<tbody>${gs.map(g=>gRow(g.loc,g.scenes.length,5)+g.scenes.map(s=>`<tr data-q="${esc((s.no+' '+s.loc+' '+s.desc+' '+s.artists.map(aName).join(' ')).toLowerCase())}">${sloCells(s)}</tr>`).join('')).join('')}</tbody></table></div>`,
@@ -9077,6 +9078,9 @@ async function ntPaint(){const box=$('#ntBox');if(!box)return;const seq=NT.seq=(
   if(cur){$('#ntT').oninput=sv;$('#ntB').oninput=sv}
   box.querySelectorAll('[data-nt]').forEach(b=>b.onclick=async()=>{if(NT.t){clearTimeout(NT.t);NT.t=0;if($('#ntT'))await ntSave(NT.open,$('#ntT').value,$('#ntB').value)}NT.open=b.dataset.nt;ntPaint()})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='songOff'){const i=P&&P.scenes.findIndex(x=>x.id===b.dataset.s);if(!P||i<0)return;const u=P.scenes[i].song&&P.scenes[i].song.unit;if(!u)return;
+    snapshot();const ids=[];for(let j=i;j<P.scenes.length&&P.scenes[j].song&&P.scenes[j].song.unit===u;j++){const x=P.scenes[j];x.song=null;x.locked=x.locked||{};x.locked.song=1;delete x.locked.sunit;ids.push(x.id)}
+    assignUnits();logChange(`${u} removed: not a song (${ids.length} scene${ids.length===1?'':'s'})`,'sd');touch(ids);render(true);toast(`${u} removed. Undo brings it back.`,4000);return}
   if(a==='vault'){await svUnlockAsk({});if(page==='notes')render(true);return}
   if(a==='ntNew'){if(!SV.vk&&!(await svUnlockAsk({})))return;const id=uid();await ntSave(id,'','');NT.open=id;if(page!=='notes')go('notes');else ntPaint();setTimeout(()=>{const t=$('#ntT');if(t)t.focus()},60);return}
   if(a==='ntDel'){if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Confirm delete';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent='Delete note'}},3500);return}ntDelete(NT.open);NT.open=null;ntPaint();return}});

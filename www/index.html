@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-GZRH4f7kuqOJNh+pBxY9muDRwfkwgmkvlL7P5UY8Opo=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-rwdsuSunsk9sqeSM5iSOaK4y9QSsohUqMLyZTFeZc+8=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2992,8 +2992,9 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
 .bdx-keys b{display:block;font-weight:600;font-size:16px;margin-top:2px}.bdx-keys>div:first-child b{font-family:'Bricolage Grotesque',var(--f-ui);font-size:28px;line-height:1}
 .bdx-two{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}.bdx-box{border:1px solid #1c1917;padding:8px 10px;min-width:0}
 .bdx-h{margin-top:2px!important}
-.bdx-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.bdx-cat{border:1px solid #1c1917;padding:8px 10px;min-height:76px;min-width:0}
+.bdx-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:4px;grid-auto-flow:row dense;column-gap:12px;align-items:start}
+.bdx-cat.wide{grid-column:span 2}.bdx-cat.wide .bdx-v{column-count:2;column-gap:20px}
+.bdx-cat{border:1px solid #1c1917;padding:8px 10px;min-width:0;box-sizing:border-box}
 .bdx-cat h3{display:flex;align-items:center;gap:6px}.bdx-cat h3 i{width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}.bdx-cat h3 em{margin-left:auto;font-style:normal;font-weight:500;color:#6b645a}
 .bdx-cat.z{border-color:#b9b1a3}
 .bdx-sub{font-size:11.5px;color:#6b645a;margin-top:6px}
@@ -3002,7 +3003,7 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
 .bdx-v:empty::before{content:attr(data-ph);color:#8a837a}
 .bdx-keys .bdx-v,.bdx-keys [contenteditable]{border:0;padding:0;outline:none}
 .bdx-foot{display:flex;justify-content:space-between;font-size:12px;color:#44403c;border-top:1px solid #1c1917;padding-top:6px}
-@media (max-width:1200px){.bdx-cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1200px){.bdx-cats{grid-template-columns:repeat(2,minmax(0,1fr))}.bdx-cat.wide{grid-column:span 2}}
 /* Script breakdown: scene sheet, matrix */
 .bd-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--rx);overflow:hidden;margin:4px 0 16px}
 .bd-strip>div{background:var(--bg);padding:10px 14px}.bd-strip span{display:block;font-size:12px;color:var(--muted)}.bd-strip b{display:block;font:600 20px/1.2 var(--f-ui);font-variant-numeric:tabular-nums;margin-top:2px}
@@ -4192,6 +4193,10 @@ R.artScenes=()=>{const as=sortedArtists().filter(a=>a.n);return {html:pageHead('
   exp:{orient:'portrait',sheets:[{name:'Artist-wise scenes',cols:[{h:'Character',w:24},{h:'Level',w:11},{h:'Artist',w:20},{h:'No.',w:6},{h:'Scene numbers',w:50}],rows:as.map(a=>[a.name,a.tier,a.actor,a.n,artistScenes(a.id).map(s=>s.no).join(', ')])}]}}};
 const BD_ROWS=[['setup','Setup'],['artists','Artistes'],['extras','Extras'],['juniors','Juniors'],['props','Props'],['art','Art / set'],['costumes','Costumes'],['makeup','Makeup / hair'],['vehicles','Vehicles'],['animals','Animals'],['vfx','VFX / CG'],['sfx','SFX'],['fd','Stunts / fight'],['sd','Song'],['spl_sets','Special sets'],['spl_props','Special props'],['equipment','Spl equipment'],['technicians','Spl technicians'],['child','Child artists'],['company','Company artists'],['weapons','Weapons'],['sound','Sound / music'],['mood','Mood and purpose'],['story','Story-critical'],['notes','Notes']];
 function bdVal(s,k){if(k==='artists')return s.artists.map(aName).join(', ');if(k==='costumes')return costumeStr(s);if(k==='fd')return s.fight?s.fight.d:'';if(k==='sd')return s.song?s.song.d:'';if(k==='story')return (s.story||[]).join(', ');if(LK.includes(k))return listStr(s,k);return s[k]||''}
+/* Script breakdown sheet: each box takes the room its content needs (masonry on a 4px grid; long lists go two columns wide) */
+function bdFit(){const g=document.querySelector('#bdPaper .bdx-cats');if(!g)return;g.querySelectorAll('.bdx-cat').forEach(b=>{b.style.gridRowEnd='';const h=b.scrollHeight;b.style.gridRowEnd='span '+Math.max(1,Math.ceil((h+12)/4))})}
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#bdPaper .bdx-cats'))bdFit()});
+window.addEventListener('resize',()=>bdFit());
 /* Script breakdown: open a scene's full sheet from the list or the matrix */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bdopen]');if(!t||t.disabled||!t.dataset.bdopen||page!=='breakdown')return;VIEW.bdsel=t.dataset.bdopen;VIEW.bdmode='desk';render(true);const c=document.querySelector('.bd-sheet');if(c&&t.tagName==='TR')c.scrollIntoView({block:'start'})});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(t&&t.matches&&t.matches('tr[data-bdopen]'))t.click()});
@@ -4220,20 +4225,19 @@ function bdSheet(s){if(!s)return '<div class="empty"><b>No scenes yet</b>Upload 
    <div class="bdx-keys"><div><span>Scene</span><b>${esc(s.no)}</b></div><div><span>Location</span><b>${sv(s,'loc',s.loc,'','Location')}</b></div><div><span>Int / ext</span><b>${esc(U(s.ie)||'—')}</b></div><div><span>Day / night</span><b>${esc(U(s.time)||'—')}</b></div><div><span>Est. screen time</span><b>${st}</b></div></div>
    <div class="bdx-two"><div class="bdx-box"><h3>Synopsis</h3>${ce(`data-s="${esc(s.id)}" data-f="desc" data-ph="What happens in this scene"`,s.desc||'','bdx-v','Synopsis')}</div><div class="bdx-box"><h3>Mood and purpose</h3>${ce(`data-s="${esc(s.id)}" data-f="mood" data-ph="Mood and why the scene matters"`,s.mood||'','bdx-v','Mood and purpose')}</div></div>
    <h3 class="bdx-h">Everything this scene needs</h3>
-   <div class="bdx-cats">${BDX.map(([t,c,ks])=>{const n=ks.reduce((a,k)=>a+bdN(s,k),0);return `<div class="bdx-cat${n?'':' z'}" style="--c:${c}"><h3><i></i>${t}<em>${n}</em></h3>${ks.map(k=>`${ks.length>1?`<div class="bdx-sub">${BDX_SUB[k]||bdLabel(k)}</div>`:''}${bdF(s,k)}`).join('')}</div>`}).join('')}</div>
+   <div class="bdx-cats">${BDX.map(([t,c,ks])=>{const n=ks.reduce((a,k)=>a+bdN(s,k),0);return `<div class="bdx-cat${n?'':' z'}${n>7?' wide':''}" style="--c:${c}"><h3><i></i>${t}<em>${n}</em></h3>${ks.map(k=>`${ks.length>1?`<div class="bdx-sub">${BDX_SUB[k]||bdLabel(k)}</div>`:''}${bdF(s,k)}`).join('')}</div>`}).join('')}</div>
    <div class="bdx-two"><div class="bdx-box"><h3>Sound and music</h3>${bdF(s,'sound')}</div><div class="bdx-box"><h3>Notes</h3>${bdF(s,'notes','Anything else for this scene')}<div class="bdx-sub">Story-critical items</div>${ce(`data-s="${esc(s.id)}" data-f="story" data-ph="None written"`,(s.story||[]).join('\n'),'bdx-v','Story-critical items')}</div></div>
    <div class="bdx-foot"><span>Made with ScriptDesk</span><span>${esc(P.title||'')} · Scene ${esc(s.no)}</span></div>
   </div><p class="small faint">Click any box to edit. Put one item on each line.</p></div>`}
 function bdMatrix(){const cols=[['artists','Cast'],['extras','Extras'],['props','Props'],['costumes','Costumes'],['makeup','Makeup'],['vehicles','Vehicles'],['vfx','VFX'],['sfx','SFX'],['equipment','Equipment'],['technicians','Technicians']];
   const cell=(s,k)=>{const it=bdItems(s,k);return it.length?`<div class="bd-ch">${it.slice(0,4).map(x=>`<span>${esc(cut(x,22))}</span>`).join('')}${it.length>4?`<em>+${it.length-4}</em>`:''}</div>`:'<span class="faint">—</span>'};
   return `<div class="tw bd-mx"><table class="t"><thead><tr><th>Sc</th><th>Effect</th><th>Location</th>${cols.map(([,l])=>`<th>${l}</th>`).join('')}</tr></thead><tbody>${P.scenes.map(s=>`<tr data-q="${esc((s.no+' '+s.loc+' '+s.title+' '+s.desc+' '+cols.map(([k])=>bdVal(s,k)).join(' ')).toLowerCase())}" data-bdopen="${esc(s.id)}" tabindex="0"><td class="no"><b>${esc(s.no)}</b></td><td class="nowrap"><span class="effc ${isNight(s)?'n':'d'}">${esc(eff(s))}</span></td><td>${esc(s.loc)}</td>${cols.map(([k])=>`<td>${cell(s,k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small faint">Click a row to open its full sheet.</p>`}
-R.breakdown=()=>{const sc=P.scenes,mode=VIEW.bdmode||'desk';let cur=scById(VIEW.bdsel);if(!cur)cur=sc[0];if(cur)VIEW.bdsel=cur.id;
+R.breakdown=()=>{const sc=P.scenes,mode=VIEW.bdmode==='matrix'?'matrix':'desk';setTimeout(bdFit,0);let cur=scById(VIEW.bdsel);if(!cur)cur=sc[0];if(cur)VIEW.bdsel=cur.id;
   const exp={orient:'portrait',sheets:[{name:'Script breakdown',cols:[{h:'Sc No',w:8},{h:'Effect / Time',w:13},{h:'Location',w:22},{h:'Title',w:16},{h:'Description',w:40},...BD_ROWS.map(([k,l])=>({h:l,w:24})),{h:'Timeline',w:12}],
     rows:sc.map(s=>[s.no,eff(s),s.loc,s.title,s.desc,...BD_ROWS.map(([k])=>bdVal(s,k)),s.timeline]),
     cards:sc.map(s=>({head:`Sc ${s.no}   ${eff(s)}   ${s.loc}${s.title?'   —   '+s.title:''}`,sub:s.desc,rows:BD_ROWS.map(([k,l])=>[l,bdVal(s,k)]).concat([['Timeline',s.timeline]])}))}]};
-  const head=pageHead('Script breakdown','Every scene, broken down for cast, look, props, effects and crew. Click any text to edit it.',segm('bdmode',[['desk','Scene sheet'],['matrix','Matrix'],['cards','All cards']])+searchBox('Find a scene')+`<button class="btn sm" data-bdfill>Fill all scenes with Bibo</button>`)+bdStrip();
+  const head=pageHead('Script breakdown','Every scene, broken down for cast, look, props, effects and crew. Click any text to edit it.',segm('bdmode',[['desk','Scene sheet'],['matrix','Matrix']])+searchBox('Find a scene')+`<button class="btn sm" data-bdfill>Fill all scenes with Bibo</button>`)+bdStrip();
   if(mode==='matrix')return {html:head+bdMatrix(),exp};
-  if(mode==='cards')return {html:head+`<div class="cards">${sc.map(s=>bdCard(s)).join('')}</div>`,exp};
   return {html:head+`<div class="bd-desk"><nav class="bd-list" aria-label="Scenes">${sc.map(s=>`<button class="bd-li${cur&&s.id===cur.id?' on':''}" data-bdopen="${esc(s.id)}" data-q="${esc((s.no+' '+s.loc+' '+s.title+' '+s.desc+' '+s.artists.map(aName).join(' ')).toLowerCase())}" style="--b:${isNight(s)?(/EXT/i.test(s.ie||'')?'#2f9e5b':'#3b6fd8'):(/EXT/i.test(s.ie||'')?'#d99a00':'#8c8a86')}"><b>${esc(s.no)}</b><span><i>${esc(s.loc||'No location')}</i><em>${esc(eff(s))}${s.artists.length?' · '+esc(s.artists.slice(0,3).map(aName).join(', ')):''}</em></span></button>`).join('')}</nav>${bdSheet(cur)}</div>`,exp}};
 
 const bdCard=s=>`<article class="card" id="c-${s.id}" data-q="${esc((s.no+' '+s.loc+' '+s.title+' '+s.desc+' '+s.artists.map(aName).join(' ')+' '+LK.map(k=>s[k].join(' ')).join(' ')).toLowerCase())}">

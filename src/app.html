@@ -3047,9 +3047,9 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
 .csp.dense .csp-li,.csp.dense .csp-multi,.csp.dense .csp-fl{padding:2px 0;font-size:calc(11.5*var(--u))}.csp.dense h3{margin-bottom:2px}
 @page{size:A4;margin:0}
 @media print{
-  body[data-page="callsheet"] *{visibility:hidden!important}
-  body[data-page="callsheet"] #csPaper,body[data-page="callsheet"] #csPaper *{visibility:visible!important}
-  body[data-page="callsheet"] #csPaper{position:absolute!important;left:0;top:0;margin:0;box-shadow:none!important;width:794px;min-height:1123px;transform-origin:0 0}
+  body.cs-print>*:not(#csHost){display:none!important}
+  body.cs-print #csPaper{margin:0;box-shadow:none!important;width:794px;min-height:0}
+  body.cs-print #csPaper .csp-sec,body.cs-print #csPaper .csp-t tr,body.cs-print #csPaper .csp-keys,body.cs-print #csPaper .csp-top{break-inside:avoid}
   .csp [contenteditable]:empty::before{color:transparent}
 }
 
@@ -5355,12 +5355,15 @@ function sketchModal(bg,done){openModal(`<div class="modal-h"><h2>Sketch a frame
   $('#skOk').onclick=()=>{const d=cv.toDataURL('image/jpeg',0.75);closeModal();done(d)}}
 async function sbPdf(){await loadScript(CDN.jspdf);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4',orientation:'landscape'});const W=842,H=595,M=36;
   const items=P.scenes.flatMap(s=>shotsOf(s).map(x=>[s,x]));if(!items.length){toast('Add frames first.');return}
-  const cols=3,rows=2,gw=(W-2*M-(cols-1)*18)/cols,ih=gw*9/16;let n=0;
-  const header=()=>{doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(`${P.title||'Storyboard'} · Storyboard`,M,M-6);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(new Date().toLocaleDateString('en-GB'),W-M,M-6,{align:'right'})};header();
-  for(const [s,x] of items){if(n&&n%(cols*rows)===0){doc.addPage();header()}const k=n%(cols*rows),cx=M+(k%cols)*(gw+18),cy=M+12+Math.floor(k/cols)*((H-2*M-12)/rows);
-    doc.setDrawColor(200);doc.setLineWidth(0.6);doc.rect(cx,cy,gw,ih);if(x.img){try{doc.addImage(x.img,'JPEG',cx,cy,gw,ih,undefined,'FAST')}catch(e){}}
-    doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(`Sc ${s.no} · Shot ${x.no||''}`,cx,cy+ih+13);doc.setFont('helvetica','normal');doc.setFontSize(8);const meta=[x.size,x.angle,x.move,x.lens].filter(Boolean).join(' · ');if(meta)doc.text(meta,cx+gw,cy+ih+13,{align:'right'});
-    doc.splitTextToSize(x.desc||'',gw).slice(0,5).forEach((l,li)=>doc.text(l,cx,cy+ih+26+li*10));n++}
+  const cols=3,gw=(W-2*M-(cols-1)*18)/cols,ih=gw*9/16;
+  const header=()=>{doc.setFont('helvetica','bold');doc.setFontSize(13);{const f=pdfFitLine(doc,`${P.title||'Storyboard'} · Storyboard`,W-2*M-90,13,9);doc.text(f.lines.join(' '),M,M-6,{maxWidth:W-2*M-90})}doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text(new Date().toLocaleDateString('en-GB'),W-M,M-6,{align:'right'})};header();
+  let y=M+12;doc.setFontSize(8);
+  for(let r=0;r<items.length;r+=cols){const row=items.slice(r,r+cols);doc.setFont('helvetica','normal');doc.setFontSize(8);const lines=row.map(([,x])=>doc.splitTextToSize(x.desc||'',gw));const rh=ih+30+Math.max(0,...lines.map(l=>l.length))*10;
+    if(r&&y+rh>H-M+8){doc.addPage();header();y=M+12}
+    row.forEach(([s,x],k)=>{const cx=M+k*(gw+18),cy=y;doc.setDrawColor(200);doc.setLineWidth(0.6);doc.rect(cx,cy,gw,ih);if(x.img){try{doc.addImage(x.img,'JPEG',cx,cy,gw,ih,undefined,'FAST')}catch(e){}}
+      doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(`Sc ${s.no} · Shot ${x.no||''}`,cx,cy+ih+13);doc.setFont('helvetica','normal');doc.setFontSize(8);const meta=[x.size,x.angle,x.move,x.lens].filter(Boolean).join(' · ');if(meta){const mf=pdfFitLine(doc,meta,gw-70,8,PDF_MIN_PT);doc.setFontSize(mf.size);doc.text(mf.lines.join(' '),cx+gw,cy+ih+13,{align:'right',maxWidth:gw-70});doc.setFontSize(8)}
+      lines[k].forEach((l,li)=>doc.text(l,cx,cy+ih+26+li*10))});
+    y+=rh}
   await saveFile((P.title||'Storyboard').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')+'_Storyboard.pdf',await pdfOut(doc))}
 /* ---- Actor sides: the day's scenes in script format, a highlighted character ---- */
 function sidesEls(sceneNos){const D=P.draft;let els;if(draftReal())els=D.els;else els=scenesToEls(P.scenes,true);const nums=wrNumbers(els);const want=new Set(sceneNos.map(U));const out=[];let on=false;
@@ -5533,9 +5536,9 @@ function a4Header(doc,kind,title,right1,right2){const M=40,W=595;doc.setFont('he
 function a4Label(doc,y,txt,col){const M=40;doc.setFont('helvetica','bold');doc.setFontSize(8.5);doc.setTextColor(...(col||[67,76,107]));doc.text(txt,M,y);doc.setTextColor(20,26,46);return y+8}
 async function a4Photos(doc,y,items,cols,h,maxPx,capFn){const M=40,W=595,gap=10,cw=(W-2*M-gap*(cols-1))/cols;let i=0;
   for(const m of items){const x=M+(i%cols)*(cw+gap),yy=y+Math.floor(i/cols)*(h+24);doc.setFillColor(230,233,242);doc.rect(x,yy,cw,h,'F');const d=await fitImg(m.id,cw,h,maxPx);if(d){try{doc.addImage(d,'JPEG',x,yy,cw,h,undefined,'FAST')}catch(e){}}
-    doc.setFont('helvetica','normal');doc.setFontSize(8.5);const cap=capFn?capFn(m):(m.cap||'');if(cap)doc.text(doc.splitTextToSize(cap,cw)[0],x,yy+h+11);i++}
+    doc.setFont('helvetica','normal');const cap=capFn?capFn(m):(m.cap||'');if(cap){const f=pdfFitLine(doc,cap,cw,8.5,PDF_MIN_PT);doc.setFontSize(f.size);doc.text(f.lines.slice(0,2),x,yy+h+11)}i++}
   return y+Math.ceil(Math.max(1,i)/cols)*(h+24)}
-function a4Text(doc,y,txt,size){const M=40;doc.setFont('helvetica','normal');doc.setFontSize(size||10.5);const ls=doc.splitTextToSize(String(txt||''),595-2*M).slice(0,6);ls.forEach((l,i)=>doc.text(l,M,y+i*14));return y+ls.length*14+4}
+function a4Text(doc,y,txt,size){const M=40;doc.setFont('helvetica','normal');doc.setFontSize(size||10.5);const ls=doc.splitTextToSize(String(txt||''),595-2*M);ls.forEach(l=>{if(y>790){doc.addPage();y=60;doc.setFont('helvetica','normal');doc.setFontSize(size||10.5)}doc.text(l,M,y);y+=14});return y+4}
 function a4Foot(doc,txt){const M=40,n=doc.getNumberOfPages();for(let p=1;p<=n;p++){doc.setPage(p);doc.setDrawColor(211,216,232);doc.setLineWidth(.6);doc.line(M,806,555,806);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(67,76,107);doc.text(txt,M,820);doc.text('Page '+p+' of '+n,555,820,{align:'right'})}}
 function a4Need(doc,y,need){if(y+need>790){doc.addPage();return 60}return y}
 async function wdPdf(locks){if(!locks.length){toast('Lock a look first.');return}try{await loadScript(CDN.jspdf)}catch(e){toast('PDF tools need internet the first time. Connect and try again.');return}
@@ -6674,8 +6677,8 @@ function csFit(){const p=document.getElementById('csPaper');if(!p)return;p.style
   if(h>CS_H+2){p.classList.add('dense');h=p.scrollHeight;m=h>CS_H+2?'Long day: compact layout, and it shrinks a little more to fit one page when printed or saved as PDF.':'Busy day: compact layout so it still fits one A4 page.'}
   p.classList.remove('m');if(n)n.textContent=m;return h}
 function csPrint(){csFit();window.print()}
-window.addEventListener('beforeprint',()=>{const p=document.getElementById('csPaper');if(!p)return;csFit();p.classList.add('m');const h=p.scrollHeight;p.classList.remove('m');if(h>CS_H)p.style.zoom=String(Math.max(.55,CS_H/h))});
-window.addEventListener('afterprint',()=>{const p=document.getElementById('csPaper');if(p)p.style.zoom='';csFit()});
+window.addEventListener('beforeprint',()=>{const p=document.getElementById('csPaper');if(!p)return;csFit();p.classList.add('m');const h=p.scrollHeight;p.classList.remove('m');p._home=p.parentNode;p._next=p.nextSibling;let host=document.getElementById('csHost');if(!host){host=document.createElement('div');host.id='csHost';document.body.appendChild(host)}host.appendChild(p);document.body.classList.add('cs-print');if(h>CS_H)p.style.zoom=String(Math.max(.9,CS_H/h))});
+window.addEventListener('afterprint',()=>{const p=document.getElementById('csPaper');document.body.classList.remove('cs-print');if(p){if(p._home)p._home.insertBefore(p,p._next||null);p.style.zoom=''}csFit()});
 R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoot=S.days.filter(d=>d.type==='shoot');
   if(!shoot.length)return {html:pageHead('Call sheet','One call sheet for each shoot day.')+`<div class="empty"><b>No shooting schedule yet</b>Call sheets are filled in from the shooting schedule.<br><br><button class="btn pri" data-page="sched">Open shooting schedule</button></div>`,exp:null};
   let cur=VIEW.csday;if(!dayById(cur)||dayById(cur).type!=='shoot')cur=shoot[0].id;VIEW.csday=cur;const d=dayById(cur),D=csData(d),G=P.csg||{};
@@ -8187,56 +8190,81 @@ function addSheetPro(wb,sh,title){const n=Math.max(1,sh.cols.length);const aoa=[
     ws['!rows']=[{hpt:30},{hpt:21},{hpt:18},{hpt:6},{hpt:24}]}
   let nm=String(sh.name).replace(/[\\\/?*\[\]:]/g,'-').slice(0,31);let i=2;while(wb.SheetNames.includes(nm)){nm=String(sh.name).slice(0,27)+' '+i++}XLSX.utils.book_append_sheet(wb,ws,nm)}
 /* ---- Advanced document style for PDF ---- */
+/* ---------- Export fitting: every PDF stays A4, keeps text readable (never below 7pt), never cuts or hides text, and flows to more pages when needed ---------- */
+const PDF_MIN_PT=7;
+/* Shrink a single line to fit maxW, down to min; past that, wrap. Returns the lines and the font size used. */
+function pdfFitLine(doc,txt,maxW,size,min){txt=String(txt==null?'':txt);let s=size;doc.setFontSize(s);while(s>min&&doc.getTextWidth(txt)>maxW){s=Math.max(min,s-.5);doc.setFontSize(s)}return {size:s,lines:doc.getTextWidth(txt)>maxW?doc.splitTextToSize(txt,maxW):[txt]}}
+/* Column plan for a table: orientation, font size, widths and whether columns continue on another page. */
+function pdfPlan(J,sheets,orient,pad,base){const meas=new J({unit:'pt',format:'a4',orientation:'portrait'});meas.setFont('helvetica','normal');
+  const mins=(s,fs)=>{meas.setFontSize(fs);return s.cols.map((c,i)=>{let w=0;const words=[String(c.h||''),...s.rows.filter(r=>r&&!r.group).map(r=>r[i]==null?'':String(r[i]))].join(' ').split(/\s+/);words.forEach(x=>{if(x.length<=40)w=Math.max(w,meas.getTextWidth(x))});return Math.max(30,w+2*pad+3)})};
+  const tryFit=(o,fs)=>{const avail=(o==='landscape'?841.89:595.28)-72;return sheets.every(s=>mins(s,fs).reduce((a,b)=>a+b,0)<=avail)};
+  const order=orient==='landscape'?['landscape']:['portrait','landscape'];
+  for(const fs of [base,base-.5,PDF_MIN_PT])for(const o of order)if(tryFit(o,fs))return {orient:o,fs,split:false,mins:s=>mins(s,fs)};
+  return {orient:'landscape',fs:Math.max(PDF_MIN_PT,base-.5),split:true,mins:s=>mins(s,Math.max(PDF_MIN_PT,base-.5))}}
+/* Widths: follow each column's share, but never narrower than its longest word. */
+function pdfWidths(s,avail,mn,split){const wt=s.cols.map(c=>c.w||14);if(split)return mn.map((m,i)=>Math.max(m,avail*wt[i]/wt.reduce((a,b)=>a+b,0)*.6));
+  let fixed=new Set(),w=[];for(let k=0;k<s.cols.length;k++){const free=avail-[...fixed].reduce((a,i)=>a+mn[i],0),tw=wt.reduce((a,x,i)=>a+(fixed.has(i)?0:x),0)||1;let changed=false;
+    w=wt.map((x,i)=>fixed.has(i)?mn[i]:free*x/tw);w.forEach((x,i)=>{if(!fixed.has(i)&&x<mn[i]){fixed.add(i);changed=true}});if(!changed)break}
+  return w.map((x,i)=>fixed.has(i)?mn[i]:x)}
 /* One-page A4 call sheet PDF (locked layout "option C"). Draws the sheet as edited on screen and shrinks type in small steps until everything fits one page. */
 async function csPdf(m){await loadScript(CDN.jspdf);await loadScript(CDN.autotable);const {jsPDF}=window.jspdf;
   const T=t=>String(t==null?'':t).replace(/[^\x20-\x7e -ÿ–—‘’“”…•]/g,'');
   const INK=[28,25,23],MU=[68,64,60],RULE=[185,177,163],HEAD=[236,232,223];
   const rgb=h=>[1,3,5].map(i=>parseInt(String(h).slice(i,i+2),16)||0);
-  const draw=k0=>{const k=k0*(m.fs||1);const doc=new jsPDF({unit:'pt',format:'a4',orientation:'portrait'});const W=595.28,H=841.89,M=34,CW=W-2*M;let y=M;const f=n=>n*k;
+  const draw=(k0,paged)=>{const k=k0*(m.fs||1);const doc=new jsPDF({unit:'pt',format:'a4',orientation:'portrait'});const W=595.28,H=841.89,M=34,CW=W-2*M;let y=M;const f=n=>n*k,fz=n=>Math.max(PDF_MIN_PT,n*k);
     const txt=(s,x,yy,o)=>doc.text(T(s),x,yy,o);
-    doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(f(8));txt(m.prod,M,y+f(8));
-    doc.setFontSize(f(24));txt(m.title,M,y+f(34));
-    doc.setFontSize(f(17));txt(m.day,W-M,y+f(20),{align:'right'});doc.setFontSize(f(9.5));doc.setFont('helvetica','normal');txt(m.date,W-M,y+f(34),{align:'right'});
+    doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(fz(8));txt(m.prod,M,y+f(8));
+    doc.setFontSize(fz(24));txt(m.title,M,y+f(34));
+    doc.setFontSize(fz(17));txt(m.day,W-M,y+f(20),{align:'right'});doc.setFontSize(fz(9.5));doc.setFont('helvetica','normal');txt(m.date,W-M,y+f(34),{align:'right'});
     y+=f(42);doc.setDrawColor(...INK);doc.setLineWidth(1.5);doc.line(M,y,W-M,y);y+=f(8);
-    const kh=f(36),cw=[1.25,1,1,1,1.3],sum=cw.reduce((a,b)=>a+b,0);let x=M;doc.setLineWidth(.7);doc.rect(M,y,CW,kh);
+    const cw=[1.25,1,1,1,1.3],sum=cw.reduce((a,b)=>a+b,0);doc.setFont('helvetica','bold');const kl=m.keys.map(([l,v],i)=>{doc.setFontSize(i===0?fz(17):fz(i>3?9:10.5));return doc.splitTextToSize(T(v||'—'),CW*cw[i]/sum-10).length});const kh=f(36)+Math.max(0,...kl.map((n,i)=>(n-1)*f(i===0?17:i>3?9:10.5)*1.15));let x=M;doc.setLineWidth(.7);doc.rect(M,y,CW,kh);
     m.keys.forEach(([l,v],i)=>{const w=CW*cw[i]/sum;if(i===0){doc.setFillColor(...INK);doc.rect(x,y,w,kh,'F');doc.setTextColor(255)}else{doc.line(x,y,x,y+kh);doc.setTextColor(...MU)}
-      doc.setFont('helvetica','normal');doc.setFontSize(f(7));txt(l,x+6,y+f(11));if(i)doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(i===0?f(17):f(i>3?9:10.5));
-      doc.text(doc.splitTextToSize(T(v||'—'),w-10).slice(0,2),x+6,y+(i===0?f(29):f(i>3?24:25)));x+=w});
+      doc.setFont('helvetica','normal');doc.setFontSize(fz(7));txt(l,x+6,y+f(11));if(i)doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(i===0?fz(17):fz(i>3?9:10.5));
+      doc.text(doc.splitTextToSize(T(v||'—'),w-10),x+6,y+(i===0?f(29):f(i>3?24:25)));x+=w});
     doc.setTextColor(...INK);y+=kh+f(8);
-    const hOf=(it,w)=>{doc.setFontSize(f(8));const n=it[1].reduce((a,s)=>a+doc.splitTextToSize(T(s),w-12).length,0);return f(16)+n*f(10.5)+f(5)};
-    const box=(bx,by,bw,title,lines,h)=>{doc.setFontSize(f(8));doc.setFont('helvetica','bold');const L=[];lines.forEach(s=>doc.splitTextToSize(T(s),bw-12).forEach(q=>L.push(q)));
+    const hOf=(it,w)=>{doc.setFontSize(fz(8));const n=it[1].reduce((a,s)=>a+doc.splitTextToSize(T(s),w-12).length,0);return f(16)+n*f(10.5)+f(5)};
+    const box=(bx,by,bw,title,lines,h)=>{doc.setFontSize(fz(8));doc.setFont('helvetica','bold');const L=[];lines.forEach(s=>doc.splitTextToSize(T(s),bw-12).forEach(q=>L.push(q)));
       doc.setLineWidth(.7);doc.setDrawColor(...INK);doc.rect(bx,by,bw,h);doc.setTextColor(...INK);txt(title,bx+6,by+f(11));
       doc.setFont('helvetica','normal');L.forEach((q,i)=>{doc.setDrawColor(...RULE);doc.setLineWidth(.4);doc.line(bx+6,by+f(14)+i*f(10.5),bx+bw-6,by+f(14)+i*f(10.5));txt(q,bx+6,by+f(23)+i*f(10.5))});doc.setDrawColor(...INK)};
     const row=(items,minH)=>{items=items.filter(Boolean);if(!items.length)return;const gap=8,tw=items.reduce((a,i)=>a+(i[2]||1),0),av=CW-gap*(items.length-1);
-      const ws=items.map(i=>av*(i[2]||1)/tw);let hh=f(minH||0);items.forEach((it,i)=>{hh=Math.max(hh,hOf(it,ws[i]))});let bx=M;items.forEach((it,i)=>{box(bx,y,ws[i],it[0],it[1],hh);bx+=ws[i]+gap});y+=hh+f(8)};
-    const tbl=(q)=>{doc.setFont('helvetica','bold');doc.setFontSize(f(9));doc.setTextColor(...INK);txt(q.title,M,y+f(8));
+      const ws=items.map(i=>av*(i[2]||1)/tw);let hh=f(minH||0);items.forEach((it,i)=>{hh=Math.max(hh,hOf(it,ws[i]))});
+      if(paged&&y+hh>H-M-14){if(hh<=H-2*M-14){doc.addPage();y=M}else{/* taller than a page: let a table carry it across pages */
+        doc.autoTable({startY:y,margin:{left:M,right:M,top:M,bottom:M+14},head:[items.map(i=>T(i[0]))],body:[items.map(i=>i[1].map(T).join('\n'))],theme:'grid',tableWidth:CW,rowPageBreak:'auto',
+          styles:{font:'helvetica',fontSize:fz(8),cellPadding:f(3),textColor:INK,lineColor:INK,lineWidth:.5,overflow:'linebreak',valign:'top'},headStyles:{fillColor:HEAD,textColor:INK,fontStyle:'bold'},columnStyles:Object.fromEntries(ws.map((w,i)=>[i,{cellWidth:w+(i<ws.length-1?gap*(ws.length-1)/ws.length:0)}]))});
+        y=doc.lastAutoTable.finalY+f(8);return}}
+      let bx=M;items.forEach((it,i)=>{box(bx,y,ws[i],it[0],it[1],hh);bx+=ws[i]+gap});y+=hh+f(8)};
+    const tbl=(q)=>{if(paged&&y>H-M-60){doc.addPage();y=M}doc.setFont('helvetica','bold');doc.setFontSize(fz(9));doc.setTextColor(...INK);txt(q.title,M,y+f(8));
       const cs={};q.pct.forEach((p,i)=>{cs[i]={cellWidth:CW*p/q.pct.reduce((a,b)=>a+b,0)}});
-      doc.autoTable({startY:y+f(11),margin:{left:M,right:M,top:M,bottom:M},head:[q.head.map(T)],body:q.body.map(r=>r.map(T)),theme:'grid',tableWidth:CW,
-        styles:{font:'helvetica',fontSize:f(7.5),cellPadding:f(3),textColor:INK,lineColor:INK,lineWidth:.5,overflow:'linebreak',valign:'top'},
+      doc.autoTable({startY:y+f(11),margin:{left:M,right:M,top:M,bottom:M+14},rowPageBreak:'avoid',head:[q.head.map(T)],body:q.body.map(r=>r.map(T)),theme:'grid',tableWidth:CW,
+        styles:{font:'helvetica',fontSize:fz(7.5),cellPadding:f(3),textColor:INK,lineColor:INK,lineWidth:.5,overflow:'linebreak',valign:'top'},
         headStyles:{fillColor:HEAD,textColor:INK,fontStyle:'bold',lineWidth:.5},columnStyles:cs,
         didDrawCell:q.bandCol>=0?(d=>{if(d.section==='body'&&d.column.index===q.bandCol&&q.bands[d.row.index]){doc.setFillColor(...rgb(q.bands[d.row.index]));doc.rect(d.cell.x,d.cell.y,3,d.cell.height,'F')}}):undefined});
       y=doc.lastAutoTable.finalY+f(8)};
     m.seq.forEach(s=>{if(s.t==='tbl')tbl(s);else row(s.items,s.minH)});
-    doc.setFontSize(f(7));doc.setFont('helvetica','normal');doc.setTextColor(...MU);doc.setDrawColor(...INK);doc.setLineWidth(.5);doc.line(M,y,W-M,y);txt('Made with ScriptDesk',M,y+f(9));txt(m.foot,W-M,y+f(9),{align:'right'});
+    if(paged&&y>H-M-6){doc.addPage();y=M}
+    doc.setFontSize(fz(7));doc.setFont('helvetica','normal');doc.setTextColor(...MU);doc.setDrawColor(...INK);doc.setLineWidth(.5);doc.line(M,y,W-M,y);txt('Made with ScriptDesk',M,y+f(9));txt(m.foot,W-M,y+f(9),{align:'right'});
+    const np=doc.getNumberOfPages();if(np>1)for(let i=1;i<=np;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(...MU);doc.text('Page '+i+' of '+np,W-M,H-14,{align:'right'})}
     return {doc,end:y+f(12)}};
-  let out;for(let k=1;k>=.5;k-=.05){out=draw(k);if(out.doc.getNumberOfPages()===1&&out.end<=841.89-28)return out.doc}
-  return out.doc}
+  /* one page if it fits at a readable size (type no smaller than 90%); otherwise continue on the next page */
+  for(let k=1;k>=.899;k-=.05){const out=draw(k,false);if(out.doc.getNumberOfPages()===1&&out.end<=841.89-28)return out.doc}
+  return draw(.9,true).doc}
 async function buildPdfPro(title,exp){if(exp.csm&&!/[\u0900-\u0DFF]/.test(JSON.stringify(exp.csm)))return csPdf(exp.csm);await loadScript(CDN.jspdf);await loadScript(CDN.autotable);const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({orientation:exp.orient||'landscape',unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=36;const nonLatin=/[\u0900-\u0DFF]/.test(JSON.stringify(exp.sheets));
+  const plan=exp.script||(exp.sheets[0]&&exp.sheets[0].cards&&exp.sheets[0].cards.length)?{orient:exp.orient||'landscape',fs:8,split:false,mins:null}:pdfPlan(jsPDF,exp.sheets,exp.orient||'landscape',5,8);
+  const doc=new jsPDF({orientation:plan.orient,unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=36;const nonLatin=/[\u0900-\u0DFF]/.test(JSON.stringify(exp.sheets));
   const ACC=[0,113,227],INK=[29,29,31],MUT=[110,110,115];
   const cover=()=>{doc.setFillColor(...INK);doc.rect(0,0,W,96,'F');doc.setFillColor(...ACC);doc.rect(0,96,W,3,'F');
-    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(170,170,176);doc.text(U(P.production||'ScriptDesk').slice(0,80),M,30);
-    doc.setFontSize(21);doc.setTextColor(255,255,255);doc.text(U(P.title||'Untitled').slice(0,60),M,58);
+    doc.setFont('helvetica','bold');doc.setTextColor(170,170,176);{const f=pdfFitLine(doc,U(P.production||'ScriptDesk'),W-2*M-140,8,PDF_MIN_PT);doc.text(f.lines[0]+(f.lines.length>1?' '+f.lines.slice(1).join(' '):''),M,30,{maxWidth:W-2*M-140})}
+    doc.setTextColor(255,255,255);{const f=pdfFitLine(doc,U(P.title||'Untitled'),W-2*M-150,21,12);doc.text(f.lines.slice(0,2),M,f.lines.length>1?46:58)}doc.setFontSize(11);
     doc.setFontSize(11);doc.setTextColor(120,180,255);doc.text(title,M,80);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(200,200,205);doc.text(today(),W-M,30,{align:'right'});doc.text('Prepared with ScriptDesk',W-M,80,{align:'right'});
     const st=docStats();let y=112;if(st.length){const bw=(W-2*M-(st.length-1)*8)/st.length;st.forEach(([k,v],i)=>{const x=M+i*(bw+8);doc.setFillColor(242,242,247);doc.roundedRect(x,y,bw,40,6,6,'F');doc.setFont('helvetica','bold');doc.setFontSize(13);doc.setTextColor(...INK);doc.text(String(v),x+10,y+19);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(k.toUpperCase(),x+10,y+32)});y+=56}else y+=12;return y};
-  const hdone=new Set([1]);const headT=()=>{const pn=doc.internal.getCurrentPageInfo().pageNumber;if(hdone.has(pn))return;hdone.add(pn);doc.setFillColor(...ACC);doc.rect(0,0,W,3,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...INK);const t1=U(P.title||'').slice(0,60);doc.text(t1,M,24);const w1=doc.getTextWidth(t1);doc.setFont('helvetica','normal');doc.setTextColor(...MUT);doc.text('  ·  '+title,M+w1,24);doc.text(today(),W-M,24,{align:'right'});doc.setDrawColor(225,225,230);doc.setLineWidth(.5);doc.line(M,32,W-M,32)};
+  const hdone=new Set([1]);const headT=()=>{const pn=doc.internal.getCurrentPageInfo().pageNumber;if(hdone.has(pn))return;hdone.add(pn);doc.setFillColor(...ACC);doc.rect(0,0,W,3,'F');doc.setFont('helvetica','bold');doc.setTextColor(...INK);const hf=pdfFitLine(doc,U(P.title||'')+'  ·  '+title,W-2*M-90,9,PDF_MIN_PT);doc.setFontSize(hf.size);if(hf.lines.length>1){doc.setFontSize(PDF_MIN_PT);const l2=doc.splitTextToSize(hf.lines.join(' '),W-2*M-90);doc.text(l2.slice(0,1),M,17);doc.text(l2.slice(1).join(' '),M,26,{maxWidth:W-2*M-90})}else doc.text(hf.lines[0],M,24);doc.setFont('helvetica','normal');doc.setTextColor(...MUT);doc.setFontSize(9);doc.text(today(),W-M,24,{align:'right'});doc.setDrawColor(225,225,230);doc.setLineWidth(.5);doc.line(M,32,W-M,32)};
   const foot=()=>{const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setDrawColor(225,225,230);doc.setLineWidth(.5);doc.line(M,H-30,W-M,H-30);doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...MUT);
-    doc.text(`${P.production?P.production+'  ·  ':''}${P.title||''}  ·  ${title}  ·  Confidential`.slice(0,140),M,H-18);doc.setFont('helvetica','bold');doc.text(`${i} / ${n}`,W-M,H-18,{align:'right'})}};
+    {const ff=pdfFitLine(doc,`${P.production?P.production+'  ·  ':''}${P.title||''}  ·  ${title}  ·  Confidential`,W-2*M-50,7.5,6);doc.setFontSize(ff.size);doc.text(ff.lines.slice(0,2),M,ff.lines.length>1?H-21:H-18);doc.setFontSize(7.5)}doc.setFont('helvetica','bold');doc.text(`${i} / ${n}`,W-M,H-18,{align:'right'})}};
   const onPage=()=>headT();
   const startY=cover();const sh=exp.sheets[0];
   if(exp.script){let y=startY+6;doc.setFont('courier','normal');doc.setFontSize(10);doc.setTextColor(20);
     P.scenes.forEach(s=>{const lines=[headingLine(s).toUpperCase(),'',...String(s.text||'').split('\n')];lines.forEach((ln,j)=>{doc.setFont('courier',j===0?'bold':'normal');if(j===0){if(y>H-80){doc.addPage();headT();y=52}doc.setFillColor(242,242,247);doc.rect(M,y-10,W-2*M,15,'F')}const wrapped=doc.splitTextToSize(ln||' ',W-2*M-20);wrapped.forEach(w=>{if(y>H-44){doc.addPage();headT();y=52;doc.setFont('courier','normal');doc.setFontSize(10)}doc.text(w,M+8,y);y+=12.5})});y+=14});foot();if(nonLatin)toast('Note: PDF cannot show Telugu or Hindi letters yet. Excel shows them correctly.',6000);return doc}
-  const T={theme:'grid',styles:{font:'helvetica',fontSize:8,cellPadding:{top:4,bottom:4,left:5,right:5},lineColor:[225,225,230],lineWidth:.4,textColor:INK,overflow:'linebreak',valign:'middle'},headStyles:{fillColor:[58,58,60],textColor:255,fontStyle:'bold',fontSize:7.8,halign:'center',lineColor:[58,58,60]},alternateRowStyles:{fillColor:[247,247,249]}};
+  const T={theme:'grid',styles:{font:'helvetica',fontSize:plan.fs,cellPadding:{top:4,bottom:4,left:5,right:5},lineColor:[225,225,230],lineWidth:.4,textColor:INK,overflow:'linebreak',valign:'middle'},headStyles:{fillColor:[58,58,60],textColor:255,fontStyle:'bold',fontSize:7.8,halign:'center',lineColor:[58,58,60]},alternateRowStyles:{fillColor:[247,247,249]}};
   if(sh.cards&&sh.cards.length){let y=startY;sh.cards.forEach((c,ci)=>{
     doc.autoTable(Object.assign({},T,{startY:y,margin:{top:44,left:M,right:M,bottom:40},head:[[{content:c.head,colSpan:2,styles:{halign:'left',fillColor:INK,textColor:255,fontStyle:'bold',fontSize:9.5}}]],
       body:[...(c.sub?[[{content:c.sub,colSpan:2,styles:{fontStyle:'italic',textColor:MUT,fillColor:[242,242,247]}}]]:[]),...c.rows.map(([k,v])=>[k,v||''])],columnStyles:{0:{cellWidth:118,textColor:MUT,fontStyle:'bold',fillColor:[247,247,249]}},alternateRowStyles:{},didDrawPage:onPage,pageBreak:'auto',rowPageBreak:'avoid'}));
@@ -8245,17 +8273,19 @@ async function buildPdfPro(title,exp){if(exp.csm&&!/[\u0900-\u0DFF]/.test(JSON.s
   exp.sheets.forEach((s,si)=>{let y0=si?48:startY;const tw=s.cols.reduce((a,c)=>a+(c.w||14),0)||1;
     if(exp.flow||exp.sheets.length>1){if(si&&!exp.flow){doc.addPage();headT();y0=48}else if(si){y0=doc.lastAutoTable.finalY+30;if(y0>H-100){doc.addPage();headT();y0=56}}
       doc.setFillColor(...ACC);doc.rect(M,y0+2,3,12,'F');doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...INK);doc.text(String(s.name),M+9,y0+12);y0+=22}
-    doc.autoTable(Object.assign({},T,{startY:y0,margin:{top:44,left:M,right:M,bottom:40},head:[s.cols.map(c=>c.h)],
+    const cw=pdfWidths(s,avail,plan.mins(s),plan.split);
+    doc.autoTable(Object.assign({},T,{startY:y0,margin:{top:44,left:M,right:M,bottom:40},head:[s.cols.map(c=>c.h)],rowPageBreak:'auto',horizontalPageBreak:plan.split,horizontalPageBreakRepeat:plan.split?0:undefined,
       body:s.rows.map(r=>r&&r.group?[{content:r.group,colSpan:s.cols.length,styles:{fillColor:[232,240,254],fontStyle:'bold',textColor:[0,80,200],halign:'left'}}]:r.map(v=>v==null?'':String(v))),
-      columnStyles:Object.fromEntries(s.cols.map((c,i)=>[i,{cellWidth:avail*(c.w||14)/tw,halign:(c.w||14)>=30?'left':'center'}])),
+      columnStyles:Object.fromEntries(s.cols.map((c,i)=>[i,{cellWidth:cw[i],halign:(c.w||14)>=30?'left':'center'}])),
       didParseCell:d=>{if(d.section!=='body')return;const k=hdrKind(s.cols[d.column.index]?s.cols[d.column.index].h:'');if(d.column.index===0||k==='loc')d.cell.styles.fontStyle='bold';
         if(k==='eff'&&d.cell.raw&&typeof d.cell.raw==='string'&&d.cell.raw.trim())d.cell.styles.fillColor=sbTint(sbKey(d.cell.raw),.3)},
       didDrawPage:onPage}))});
   foot();if(nonLatin)toast('Note: PDF cannot show Telugu or Hindi letters yet. Excel shows them correctly.',6000);return doc}
 async function buildPdf(title,exp,classic){if(exp.csm&&!/[\u0900-\u0DFF]/.test(JSON.stringify(exp.csm)))return csPdf(exp.csm);if(classic===false||(classic===undefined&&!DOC_CLASSIC.includes(page)))return buildPdfPro(title,exp);await loadScript(CDN.jspdf);await loadScript(CDN.autotable);const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({orientation:exp.orient||'landscape',unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  const plan=exp.script||(exp.sheets[0]&&exp.sheets[0].cards&&exp.sheets[0].cards.length)?{orient:exp.orient||'landscape',fs:8,split:false,mins:null}:pdfPlan(jsPDF,exp.sheets,exp.orient||'landscape',3.5,8);
+  const doc=new jsPDF({orientation:plan.orient,unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
   const nonLatin=/[ऀ-෿]/.test(JSON.stringify(exp.sheets));
-  const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(110);doc.text(U(P.production||''),36,26);doc.setFontSize(14);doc.setTextColor(20);doc.text(U(P.title||'')+'  —  '+title,36,44);doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110);doc.text(today(),W-36,26,{align:'right'});doc.setDrawColor(180);doc.line(36,52,W-36,52)};
+  const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(110);doc.text(U(P.production||''),36,26);doc.setTextColor(20);{const f=pdfFitLine(doc,U(P.title||'')+'  —  '+title,W-72-120,14,9);if(f.lines.length>1){const l2=doc.splitTextToSize(f.lines.join(' '),W-72-120);doc.text(l2.slice(0,1),36,38);doc.text(l2.slice(1).join(' '),36,48,{maxWidth:W-72-120})}else doc.text(f.lines[0],36,44)}doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.setTextColor(110);doc.text(today(),W-36,26,{align:'right'});doc.setDrawColor(180);doc.line(36,52,W-36,52)};
   const foot=()=>{const n=doc.internal.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(140);doc.text(`Page ${i} of ${n}`,W-36,H-18,{align:'right'});doc.text('ScriptDesk',36,H-18)}};
   const sh=exp.sheets[0];
   if(exp.script){head();let y=72;doc.setFont('courier','normal');doc.setFontSize(10);doc.setTextColor(20);
@@ -8267,10 +8297,11 @@ async function buildPdf(title,exp,classic){if(exp.csm&&!/[\u0900-\u0DFF]/.test(J
   const totalW=sh.cols.reduce((a,c)=>a+(c.w||14),0);const avail=W-72;
   exp.sheets.forEach((s,si)=>{let y0=62;const tw=s.cols.reduce((a,c)=>a+(c.w||14),0)||totalW;
     if(exp.flow){y0=si?doc.lastAutoTable.finalY+30:76;if(y0>H-90){doc.addPage();head();y0=76}doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(20);doc.text(U(s.name),36,y0-8);doc.setFont('helvetica','normal')}else if(si)doc.addPage();
-    doc.autoTable({startY:y0,margin:{top:62,left:36,right:36,bottom:34},head:[s.cols.map(c=>c.h)],
+    const cw=pdfWidths(s,avail,plan.mins(s),plan.split);
+    doc.autoTable({startY:y0,margin:{top:62,left:36,right:36,bottom:34},head:[s.cols.map(c=>c.h)],rowPageBreak:'auto',horizontalPageBreak:plan.split,horizontalPageBreakRepeat:plan.split?0:undefined,
       body:s.rows.map(r=>r&&r.group?[{content:r.group,colSpan:s.cols.length,styles:{fillColor:[217,217,217],fontStyle:'bold',textColor:0,halign:'center'}}]:r.map(v=>v==null?'':String(v))),
-      theme:'grid',styles:{fontSize:8,cellPadding:3.5,lineColor:[0,0,0],lineWidth:.5,textColor:15,overflow:'linebreak',valign:'middle',halign:'center'},headStyles:{fillColor:[217,217,217],textColor:0,fontStyle:'bold',halign:'center'},
-      columnStyles:Object.fromEntries(s.cols.map((c,i)=>[i,{cellWidth:avail*(c.w||14)/tw}])),
+      theme:'grid',styles:{fontSize:plan.fs,cellPadding:3.5,lineColor:[0,0,0],lineWidth:.5,textColor:15,overflow:'linebreak',valign:'middle',halign:'center'},headStyles:{fillColor:[217,217,217],textColor:0,fontStyle:'bold',halign:'center'},
+      columnStyles:Object.fromEntries(s.cols.map((c,i)=>[i,{cellWidth:cw[i]}])),
       didParseCell:d=>{const k=hdrKind(s.cols[d.column.index]?s.cols[d.column.index].h:'');const hx={eff:[157,195,230],loc:[255,230,153],desc:[221,235,247]};
         if(d.section==='head'&&hx[k])d.cell.styles.fillColor=hx[k];
         if(d.section==='body'&&k==='eff'&&d.cell.raw&&typeof d.cell.raw==='string')d.cell.styles.fillColor=/NIGHT/i.test(d.cell.raw)?[227,231,247]:[251,242,208]},

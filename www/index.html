@@ -2942,6 +2942,20 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=art]{background:var(--th-art)!important}
 :root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=num]{background:var(--th-num)!important}
 :root[data-look][data-theme] :is(.tw,.card) .t thead th[data-tone=x]{background:var(--th-x)!important}
+/* Readability fixes from the all-pages contrast audit (Light and Dark) */
+:root[data-look][data-theme] .sa-n,:root[data-look][data-theme] .gst-ck{color:#111!important}
+:root[data-look][data-theme] .bb-x{color:rgba(0,0,0,.68)!important}
+:root[data-look][data-theme] .wr-scadd,:root[data-look][data-theme] .gst-l{color:#9a4600!important}
+:root[data-look][data-theme] .gst-lead{color:#4b473f!important;opacity:1!important}
+:root[data-look][data-theme] .wr-scm{color:#111!important;opacity:1!important}
+:root[data-theme="dark"][data-look] .wr-scm{color:#f1f1f4!important}
+:root[data-theme="dark"][data-look] .wr-scadd,:root[data-theme="dark"][data-look] .gst-l{color:#ffb066!important}
+:root[data-theme="dark"][data-look] .gst-lead{color:#cfcabd!important}
+:root[data-theme="dark"] :is(.sa-note,.card,.tw,.ch-card,.shotcard,.cs,.sa-card) :is(textarea,select,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color])){background:rgba(0,0,0,.05)!important;color:#1d1b16!important;border-color:rgba(0,0,0,.18)!important}
+:root[data-theme="dark"] :is(.sa-note,.card,.tw,.ch-card,.shotcard,.cs,.sa-card) :is(textarea,input)::placeholder{color:rgba(29,27,22,.6)!important}
+body.wr-write .wr-bar .wr-stat{max-width:276px!important;white-space:normal!important;background:var(--bg,#0d0e12);padding:4px 8px;border-radius:var(--rx);opacity:1!important;color:var(--muted)!important}
+.sa-scn{color:color-mix(in srgb,var(--c) 52%,#000)!important}
+:root[data-theme="dark"] .sa-card .sa-scn,:root[data-theme="dark"] .sa-scn{color:color-mix(in srgb,var(--c) 52%,#000)!important}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 

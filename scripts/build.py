@@ -105,6 +105,25 @@ def firebase_config():
     """Firebase web settings for ScriptDesk accounts: from the FIREBASE_CONFIG environment variable (CI secret) or
     config/firebase.json. They are public identifiers (access is controlled by firestore.rules), not passwords."""
     # config/firebase.public.json (kept in the repository: Firebase web settings are public) wins over the CI secret
+    if os.environ.get('SD_LOCAL_PROTOTYPE') == '1':
+        c = json.load(open(
+            os.path.join(ROOT, 'prototype', 'firebase-web.json'),
+            encoding='utf-8'
+        ))
+
+        if c.get('projectId') != 'scriptdesk-local-prototype':
+            raise SystemExit('Incorrect prototype project')
+
+        if c.get('authDomain') != 'scriptdesk-local-prototype.firebaseapp.com':
+            raise SystemExit('Incorrect prototype auth domain')
+
+        if not re.fullmatch(r'AIza[0-9A-Za-z_-]{35}', c.get('apiKey', '')):
+            raise SystemExit('Invalid prototype Firebase API key')
+
+        c['server'] = True
+        c['prototype'] = True
+        return c
+
     raw = ''
     for name in ('firebase.public.json', 'firebase.json'):
         path = os.path.join(ROOT, 'config', name)

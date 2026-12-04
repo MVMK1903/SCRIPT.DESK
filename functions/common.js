@@ -11,6 +11,24 @@ async function log(uid, t, why) {
 // Mark this sign-in as code-checked. The claim holds the sign-in time (auth_time) of the token that passed, so a later
 // sign-in with only a password has a different auth_time and does not match until its own code is entered.
 async function markOtp(tok) {
+  await require('./loginlock').requireUnlocked(tok.uid);
+  if (process.env.SD_LOCAL_PROTOTYPE === '1') {
+    if (
+      process.env.GCLOUD_PROJECT !== 'scriptdesk-local-prototype' ||
+      process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8082'
+    ) {
+      throw new Error('Invalid local database configuration');
+    }
+
+    await db().doc(
+      `prototypeSessions/${tok.uid}/sessions/${tok.token.auth_time}`
+    ).set({
+      email: tok.token.email,
+      at: Date.now()
+    });
+
+    return;
+  }
   const u = await getAuth().getUser(tok.uid);
   await getAuth().setCustomUserClaims(tok.uid, { ...(u.customClaims || {}), otpAuth: Number(tok.token.auth_time) });
 }

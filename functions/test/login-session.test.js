@@ -1,0 +1,34 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const h = require('./helpers');
+const { loginOtpSend, loginOtpVerify } = require('../loginotp');
+const { sessionGeneration } = require('../loginlock');
+const { receiptMatches } = require('../../prototype/login-session.cjs');
+const auth = { uid: 'u1', token: { email: 'a@b.com', email_verified: true, auth_time: 1000, firebase: { sign_in_provider: 'password' } } };
+const call = (fn, data = {}) => fn({ auth, data });
+test.beforeEach(() => h.reset());
+test('legacy, expired and wrong-account receipts are rejected', () => {
+  const now = Date.now(), r = { email: auth.token.email, expires: now + 1000, generation: 0 };
+  assert.equal(receiptMatches(r, auth.token.email, 0, now), true);
+  assert.equal(receiptMatches({email:r.email,expires:r.expires}, r.email, 0, now), false);
+  assert.equal(receiptMatches(r, 'other@example.com', 0, now), false);
+  assert.equal(receiptMatches(r, r.email, 0, r.expires), false);
+});
+test('lockout revokes old receipts during and after freeze; successful verification preserves generation', async () => {
+  const generation = await sessionGeneration(auth.uid);
+  const r = { email: auth.token.email, expires: Date.now()+12*3600000, generation };
+  await call(loginOtpSend);
+  const code = /is (\d{6})/.exec(h.mails.at(-1).text)[1];
+  const wrong = code === '000000' ? '111111' : '000000';
+  for (let i=0;i<3;i++) await assert.rejects(call(loginOtpVerify,{code:wrong}));
+  await assert.rejects(sessionGeneration(auth.uid), {code:'resource-exhausted'});
+  assert.equal(await sessionGeneration('u2'), 0);
+  h.state.now += 6*3600000;
+  assert.equal(await sessionGeneration(auth.uid), generation+1);
+  assert.equal(receiptMatches(r,r.email,await sessionGeneration(auth.uid),Date.now()), false);
+  await call(loginOtpSend);
+  await call(loginOtpVerify,{code:/is (\d{6})/.exec(h.mails.at(-1).text)[1]});
+  assert.equal(await sessionGeneration(auth.uid), generation+1);
+  assert.equal(receiptMatches({...r,generation:generation+1},r.email,await sessionGeneration(auth.uid),Date.now()), true);
+});

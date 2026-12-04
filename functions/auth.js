@@ -91,7 +91,25 @@ async function passwordIsRight(email, password) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ email, password, returnSecureToken: false })
   });
-  if (r.ok) return true;
+
+  // SD_LOGIN_DIAGNOSTICS_V1
+  if (r.ok) {
+    console.info('[LOGIN] Firebase password check passed');
+    return true;
+  }
+
+  const result = await r.clone().json().catch(() => ({}));
+  const raw = String(result.error?.message || '');
+
+  const reason =
+    raw.match(/^[A-Z][A-Z0-9_]{2,80}\b/)?.[0]
+    || 'UNKNOWN';
+
+  console.warn('[LOGIN] Firebase response:', {
+    status: r.status,
+    reason
+  });
+
   if (r.status === 400) return false; // wrong password, no such account, disabled account, or Firebase's own throttle
   logger.error('Firebase password check failed', { status: r.status });
   throw new HttpsError('unavailable', 'Could not check the sign-in.');
@@ -148,24 +166,42 @@ exports.loginGate = onCall({ ...OPTS, secrets: [GMAIL_USER, GMAIL_APP_PASSWORD] 
   throw wrong();
 });
 
+
 exports.signupGate = onCall({ ...OPTS, secrets: [GMAIL_USER, GMAIL_APP_PASSWORD] }, async (req) => {
+
+  // SD_SIGNUP_DIAGNOSTICS_V1
+  let stage = 'validation';
+
+  const safeReason = e => {
+    const c = String(e?.code || 'unknown');
+    return /^[A-Za-z0-9_./-]{1,64}$/.test(c)
+      ? c : 'unknown';
+  };
+
+  try {
   const ip = ipHash(req);
+
   const p = signupInput.safeParse(req.data);
   if (!p.success) {
     logger.warn('signupGate: invalid input', { fields: p.error.issues.map((i) => i.path.join('.')), ip });
     throw new HttpsError('invalid-argument', 'Check your details and try again.');
   }
+  stage = 'registration-rate-limit';
   if (!(await hit(`signup_${ip}`, SIGNUP_MAX, SIGNUP_WINDOW_MS))) {
     logger.warn('signupGate: too many sign-ups from one address', { ip });
     throw new HttpsError('resource-exhausted', 'Try again later.');
   }
   const started = Date.now();
   const { email, password, name } = p.data;
+  stage = 'email-rate-limit';
   const mayMail = await hit(`mail_${sha(email)}`, 1, MAIL_GAP_MS); // no mail floods to someone else's address
   let existing = null;
   try {
+    stage = 'firebase-account-lookup';
     existing = await getAuth().getUserByEmail(email);
   } catch (e) {
+    if (!e || e.code !== 'auth/user-not-found')
+      console.warn('[SIGNUP]', stage, safeReason(e));
     if (!e || e.code !== 'auth/user-not-found') throw new HttpsError('internal', 'Could not create the account. Try again.');
   }
   try {
@@ -180,17 +216,27 @@ exports.signupGate = onCall({ ...OPTS, secrets: [GMAIL_USER, GMAIL_APP_PASSWORD]
         );
       }
     } else {
+      stage = 'firebase-account-creation';
       await getAuth().createUser({ email, password, emailVerified: false, ...(name ? { displayName: name } : {}) });
+      stage = 'verification-link';
       const link = await getAuth().generateEmailVerificationLink(email);
+      stage = 'verification-email-delivery';
       await mail(email, 'Confirm your ScriptDesk account', `Welcome to ScriptDesk.\n\nConfirm your email to finish setting up:\n${link}\n\nIf this was not you, ignore this email.`);
     }
   } catch (e) {
+    console.warn('[SIGNUP]', stage, safeReason(e));
     logger.error('signupGate failed', { reason: (e && e.code) || 'error' });
     throw new HttpsError('internal', 'Could not create the account. Try again.');
   }
   await sleep(Math.max(0, SIGNUP_MIN_MS - (Date.now() - started))); // same time taken whether the email was new or not
   return { ok: true }; // the same answer whether the email was new or not
+
+  } catch(e) {
+    console.warn('[SIGNUP]', stage, safeReason(e));
+    throw e;
+  }
 });
+
 
 // A small, non-sensitive profile for each account: user id, plan, preferences. Never a password or a token.
 const REGION = 'asia-south1';

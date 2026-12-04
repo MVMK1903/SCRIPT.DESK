@@ -57,12 +57,14 @@ test('sign-in: a right code marks this sign-in; the same code cannot be used twi
   assert.equal((await fails(call(t.totpVerify, { code }))).code, 'permission-denied'); // replay
 });
 
-test('five wrong codes pause the check, even for the right code, until 15 minutes pass', async () => {
+test('three wrong login codes freeze the account for six hours', async () => {
   const { secret } = await turnOn(); nextStep();
   const good = codeAt(secret, Date.now());
-  for (let i = 0; i < 5; i++) assert.equal((await fails(call(t.totpVerify, { code: good === '000000' ? '111111' : '000000' }))).code, 'permission-denied');
+  const wrong = good === '000000' ? '111111' : '000000';
+  for (let i = 0; i < 2; i++) assert.equal((await fails(call(t.totpVerify, { code: wrong }))).code, 'permission-denied');
+  assert.equal((await fails(call(t.totpVerify, { code: wrong }))).code, 'resource-exhausted');
   assert.equal((await fails(call(t.totpVerify, { code: good }))).code, 'resource-exhausted');
-  h.state.now += 16 * 60000;
+  h.state.now += 6 * 3600000;
   assert.equal((await call(t.totpVerify, { code: codeAt(secret, Date.now()) })).ok, true);
 });
 

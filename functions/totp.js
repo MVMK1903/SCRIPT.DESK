@@ -6,6 +6,7 @@ const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const crypto = require('crypto');
 const { OPTS } = require('./config');
 const { db, signedIn, log, markOtp } = require('./common');
+const { MAX_TRIES, LOCK_MS, limitRef, state, details, lockedError, requireUnlocked } = require('./loginlock');
 
 const STEP = 30;                  // seconds per code
 const WINDOW = 1;                 // accept one step either side (clock drift)
@@ -51,29 +52,47 @@ function parseCode(v) {
 }
 const mustHave = (d) => { if (!d) throw new HttpsError('failed-precondition', 'The authenticator app is not set up.'); };
 
-// Check an app or backup code against the saved secret, all inside one transaction so many tries at once still only get five.
-async function check(uid, input) {
+// Login checks share the email OTP account counter. Settings verification keeps its existing local rate limit.
+async function check(uid, input, login = false) {
   const p = parseCode(input);
-  const verdict = await db().runTransaction(async (tx) => {
-    const ref = live(uid);
+  const result = await db().runTransaction(async tx => {
+    const ref = live(uid), limit = limitRef(uid);
     const d = (await tx.get(ref)).data();
-    if (!d) return 'off';
-    const now = Date.now();
-    const fails = (d.fails || []).filter((t) => now - t < FAIL_MINUTES * 60000);
-    if (fails.length >= MAX_FAILS) return 'locked';
+    const raw = (await tx.get(limit)).data();
+    const now = Date.now(), s = state(raw, now), info = details(s, now);
+    if (info.lockedUntil) return { verdict: 'locked', info };
+    if (!d) return { verdict: 'off' };
+    const fails = (d.fails || []).filter(t => now - t < FAIL_MINUTES * 60000);
+    if (!login && fails.length >= MAX_FAILS) return { verdict: 'settings-locked' };
     let ok = false, patch = {};
-    if (p && p.kind === 'app') { const s = matchStep(d.secret, p.v, d.lastStep); if (s >= 0) { ok = true; patch = { lastStep: s }; } }
+    if (p && p.kind === 'app') { const step = matchStep(d.secret, p.v, d.lastStep); if (step >= 0) { ok = true; patch = { lastStep: step }; } }
     if (p && p.kind === 'backup') {
       const h = bhash(d.salt, p.v);
-      const i = (d.backups || []).findIndex((x) => crypto.timingSafeEqual(Buffer.from(x, 'hex'), Buffer.from(h, 'hex')));
+      const i = (d.backups || []).findIndex(x => crypto.timingSafeEqual(Buffer.from(x, 'hex'), Buffer.from(h, 'hex')));
       if (i >= 0) { ok = true; patch = { backups: d.backups.filter((_, j) => j !== i) }; }
     }
-    tx.update(ref, ok ? { ...patch, fails: [] } : { fails: [...fails, now] });
-    return ok ? (p.kind === 'backup' ? 'backup' : 'ok') : 'wrong';
+    if (ok) {
+      tx.update(ref, { ...patch, fails: [] });
+      if (login) tx.set(limit, { tries: 0, lockedUntil: 0, generation: s.generation });
+      return { verdict: p.kind === 'backup' ? 'backup' : 'ok' };
+    }
+    if (!login) { tx.update(ref, { fails: [...fails, now] }); return { verdict: 'settings-wrong' }; }
+    const tries = Math.min(MAX_TRIES, s.tries + 1);
+    const next = { tries, lockedUntil: tries >= MAX_TRIES ? now + LOCK_MS : 0, generation: s.generation + (tries >= MAX_TRIES ? 1 : 0) };
+    tx.set(limit, next);
+    return { verdict: next.lockedUntil ? 'new-lock' : 'wrong', info: details(next, now) };
   });
+  const { verdict, info } = result;
   if (verdict === 'off') throw new HttpsError('failed-precondition', 'The authenticator app is not set up.');
-  if (verdict === 'locked') { await log(uid, 'totplock'); throw new HttpsError('resource-exhausted', 'Too many wrong codes. Try again in 15 minutes, or use the email code.'); }
-  if (verdict === 'wrong') { await log(uid, 'totpfail'); throw new HttpsError('permission-denied', 'That code is not right.'); }
+  if (verdict === 'locked') throw lockedError(info);
+  if (verdict === 'new-lock') { await log(uid, 'loginlock', 'authenticator or backup code'); throw lockedError(info); }
+  if (verdict === 'wrong') {
+    await log(uid, 'totpfail');
+    const n = info.remainingAttempts;
+    throw new HttpsError('permission-denied', `Incorrect verification code. ${n} ${n === 1 ? 'attempt' : 'attempts'} remaining.${n === 1 ? ' One more incorrect attempt will lock your account for 6 hours.' : ''}`, info);
+  }
+  if (verdict === 'settings-locked') { await log(uid, 'totplock'); throw new HttpsError('resource-exhausted', 'Too many wrong codes. Try again in 15 minutes.'); }
+  if (verdict === 'settings-wrong') { await log(uid, 'totpfail'); throw new HttpsError('permission-denied', 'That code is not right.'); }
   return verdict;
 }
 
@@ -85,6 +104,7 @@ exports.totpStatus = onCall(OPTS, async (req) => {
 
 exports.totpSetup = onCall(OPTS, async (req) => {
   const tok = signedIn(req); const uid = tok.uid;
+  await requireUnlocked(uid);
   if (!tok.token.email_verified) throw new HttpsError('failed-precondition', 'Verify your email address first.');
   if ((await live(uid).get()).data()) throw new HttpsError('already-exists', 'The authenticator app is already on.');
   const secret = b32encode(crypto.randomBytes(20));
@@ -98,6 +118,9 @@ exports.totpConfirm = onCall(OPTS, async (req) => {
   const p = parseCode(req.data && req.data.code);
   const out = await db().runTransaction(async (tx) => {
     const d = (await tx.get(pending(uid))).data();
+    const raw = (await tx.get(limitRef(uid))).data();
+    const now = Date.now(), info = details(state(raw, now), now);
+    if (info.lockedUntil) throw lockedError(info);
     if (!d || Date.now() > d.exp) return { v: 'expired' };
     if (d.tries >= 10) return { v: 'tries' };
     const s = p && p.kind === 'app' ? matchStep(d.secret, p.v, 0) : -1;
@@ -116,7 +139,7 @@ exports.totpConfirm = onCall(OPTS, async (req) => {
 
 exports.totpVerify = onCall(OPTS, async (req) => {
   const tok = signedIn(req); const uid = tok.uid;
-  const kind = await check(uid, req.data && req.data.code);
+  const kind = await check(uid, req.data && req.data.code, true);
   await markOtp(tok);
   await log(uid, 'loginok', kind === 'backup' ? 'backup code' : 'authenticator');
   const left = ((await live(uid).get()).data() || {}).backups || [];
@@ -140,4 +163,3 @@ exports.totpNewBackups = onCall(OPTS, async (req) => {
   await log(uid, 'totpbackups');
   return { codes: b.codes };
 });
-

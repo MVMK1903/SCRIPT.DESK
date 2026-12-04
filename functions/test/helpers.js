@@ -12,7 +12,7 @@ const logs = [];                   // every logger call, as text
 const delays = [];                 // every wait the functions asked for
 const state = { checks: 0, now: Date.now() };
 
-class HttpsError extends Error { constructor(code, message) { super(message); this.code = code; } }
+class HttpsError extends Error { constructor(code, message, details) { super(message); this.code = code; this.details = details; } }
 let chain = Promise.resolve();
 const docRef = (path) => ({
   path,

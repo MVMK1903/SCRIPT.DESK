@@ -1,0 +1,38 @@
+'use strict';
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');const crypto=require('node:crypto');const {createRequire}=require('node:module');
+const {TOOLS,modes,projectView}=require('./shared-view.cjs');
+const p={id:'p1',space:'o',title:'Test',production:'Studio',key:'KEY_PRIVATE',privateNotepad:'NOTEPAD_PRIVATE',draft:{els:[{t:'d',x:'DIALOGUE_PRIVATE'}]},scenes:[{id:'s1',no:'1',loc:'Office',ie:'INT',time:'DAY',text:'DIALOGUE_PRIVATE',desc:'Scene summary',artists:['a1'],shots:[{id:'sh1',no:'1-1',size:'Wide'}],tr:{src:'en',tgt:'te',t:['తెలుగు'],ck:true}}],artists:[{id:'a1',name:'NINA',phone:'PHONE_PRIVATE'}],crew:[{name:'Crew',phone:'CREW_PHONE_PRIVATE'}],budget:{heads:[{id:'b1',n:'Budget',items:[{n:'Camera',r:'BUDGET_PRIVATE'}]}]},sched:{days:[{id:'d1',type:'shoot',items:[{sid:'s1'}],cs:{instr:'Call sheet instruction'}}]}};
+let h=0;for(const c of p.scenes[0].text)h=(h*31+c.charCodeAt(0))|0;p.scenes[0].tr.h=(h>>>0).toString(36)+'.'+p.scenes[0].text.length;
+const all=Object.fromEntries(TOOLS.map(k=>[k,'view']));
+for(const tool of TOOLS){
+ test(tool+' independent permission + deny when absent',()=>{
+   const perm={...Object.fromEntries(TOOLS.map(k=>[k,'none'])),[tool]:'view'};
+   const result=projectView(p,tool,perm),raw=JSON.stringify(result);
+   assert(!raw.includes('KEY_PRIVATE'));assert(!raw.includes('NOTEPAD_PRIVATE'));assert(!raw.includes('PHONE_PRIVATE'));
+   if(tool!=='write')assert(!raw.includes('DIALOGUE_PRIVATE'));
+   if(tool!=='budget')assert(!raw.includes('BUDGET_PRIVATE'));
+   if(tool==='translation')assert(raw.includes('తెలుగు')&&raw.includes('[Original restricted]'));
+   assert.throws(()=>projectView(p,tool,{...perm,[tool]:'none'}),/Unauthorized/);
+ });
+}
+test('legacy single line defaults to none, edit remains distinct',()=>{const m=modes({permissions:{write:'edit',story:'view'}});assert.equal(m.write,'edit');assert.equal(m.singleLine,'none');assert.equal(m.story,'view');});
+test('stale translation not returned',()=>{const stale=structuredClone(p);stale.scenes[0].text='Changed';const r=projectView(stale,'translation',{...all,write:'none'});assert(!r.scenes[0].tr);assert(!r.scenes[0].text);});
+// Exercise the actual server read handler in a mocked Firestore transaction. No live Firebase or credentials.
+const source=fs.readFileSync(path.join(__dirname,'server.cjs'),'utf8');const start=source.indexOf('handlers.sdSharedRead = {');const end=source.indexOf('\n};',start)+3;
+function fixture(permissions){const key=crypto.randomBytes(32),iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',key,iv);const ct=Buffer.concat([cipher.update(JSON.stringify(p)),cipher.final(),cipher.getAuthTag()]);const records=new Map([
+ ['sdTeamMemberships/recipient',{owner:'owner',membershipId:'epoch1'}],['sdDirectorTeams/owner',{owner:'owner',members:[{uid:'recipient'}]}],['sdProjectPermissions/owner/projects/p1',{owner:'owner',projectId:'p1',grants:[{uid:'recipient',membershipEpoch:'epoch1',approvedSpace:'o',permissions,updatedAt:123}]}],['users/owner/projects/p1',{sp:'o',by:'owner',n:1}],['otpKeys/owner_p1',{owner:'owner',pid:'p1',key:key.toString('base64')}],['users/owner/projects/p1/c/0',{d:JSON.stringify({z:0,iv:iv.toString('base64'),ct:ct.toString('base64')})}]]);
+ const ref=p=>({p,id:p.split('/').at(-1),doc:id=>ref(p+'/'+id),collection:id=>ref(p+'/'+id),limit:n=>({...ref(p),query:true})});
+ const doc=r=>({id:r.id,exists:records.has(r.p),data:()=>records.get(r.p)});
+ const tx={get:async r=>{if(r.query){const docs=[...records.keys()].filter(k=>k.startsWith(r.p+'/')&&k.split('/').length===r.p.split('/').length+1).map(k=>doc(ref(k)));return {docs,size:docs.length};}return doc(r)},getAll:async(...refs)=>refs.map(doc)};
+ const db={doc:ref,collection:ref,runTransaction:fn=>fn(tx)};class HttpsError extends Error{constructor(code,message){super(message);this.code=code;}}
+ const handlers={};let verified=true;const context={handlers,db,HttpsError,getAuth:()=>({getUser:async()=>({disabled:false,emailVerified:verified})}),process:{env:{FIRESTORE_EMULATOR_HOST:'127.0.0.1:8082',GCLOUD_PROJECT:'scriptdesk-local-prototype',GOOGLE_CLOUD_PROJECT:'scriptdesk-local-prototype'}},require:createRequire(path.join(__dirname,'server.cjs')),Buffer};vm.runInNewContext(source.slice(start,end),context);
+ const call=(action,tool='write',auth={uid:'recipient'},warm=false)=>handlers.sdSharedRead.run({auth,data:{action,tool,projectId:'p1',warm}});
+ return {call,records,setVerified:v=>verified=v};}
+test('actual handler denies write but permits independent plan, returns no key',async()=>{const f=fixture({plan:'view'});const r=await f.call('read','plan');assert.equal(r.project.scenes[0].shots[0].size,'Wide');assert(!JSON.stringify(r).includes('DIALOGUE_PRIVATE'));await assert.rejects(f.call('read','write'),e=>e.code==='permission-denied');const l=await f.call('list');assert.equal(l.projects[0].tools.join(','),'plan');});
+test('actual handler rejects unauthorized mutations and unknown tools',async()=>{const f=fixture(all);await assert.rejects(f.call('write','write'),e=>e.code==='invalid-argument');await assert.rejects(f.call('read','__proto__'),e=>e.code==='invalid-argument');});
+test('actual handler reacts to individual revoke, full revoke, epoch mismatch',async()=>{const f=fixture({plan:'view',write:'view'});const grant=f.records.get('sdProjectPermissions/owner/projects/p1').grants[0];grant.permissions.plan='none';const status=await f.call('status','plan');assert.equal(status.authorized,false);assert.equal(status.toolOnly,true);grant.permissions.write='none';assert.equal((await f.call('status','write')).authorized,false);grant.permissions.write='view';f.records.get('sdTeamMemberships/recipient').membershipId='changed';await assert.rejects(f.call('read','write'),e=>e.code==='permission-denied');});
+test('actual handler rejects unverified account, missing auth and owner mismatch',async()=>{const f=fixture(all);f.setVerified(false);await assert.rejects(f.call('read','write'),e=>e.code==='permission-denied');f.setVerified(true);await assert.rejects(f.call('read','write',null),e=>e.code==='unauthenticated');f.records.get('users/owner/projects/p1').by='different';await assert.rejects(f.call('read','write'),e=>e.code==='permission-denied');});
+
+test('warm reads return only authorized projections, never restricted dialogue or budget',async()=>{const f=fixture({plan:'view',locations:'view',translation:'view'});const r=await f.call('read','plan',undefined,true);assert.equal(Object.keys(r.views).sort().join(','),'locations,translation');const raw=JSON.stringify(r);assert(!raw.includes('DIALOGUE_PRIVATE'));assert(!raw.includes('BUDGET_PRIVATE'));assert(!raw.includes('KEY_PRIVATE'));assert(raw.includes('తెలుగు'));assert(!('write' in r.views));});
+test('warm reads observe revocation and remove write-dependent fields',async()=>{const f=fixture({write:'view',characters:'view',plan:'view'});let r=await f.call('read','plan',undefined,true);assert(JSON.stringify(r.views.characters).includes('DIALOGUE_PRIVATE'));const grant=f.records.get('sdProjectPermissions/owner/projects/p1').grants[0];grant.permissions.write='none';r=await f.call('read','plan',undefined,true);assert(!('write' in r.views));assert(!JSON.stringify(r).includes('DIALOGUE_PRIVATE'));grant.permissions.characters='none';r=await f.call('read','plan',undefined,true);assert.equal(Object.keys(r.views).length,0);});
+test('ordinary read and status do not warm views',async()=>{const f=fixture(all);assert(!('views' in await f.call('read','plan')));assert(!('views' in await f.call('status','plan',undefined,true)));});

@@ -11,12 +11,12 @@ for(const theme of ['light','dark']){
  await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(500);
  const r=await pg.evaluate(()=>{const p=document.getElementById('csPaper');if(!p)return null;const q=s=>[...p.querySelectorAll(s)].length;return {w:p.offsetWidth,h:p.scrollHeight,scenes:q('.csp-t')[0]===undefined?q('.csp-t tbody tr'):0,keys:q('.csp-k'),t:p.innerText.slice(0,200)}});
  console.log(theme,JSON.stringify(r).slice(0,300));
- assert(r,'paper rendered');assert.strictEqual(r.w,794);assert(r.keys===6,'six key time cells');
+ assert(r,'paper rendered');assert.strictEqual(r.w,794);assert(r.keys===5,'five key time cells');
  if(theme==='light'){
   /* editing a field persists on this day */
-  await pg.evaluate(()=>{const e=document.querySelector('#csPaper [data-cf="weather"]');e.textContent='Clear, 31C';e.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await pg.waitForTimeout(200);
+  await pg.evaluate(()=>{const e=document.querySelector('#csPaper [data-cf="breakfast"]');e.textContent='06:30';e.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await pg.waitForTimeout(200);
   await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(300);
-  const wv=await pg.evaluate(()=>document.querySelector('#csPaper [data-cf="weather"]').textContent);assert.strictEqual(wv,'Clear, 31C');
+  const wv=await pg.evaluate(()=>document.querySelector('#csPaper [data-cf="breakfast"]').textContent);assert.strictEqual(wv,'06:30');
   /* one-page PDF */
   const pages=await pg.evaluate(async()=>{try{const d=await buildPdf('Call sheet',lastExp,false);return d.getNumberOfPages()}catch(e){return 'ERR '+e.message}});
   console.log('pdf pages',pages);assert.strictEqual(pages,1);

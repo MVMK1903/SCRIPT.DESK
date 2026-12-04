@@ -20,6 +20,29 @@ for(const theme of ['light','dark']){
   /* one-page PDF */
   const pages=await pg.evaluate(async()=>{try{const d=await buildPdf('Call sheet',lastExp,false);return d.getNumberOfPages()}catch(e){return 'ERR '+e.message}});
   console.log('pdf pages',pages);assert.strictEqual(pages,1);
+
+  /* whole sheet editable: delete/add rows, delete/restore sections, text size, column resize */
+  const cnt=()=>pg.evaluate(()=>document.querySelectorAll('#csPaper table[data-tid="scenes"] tbody tr').length);
+  const n0=await cnt();assert(n0>=3,'scene rows '+n0);
+  await pg.evaluate(()=>document.querySelector('#csPaper table[data-tid="scenes"] tbody tr [data-csdel]').click());await pg.waitForTimeout(250);assert.strictEqual(await cnt(),n0-1,'row deleted');
+  await pg.evaluate(()=>document.querySelector('#csPaper [data-csadd="scenes"]').click());await pg.waitForTimeout(250);assert.strictEqual(await cnt(),n0,'row added');
+  await pg.evaluate(()=>{const c=document.querySelector('#csPaper table[data-tid="scenes"] tbody tr:last-child td:nth-child(5) [contenteditable]');c.textContent='Custom beat';c.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await pg.waitForTimeout(250);
+  await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(300);
+  assert(await pg.evaluate(()=>document.getElementById('csPaper').innerText.includes('Custom beat')),'cell edit persists');
+  assert((await pg.evaluate(async()=>(await buildPdf('x',lastExp,false),lastExp.csm.seq.find(s=>s.t==='tbl').body.length)))===n0,'pdf model follows edits');
+  await pg.evaluate(()=>document.querySelector('#csPaper [data-csdel="s:extras"]').click());await pg.waitForTimeout(250);
+  assert.strictEqual(await pg.evaluate(()=>!!document.querySelector('#csPaper [data-sec="extras"]')),false,'section deleted');
+  await pg.evaluate(()=>document.querySelector('[data-csrestore="extras"]').click());await pg.waitForTimeout(250);
+  assert.strictEqual(await pg.evaluate(()=>!!document.querySelector('#csPaper [data-sec="extras"]')),true,'section restored');
+  await pg.evaluate(()=>document.querySelector('[data-csfs="5"]').click());await pg.waitForTimeout(250);
+  assert.strictEqual(await pg.evaluate(()=>getComputedStyle(document.getElementById('csPaper')).getPropertyValue('--fs').trim()),'1.05','text size');
+  const rz=await pg.evaluate(()=>{const h=document.querySelector('#csPaper table[data-tid="cast"] .csp-rz');const r=h.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
+  await pg.evaluate(()=>document.querySelector('#csPaper table[data-tid="cast"]').scrollIntoView({block:'center'}));
+  const rz2=await pg.evaluate(()=>{const h=document.querySelector('#csPaper table[data-tid="cast"] .csp-rz');const r=h.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
+  await pg.mouse.move(rz2.x,rz2.y);await pg.mouse.down();await pg.mouse.move(rz2.x+40,rz2.y,{steps:4});await pg.mouse.up();await pg.waitForTimeout(200);
+  const cw=await pg.evaluate(()=>csDay().cs.cw&&csDay().cs.cw.cast);assert(cw&&cw[0]>14,'column widened '+JSON.stringify(cw));
+  await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(300);
+  assert(await pg.evaluate(()=>parseFloat(document.querySelector('#csPaper table[data-tid="cast"] col').style.width)>14),'column width persists');
   await pg.screenshot({path:(process.env.OUT||'/tmp/uo')+'/callsheet_'+theme+'.png',fullPage:false});
  }
  await pg.close()}

@@ -3076,6 +3076,21 @@ b,strong,th,h1,h2,h3,h4,h5,h6{font-weight:600}
 .csp-ln{display:inline-block;min-width:4ch}
 .csp.m .csp-add,.csp.m .csp-x{display:none}
 @media print{.csp-bar,.csp-x,.csp-add,.csp-rz{display:none!important}.csp-box.csp-sec,.csp-bare.csp-sec{resize:none;overflow:visible}.csp-fitnote{display:none}}
+
+/* Calm top bar (same idea as a simple bill card): the film is a two-line identity, one filled action, quiet icon buttons for the rest */
+body.pg-max .ab-title:not([hidden]){flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:4px 10px;line-height:1.1}
+body.pg-max .ab-title::after{content:attr(data-prod);font:400 12px/1.1 var(--f-ui);color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.pg-max .ab-title[data-prod=""]::after{content:none}
+@media (min-width:821px){body.pg-max .ab-title:not([hidden]){display:inline-flex}}
+:root:root #bRun{background:var(--fg)!important;border-color:var(--fg)!important;color:var(--bg)!important;font-weight:600}
+:root:root #bRun:hover{opacity:.9}
+@media (min-width:1100px){
+ :root:root .appbar .tops .btn.sm[data-ic]:not(.pri){font-size:0!important;gap:0!important;padding:0!important;width:36px;min-width:36px;height:36px;min-height:36px;border-radius:50%!important;justify-content:center;background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+ :root:root .appbar .tops .btn.sm[data-ic]:not(.pri):hover:not(:disabled){background:var(--fill,rgba(127,127,127,.12))!important}
+ :root:root .appbar .tops .btn.sm[data-ic]:not(.pri)::before{width:18px;height:18px}
+ .appbar .tops .sync:not(.busy):not(.err) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+}
+@media (max-width:820px){:root:root #fTitle{text-transform:none;letter-spacing:-.01em}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -7855,7 +7870,7 @@ function sheetify(root){const LEFT=/artist|crowd|cast|character|name|note|remark
   root.querySelectorAll('.t td').forEach(td=>{if(td.querySelector('textarea'))td.classList.add('left')});
   const first=root.querySelector('.tw');if(first&&root.querySelector('tr[data-sb]')&&!root.querySelector('.sb-leg')){const used=new Set([...root.querySelectorAll('tr[data-sb]')].map(r=>r.dataset.sb));
     first.insertAdjacentHTML('beforebegin',sbLeg('Colour code for scenes'))}}
-function abTitleSet(){const b=$('#abTitle');if(!b)return;b.textContent=P?(P.title||'Untitled film'):'';b.hidden=!P}
+function abTitleSet(){const b=$('#abTitle');if(!b)return;b.textContent=P?(P.title||'Untitled film'):'';b.dataset.prod=P?(P.production||''):'';b.hidden=!P}
 function filmEdit(){if(!P)return;openModal(`<div class="modal-h"><h2>Film details</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b" style="display:flex;flex-direction:column;gap:12px"><label class="small">Film title<input id="feT" value="${esc(P.title||'')}" style="width:100%"></label><label class="small">Production house<input id="feP" value="${esc(P.production||'')}" style="width:100%"></label><div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn" data-close>Cancel</button><button class="btn pri" id="feOk">Save</button></div></div>`);
   setTimeout(()=>{const t=$('#feT');t&&t.focus()},30);$('#feOk').onclick=()=>{const t=$('#fTitle'),q=$('#fProd');t.value=$('#feT').value;q.value=$('#feP').value;t.dispatchEvent(new Event('change'));q.dispatchEvent(new Event('change'));closeModal&&closeModal();abTitleSet()}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#abTitle'))filmEdit()});

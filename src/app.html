@@ -2905,6 +2905,11 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 :root[data-look] .sb-leg i{width:10px;height:10px;border-radius:2px}
 :root[data-look] .sb-leg+.tt-tb{display:inline-flex!important;vertical-align:middle;margin:0 0 8px!important}
 :root[data-look] .sb-leg+.tt-tb .btn.sm{padding:3px 10px;font-size:12px}
+/* Same compact strip on every document: stats or legend and Edit sheet share a line */
+:root[data-look] .tt-tb{margin:0 0 8px!important;gap:6px!important}
+:root[data-look] .tt-tb .btn.sm{padding:3px 10px;font-size:12px}
+:root[data-look] .stats{margin:0 14px 8px 0!important;vertical-align:middle}
+:root[data-look] .stats+.tt-tb{display:inline-flex!important;vertical-align:middle}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 

@@ -6598,18 +6598,17 @@ R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoo
   const dt=dates[d.id]?new Date(dates[d.id]+'T00:00'):null,dlong=dt&&!isNaN(dt)?dt.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
   const costOf=a=>{const m=new Map();D.sc.forEach(s=>(s.costumes||[]).filter(c=>c.a===a.id).forEach(c=>{const k=String(c.c||'').toLowerCase();if(!m.has(k))m.set(k,{c:c.c,n:[]});m.get(k).n.push(s.no)}));return [...m.values()].map(o=>o.c+' ('+uniq(o.n).join(', ')+')').join('; ')};
   const mkOf=a=>uniq(D.sc.flatMap(s=>(s.makeup||[]).filter(m=>U(m).startsWith(U(a.name))).map(m=>m.replace(/^[^–-]*[–-]\s*/,'')))).join('; ');
-  const reqL=k=>{const m=new Map();D.sc.forEach(s=>(s[k]||[]).forEach(x=>{const kk=String(x).toLowerCase();if(!m.has(kk))m.set(kk,{x,sc:[]});m.get(kk).sc.push(s.no)}));return [...m.values()].map(o=>o.x+' · sc '+uniq(o.sc).join(', '))};
+  const reqL=k=>{const m=new Map();D.sc.forEach(s=>(s[k]||[]).forEach(x=>{const kk=String(x).toLowerCase();if(!m.has(kk))m.set(kk,{x,sc:[]});m.get(kk).sc.push(s.no)}));return [...m.values()].map(o=>o.x)};
   const vehL=[...reqL('vehicles'),...reqL('animals').map(x=>'Animal: '+x)];
   const sun=D.sun?D.sun.rise+' / '+D.sun.set:'';
   /* models: every visible list item and table cell, after the user's edits, deletions and additions */
-  const SEC_NAMES={crew:'Key crew',scenes:'Scenes',cast:'Cast',extras:'Extras',props:'Active props',veh:'Vehicles',mk:'Makeup and hair',speq:'Special equipment',tech:'Special technicians',cam:'Camera equipment',lit:'Lighting equipment',notes:'Notes for the day',safety:'Safety',tom:'Tomorrow'};
+  const SEC_NAMES={crew:'Key crew',cast:'Cast',extras:'Extras',props:'Active props',veh:'Vehicles',mk:'Makeup and hair',speq:'Special equipment',tech:'Special technicians',cam:'Camera equipment',lit:'Lighting equipment',notes:'Notes for the day',safety:'Safety',tom:'Tomorrow'};
   const stitle=id=>ovv('t:'+id,SEC_NAMES[id]||(((CSX.boxes||[]).find(b=>b.id===id)||{}).t)||'');
   const LM=(id,items)=>[...items.map(t=>({k:'i:'+id+':'+slug(t),ok:'li:'+id+':'+slug(t),orig:t})),...adds(id).map(x=>({k:'i:'+id+':'+x,ok:'li:'+id+':'+x,orig:''}))].filter(i=>!hid(i.k)).map(i=>Object.assign(i,{v:ovv(i.ok,i.orig)}));
   const TM=(id,cols,rows)=>{const all=[...rows,...adds(id).map(x=>({k:x,cells:cols.map(()=>({v:''})),band:'#8c8a86'}))].filter(r=>!hid('r:'+id+':'+r.k));
     return {id,cols:cols.map((c,i)=>Object.assign({},c,{h0:c.h,h:ovv('h:'+id+':'+i,c.h)})),pct:(CSX.cw&&CSX.cw[id]&&CSX.cw[id].length===cols.length)?CSX.cw[id]:cols.map(c=>c.w),
       rows:all.map(r=>({k:r.k,band:r.band,cells:r.cells.map((c,i)=>{const cf=c.cf||'o:c:'+id+':'+r.k+':'+i;return {cf,orig:c.v,v:cfv(cf,c.v)}})}))}};
   const M={
-    scenes:TM('scenes',[{h:'Time',w:8},{h:'Sc',w:6},{h:'I/E · D/N',w:13},{h:'Location',w:16},{h:'Description',w:42},{h:'Cast',w:15}],d.items.map(it=>{const s=scById(it.sid);return s?{k:'s'+s.id,band:band(s),cells:[{v:it.t||''},{v:String(s.no)},{v:eff(s)},{v:s.loc||''},{v:cut(s.desc,110)},{v:s.artists.map(aName).join(', ')}]}:null}).filter(Boolean)),
     cast:TM('cast',[{h:'Character',w:14},{h:'Actor',w:16},{h:'Makeup',w:9},{h:'On set',w:9},{h:'Costume',w:30},{h:'Makeup and hair',w:22}],D.cast.map(a=>({k:'a'+a.id,cells:[{v:a.name},{v:a.actor||''},{cf:'c:'+a.id+':mu',v:''},{cf:'c:'+a.id+':on',v:D.call||''},{v:costOf(a)},{cf:'c:'+a.id+':rm',v:mkOf(a)}]}))),
     extras:LM('extras',D.crowd.map(([k,v])=>k+' · '+v)),props:LM('props',reqL('props')),veh:LM('veh',vehL),mk:LM('mk',reqL('makeup')),speq:LM('speq',reqL('equipment')),tech:LM('tech',reqL('technicians'))};
   const locM=[...locs.map(l=>({k:l.k,l,v:ovv('loc:'+l.k,l.k)})),...adds('locs').map(x=>({k:x,l:{sc:[],e:[]},v:ovv('loc:'+x,'')}))].filter(o=>!hid('r:loc:'+o.k));
@@ -6634,12 +6633,12 @@ R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoo
     <div class="csp-k"><span>${OV('kl:3','Est. wrap','','Label')}</span><b>${E('wrap',D.v('wrap'),'—','','Estimated wrap')}</b></div>
     <div class="csp-k"><span>${OV('kl:4','Sunrise / sunset','','Label')}</span><b class="sm">${OV('sun',sun||'—','','Sunrise and sunset')}</b></div></div>
    ${ROW([SEC('crew',ce(`data-pk="csg" data-cf="credits" data-ph="DIRECTOR – name · phone&#10;DOP – name · phone"`,G.credits||'','csp-multi','Key credits'))])}
-   <div class="csp-row csp-locs">${locM.map((o,i)=>`<div class="csp-box csp-sec" style="--w:1">${X('r:loc:'+o.k,'Delete this location')}<span class="csp-lab">Location ${i+1}${o.l.sc.length?' · scene '+uniq(o.l.sc).join(', '):''}</span><div class="csp-lt">${OV('loc:'+o.k,o.k.length&&!/^x\d+$/.test(o.k)?o.k:'','csp-ln','Location name')}${o.l.e.length?` <span>· ${esc(uniq(o.l.e).join(', '))}</span>`:''}</div>${E('addr:'+o.k,i===0?D.v('address'):'','Address','',o.v+' address')}</div>`).join('')}</div>
-   ${TBL(M.scenes)}${TBL(M.cast)}
+   <div class="csp-row csp-locs">${locM.map((o,i)=>`<div class="csp-box csp-sec" style="--w:1">${X('r:loc:'+o.k,'Delete this location')}<span class="csp-lab">Location ${i+1}</span><div class="csp-lt">${OV('loc:'+o.k,o.k.length&&!/^x\d+$/.test(o.k)?o.k:'','csp-ln','Location name')}${o.l.e.length?` <span>· ${esc(uniq(o.l.e).join(', '))}</span>`:''}</div>${E('addr:'+o.k,i===0?D.v('address'):'','Address','',o.v+' address')}</div>`).join('')}</div>
+   ${TBL(M.cast)}
    ${ROW([SEC('extras',LST('extras',M.extras)+E('crowdNote',D.cs.crowdNote,'Numbers, call time','csp-multi','Crowd notes'),'csp-t3'),SEC('props','<div class="csp-cols">'+LST('props',M.props)+'</div>','csp-t3',1.7),SEC('veh',LST('veh',M.veh),'csp-t3')])}
    ${ROW([SEC('mk',LST('mk',M.mk)+E('mkNote','','Notes','csp-multi','Makeup notes'),'csp-t2'),SEC('speq',LST('speq',M.speq)+E('speq','','Drone, crane, rigs','csp-multi','Special equipment'),'csp-t2'),SEC('tech',LST('tech',M.tech)+E('sptech','','Fight master, dance master, VFX artist','csp-multi','Special technicians'),'csp-t2')])}
    ${ROW([SEC('cam',E('cam','','Camera, lenses, grip','csp-multi','Camera equipment'),'csp-t2'),SEC('lit',E('lit','','Lights, power, rigging','csp-multi','Lighting equipment'),'csp-t2')])}
-   ${ROW([SEC('notes',E('instr',D.v('instr'),'Parking, special requirements, changes','csp-multi','Notes'),'',.8),SEC('safety','<div class="csp-fl"><span>Hospital</span>'+E('hospital',D.v('hospital'),'Name, phone','','Nearest hospital')+'</div><div class="csp-fl"><span>Police</span>'+E('police',D.v('police'),'Station, phone','','Nearest police station')+'</div>'),SEC('tom',nx?`<b>${OV('tom1',dayScenes(nx).map(s=>s.no).join(', ')||'No scenes yet','','Tomorrow scenes')}</b><div class="csp-mu">${OV('tom2',uniq(dayScenes(nx).map(s=>s.time).filter(Boolean)).join(' / ')+(nx.call||S.call?' · call '+(nx.call||S.call):''),'','Tomorrow details')}</div>`:'<div class="csp-mu">Last shoot day</div>')])}
+   ${ROW([SEC('notes',E('instr',D.v('instr'),'Parking, special requirements, changes','csp-multi','Notes'),'',.8),SEC('safety','<div class="csp-fl"><span>Hospital</span>'+E('hospital',D.v('hospital'),'Name, phone','','Nearest hospital')+'</div><div class="csp-fl"><span>Police</span>'+E('police',D.v('police'),'Station, phone','','Nearest police station')+'</div>'),SEC('tom',nx?`<b>${OV('tom1','Call '+(nx.call||S.call||'—'),'','Tomorrow call')}</b><div class="csp-mu">${OV('tom2',uniq(dayScenes(nx).map(s=>s.time).filter(Boolean)).join(' / '),'','Tomorrow details')}</div>`:'<div class="csp-mu">Last shoot day</div>')])}
    ${xb.length?ROW(xb.map(b=>SEC(b.id,LST(b.id,b.items),'csp-t2'))):''}
    <div class="csp-foot"><span>Made with ScriptDesk</span><span>${OV('foot',(P.title||'')+' · Day '+nums[d.id],'','Footer')}</span></div>
   </div><p class="small faint csp-fitnote" id="csFit"></p></div>`;
@@ -6652,12 +6651,12 @@ R.callsheet=()=>{pruneSched();const S=SCH(),dates=dayDates(),nums=dayNums(),shoo
     keys:[['kl:0','Crew call',D.v('crewCall')],['kl:1','Breakfast',D.v('breakfast')],['kl:2','Lunch',D.v('lunchT')],['kl:3','Est. wrap',D.v('wrap')],['kl:4','Sunrise / sunset',ovv('sun',sun)]].map(([k,l,v])=>[ovv(k,l),v]),
     seq:[
       {t:'row',items:[bx('crew',fl(G.credits))]},
-      {t:'row',items:locM.map((o,i)=>['Location '+(i+1)+(o.l.sc.length?' · scene '+uniq(o.l.sc).join(', '):'')+(o.v?' · '+o.v:'')+(o.l.e.length?' · '+uniq(o.l.e).join(', '):''),[pcs('addr:'+o.k,i===0?D.v('address'):'')||'Address: ']])},
-      tq(M.scenes),tq(M.cast),
+      {t:'row',items:locM.map((o,i)=>['Location '+(i+1)+(o.v?' · '+o.v:'')+(o.l.e.length?' · '+uniq(o.l.e).join(', '):''),[pcs('addr:'+o.k,i===0?D.v('address'):'')||'Address: ']])},
+      tq(M.cast),
       {t:'row',minH:80,items:[bx('extras',[...M.extras.map(i=>i.v),...fl(D.cs.crowdNote)]),bx('props',M.props.map(i=>i.v),1.7),bx('veh',M.veh.map(i=>i.v))]},
       {t:'row',minH:60,items:[bx('mk',[...M.mk.map(i=>i.v),...fl(pcs('mkNote'))]),bx('speq',[...M.speq.map(i=>i.v),...fl(pcs('speq'))]),bx('tech',[...M.tech.map(i=>i.v),...fl(pcs('sptech'))])]},
       {t:'row',minH:50,items:[bx('cam',fl(pcs('cam'))),bx('lit',fl(pcs('lit')))]},
-      {t:'row',items:[bx('notes',fl(D.v('instr')),.8),bx('safety',['Hospital: '+(D.v('hospital')||''),'Police: '+(D.v('police')||'')]),bx('tom',nx?[ovv('tom1',dayScenes(nx).map(s=>s.no).join(', ')||'No scenes yet'),ovv('tom2',uniq(dayScenes(nx).map(s=>s.time).filter(Boolean)).join(' / ')+(nx.call||S.call?' · call '+(nx.call||S.call):''))]:['Last shoot day'])]},
+      {t:'row',items:[bx('notes',fl(D.v('instr')),.8),bx('safety',['Hospital: '+(D.v('hospital')||''),'Police: '+(D.v('police')||'')]),bx('tom',nx?[ovv('tom1','Call '+(nx.call||S.call||'—')),ovv('tom2',uniq(dayScenes(nx).map(s=>s.time).filter(Boolean)).join(' / '))]:['Last shoot day'])]},
       ...(xb.length?[{t:'row',items:xb.map(b=>bx(b.id,b.items.map(i=>i.v)))}]:[])].filter(Boolean),
     foot:ovv('foot',(P.title||'')+' · Day '+nums[d.id])};
   setTimeout(csFit,0);

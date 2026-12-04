@@ -7,7 +7,7 @@ const STUB=`window.jspdf={jsPDF:function(){const d=this;d.calls=0;d.lastAutoTabl
 for(const theme of ['light','dark']){
  const pg=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();pg.on('pageerror',e=>errs.push(String(e)));
  await pg.route(/jspdf/,r=>r.fulfill({contentType:'text/javascript',body:STUB}));await pg.goto('file://'+process.env.F);await pg.waitForTimeout(900);
- await pg.evaluate(t=>{document.querySelectorAll('#galock').forEach(x=>x.remove());P=sampleProject();P.sample=false;wrFromProject();const S=SCH();S.start='2026-12-08';S.days=[newDay(),newDay()];const sc=P.scenes||[];sc.slice(0,3).forEach(x=>placeScene(x.id,S.days[0].id));sc.slice(3,6).forEach(x=>placeScene(x.id,S.days[1].id));saveLocal();setLook('savera');document.documentElement.dataset.theme=t},theme);
+ await pg.evaluate(t=>{document.querySelectorAll('#galock').forEach(x=>x.remove());P=sampleProject();P.sample=false;wrFromProject();const S=SCH();S.start='2026-12-08';S.days=[newDay(),newDay()];const sc=P.scenes||[];sc.slice(0,6).forEach(x=>placeScene(x.id,S.days[0].id));sc.slice(6,9).forEach(x=>placeScene(x.id,S.days[1].id));saveLocal();setLook('savera');document.documentElement.dataset.theme=t},theme);
  await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(500);
  const r=await pg.evaluate(()=>{const p=document.getElementById('csPaper');if(!p)return null;const q=s=>[...p.querySelectorAll(s)].length;return {w:p.offsetWidth,h:p.scrollHeight,scenes:q('.csp-t')[0]===undefined?q('.csp-t tbody tr'):0,keys:q('.csp-k'),t:p.innerText.slice(0,200)}});
  console.log(theme,JSON.stringify(r).slice(0,300));
@@ -22,11 +22,11 @@ for(const theme of ['light','dark']){
   console.log('pdf pages',pages);assert.strictEqual(pages,1);
 
   /* whole sheet editable: delete/add rows, delete/restore sections, text size, column resize */
-  const cnt=()=>pg.evaluate(()=>document.querySelectorAll('#csPaper table[data-tid="scenes"] tbody tr').length);
-  const n0=await cnt();assert(n0>=3,'scene rows '+n0);
-  await pg.evaluate(()=>document.querySelector('#csPaper table[data-tid="scenes"] tbody tr [data-csdel]').click());await pg.waitForTimeout(250);assert.strictEqual(await cnt(),n0-1,'row deleted');
-  await pg.evaluate(()=>document.querySelector('#csPaper [data-csadd="scenes"]').click());await pg.waitForTimeout(250);assert.strictEqual(await cnt(),n0,'row added');
-  await pg.evaluate(()=>{const c=document.querySelector('#csPaper table[data-tid="scenes"] tbody tr:last-child td:nth-child(5) [contenteditable]');c.textContent='Custom beat';c.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await pg.waitForTimeout(250);
+  const cnt=()=>pg.evaluate(()=>document.querySelectorAll('#csPaper table[data-tid="cast"] tbody tr').length);
+  const n0=await cnt();assert(n0>=2,'cast rows '+n0);
+  await pg.evaluate(()=>document.querySelector('#csPaper table[data-tid="cast"] tbody tr [data-csdel]').click());await pg.waitForTimeout(250);assert.strictEqual(await cnt(),n0-1,'row deleted');
+  await pg.evaluate(()=>document.querySelector('#csPaper [data-csadd="cast"]').click());await pg.waitForTimeout(250);assert.strictEqual(await cnt(),n0,'row added');
+  await pg.evaluate(()=>{const c=document.querySelector('#csPaper table[data-tid="cast"] tbody tr:last-child td:nth-child(5) [contenteditable]');c.textContent='Custom beat';c.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await pg.waitForTimeout(250);
   await pg.evaluate(()=>go('callsheet'));await pg.waitForTimeout(300);
   assert(await pg.evaluate(()=>document.getElementById('csPaper').innerText.includes('Custom beat')),'cell edit persists');
   assert((await pg.evaluate(async()=>(await buildPdf('x',lastExp,false),lastExp.csm.seq.find(s=>s.t==='tbl').body.length)))===n0,'pdf model follows edits');

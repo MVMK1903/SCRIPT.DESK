@@ -3500,7 +3500,7 @@ async function flush(){if(!P)return;if(!cloudOK){dirty.meta=false;dirty.draft=fa
 async function writeDoc(ref,body){for(let i=0;i<2;i++){try{await ref.set(body);await sleep(40);return}catch(e){if(e&&(e.code==='resource_exhausted'||e.code==='unavailable')&&i===0){await sleep(1500+Math.random()*800);continue}throw e}}}
 async function cloudIndex(){if(!cloudOK)return [];try{const d=await DB.collection(base()).doc('index').get();return d.exists&&Array.isArray(d.data().projects)?d.data().projects:[]}catch(e){return []}}
 async function saveCloudIndex(){if(!cloudOK)return;const list=(await cloudIndex()).filter(x=>x.id!==P.id);list.unshift(idxEntry());await writeDoc(DB.collection(base()).doc('index'),{projects:list.slice(0,200)})}
-async function listProjects(){const local=lsGet('index')||[];const cloud=await cloudIndex();const m=new Map();[...cloud,...local].forEach(x=>{const e=m.get(x.id);if(!e||x.updated>e.updated)m.set(x.id,x)});return [...m.values()].sort((a,b)=>b.updated-a.updated)}
+async function listProjects(){const local=lsGet('index')||[];const cloud=await cloudIndex();const m=new Map();[...cloud,...local].filter(x=>!CDEL.has(x.id)).forEach(x=>{const e=m.get(x.id);if(!e||x.updated>e.updated)m.set(x.id,x)});return [...m.values()].sort((a,b)=>b.updated-a.updated)}
 async function loadProject(id){let local=lsGet('p.'+id);const il=await IDB.get('p.'+id);if(il&&(!local||il.updated>=local.updated))local=il;if(local&&local.__sd){local=await secureLocalOpen(local);if(!local)return null}let cloud=null;
   if(cloudOK){try{const pdoc=DB.collection(base()).doc('p_'+id);const m=await pdoc.get();
     if(m.exists){const meta=m.data();const qs=await pdoc.collection('scenes').limit(1000).get();const byId={};qs.docs.forEach(d=>byId[d.id]=d.data());
@@ -3512,8 +3512,20 @@ async function loadProject(id){let local=lsGet('p.'+id);const il=await IDB.get('
   if(cloudOK&&local&&(!cloud||local.updated>cloud.updated)){P=pick;dirty.meta=true;if(pick.draft)dirty.draft=true;pick.scenes.forEach(s=>dirty.scenes.add(s.id));setTimeout(flush,500)}
   return pick}
 function upgrade(p){p=Object.assign(newProject(),p);p.scenes=(p.scenes||[]).map(s=>{const n=newScene(s);LK.forEach(k=>{if(!Array.isArray(n[k]))n[k]=[]});if(!Array.isArray(n.artists))n.artists=[];if(!Array.isArray(n.costumes))n.costumes=[];if(!n.locked)n.locked={};if(!Array.isArray(n.flags))n.flags=[];return n});p.artists=p.artists||[];p.profiles=p.profiles||{};p.changes=Array.isArray(p.changes)?p.changes:[];return p}
-async function deleteProject(id){const ie=(lsGet('index')||[]).find(x=>x.id===id);lsDel('p.'+id);await IDB.del('p.'+id);if(GA.fb)csForget(id,ie&&ie.space);else if(typeof gdForget==='function')gdForget(id);lsSet('index',(lsGet('index')||[]).filter(x=>x.id!==id));
-  if(cloudOK){try{const pdoc=DB.collection(base()).doc('p_'+id);const qs=await pdoc.collection('scenes').limit(1000).get();for(const d of qs.docs){await pdoc.collection('scenes').doc(d.id).delete()}await pdoc.delete();const list=(await cloudIndex()).filter(x=>x.id!==id);await writeDoc(DB.collection(base()).doc('index'),{projects:list})}catch(e){}}}
+/* Deleting a project: the device copy goes at once, the cloud copy is removed in the background (batched, retried until it is really gone). */
+const CDEL={busy:false,list(){const l=lsGet('cloudDel');return Array.isArray(l)?l:[]},has(id){return this.list().includes(id)},
+  add(id){const l=this.list();if(!l.includes(id))l.push(id);lsSet('cloudDel',l)},drop(id){lsSet('cloudDel',this.list().filter(x=>x!==id))},
+  async wipe(id){const pdoc=DB.collection(base()).doc('p_'+id);
+    for(let n=0;n<200;n++){const qs=await pdoc.collection('scenes').limit(450).get();if(qs.empty)break;const b=DB.batch();qs.docs.forEach(d=>b.delete(d.ref));await b.commit()}
+    await pdoc.delete();const list=(await cloudIndex()).filter(x=>x.id!==id);await writeDoc(DB.collection(base()).doc('index'),{projects:list})},
+  async run(){if(this.busy||!cloudOK||!DB)return;this.busy=true;try{for(const id of this.list()){try{await this.wipe(id);this.drop(id)}catch(e){break}}}finally{this.busy=false}
+    if(this.list().length&&cloudOK)setTimeout(()=>CDEL.run(),20000)}};
+window.addEventListener('online',()=>CDEL.run());
+async function deleteProject(id){const ie=(lsGet('index')||[]).find(x=>x.id===id);
+  lsSet('index',(lsGet('index')||[]).filter(x=>x.id!==id));lsDel('p.'+id);if(lsGet('last')===id)lsDel('last');
+  if(GA.fb)csForget(id,ie&&ie.space);else if(typeof gdForget==='function')gdForget(id);
+  if(cloudOK){CDEL.add(id);setTimeout(()=>CDEL.run(),0)}
+  await IDB.del('p.'+id)}
 function setSync(cls,msg){const el=$('#sync');el.className='sync '+cls;el.lastElementChild.textContent=msg}
 
 /* ================= Undo ================= */
@@ -8819,7 +8831,7 @@ The ferry cuts through grey swells. Nina at the wheel, Santos beside her, seasic
 const IDB={db:null,open(){if(this.db)return this.db;this.db=new Promise((res,rej)=>{try{const r=indexedDB.open('scriptdesk',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return this.db},
   async get(k){try{const d=await this.open();return await new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>rej(q.error)})}catch(e){return null}},
   async set(k,v){try{const d=await this.open();await new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)});return true}catch(e){return false}},
-  async del(k){try{const d=await this.open();await new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res()})}catch(e){}}};
+  async del(k){try{const d=await Promise.race([this.open(),new Promise((_,j)=>setTimeout(j,2500))]);await Promise.race([new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res();t.onabort=()=>res()}),new Promise(res=>setTimeout(res,2500))])}catch(e){}}};
 {const g=IDB.get.bind(IDB),st=IDB.set.bind(IDB);IDB.get=async k=>{const v=await g(k);if(v&&v.__enc&&String(k).startsWith('p.')){if(!SEC.dek)return null;try{return JSON.parse(await aesDec(SEC.dek,v.__enc))}catch(e){return null}}return v};IDB.set=async(k,v)=>{if(SEC.on&&String(k).startsWith('p.')){if(!SEC.dek)return false;return st(k,{__enc:await aesEnc(SEC.dek,JSON.stringify(v))})}return st(k,v)}}
 /* each Google account has its own projects on this device */
 {const g=IDB.get.bind(IDB),st=IDB.set.bind(IDB),dl=IDB.del.bind(IDB);const K=k=>GA_NS?GA_NS+':'+k:k;IDB.get=k=>g(K(k));IDB.set=(k,v)=>st(K(k),v);IDB.del=k=>dl(K(k))}
@@ -10142,7 +10154,8 @@ const PRIV=(()=>{
   AI.sample=smp;AI.checked=true;if(smp){try{AI.limits=await smp.limits()}catch(e){AI.limits=null}}
   if(db&&usr&&!SEC.on){try{UID=await usr.id()}catch(e){UID=null}if(UID){DB=db;cloudOK=true}}
   setSync('ok',cloudOK?'Saved to your account':'Saved on this device');
-  if(cloudOK){const cloud=await cloudIndex();const want=lsGet('last')||(cloud[0]&&cloud[0].id);
+  if(cloudOK&&CDEL.list().length)CDEL.run();
+  if(cloudOK){const cloud=(await cloudIndex()).filter(x=>!CDEL.has(x.id));const want=lsGet('last')||(cloud[0]&&cloud[0].id);
     if(want&&(!P||P.sample||P.id===want)){const p=await loadProject(want);if(p){P=p}}
     if(P&&!P.sample&&!cloud.find(x=>x.id===P.id)){dirty.meta=true;P.scenes.forEach(s=>dirty.scenes.add(s.id));flush()}}
   render(true)})();

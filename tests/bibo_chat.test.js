@@ -6,7 +6,7 @@ await pg.evaluate(()=>{document.querySelectorAll('#galock').forEach(x=>x.remove(
  window.__q=[];AI.sample={json:async(p)=>{window.__q.push(p);const u=p.slice(p.lastIndexOf('User: ')+6);
   if(/costume/i.test(u))return {reply:'Updated.',actions:[{type:'set_costume',scene:'2',artist:'NINA',costume:'Red raincoat'},{type:'rename_character',from:'SANTOS',to:'RAJU'},{type:'set_scene',scene:'1',field:'desc',value:'Nina waits at the pier.'},{type:'set_scene',scene:'999',field:'desc',value:'x'}]};
   return {reply:'There are 8 scenes.',actions:[]}}}});
-r={};r.fab=await pg.isVisible('#bcFab');await pg.click('#bcFab');r.panel=await pg.isVisible('#bcPanel');
+r={};r.fab=await pg.evaluate(()=>!document.getElementById('bcFab'));await pg.click('#bRun');r.panel=await pg.isVisible('#bcPanel');
 await pg.fill('#bcIn','How many scenes?');await pg.keyboard.press('Enter');await pg.waitForTimeout(300);
 r.ctx=await pg.evaluate(()=>/SC 2 \|/.test(window.__q[0])&&/NINA/.test(window.__q[0]));
 r.answer=await pg.evaluate(()=>document.getElementById('bcList').innerText.includes('There are 8 scenes.'));
@@ -14,6 +14,11 @@ await pg.fill('#bcIn','Change Nina costume in scene 2 to red raincoat, rename Sa
 r.after=await pg.evaluate(()=>{const s2=P.scenes.find(s=>s.no==='2'),s1=P.scenes.find(s=>s.no==='1');const n=findArtist('NINA');return {cost:(s2.costumes.find(c=>c.a===n.id)||{}).c,raju:!!findArtist('RAJU')&&P.artists.some(a=>a.name==='RAJU'),desc:s1.desc,skip:document.querySelector('.bc-skip')?.innerText||'',hist:!!(P.changes[0]&&/Bibo/.test(P.changes[0].what))}});
 await pg.click('[data-bcundo]');await pg.waitForTimeout(200);
 r.undone=await pg.evaluate(()=>{const s2=P.scenes.find(s=>s.no==='2');const n=findArtist('NINA');return (s2.costumes.find(c=>c.a===n.id)||{}).c+' / '+P.artists.some(a=>a.name==='SANTOS')});
+r.idle=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));BC.busy=true;bcIdle();clearTimeout(BC.idle);
+ /* shorten the minute for the test */ const orig=window.setTimeout;let fired=0;
+ BC.busy=false;bcOpen(true);const open1=BC.open;clearTimeout(BC.idle);BC.idle=setTimeout(()=>{if(!BC.busy)bcOpen(false)},50);await w(120);
+ return {open1,closed:!BC.open&&document.getElementById('bcPanel').hidden,usesMinute:BC_IDLE_MS===60000}});
+r.run=await pg.evaluate(async()=>{let ran=0;const o=runAll;window.runAll=()=>{ran++};runAll=window.runAll;bcOpen(true);document.querySelector('[data-bcrun]').click();await new Promise(r=>setTimeout(r,50));const res={ran,closed:!BC.open};runAll=o;return res});
 await b.close();
-const ok=r.fab&&r.panel&&r.ctx&&r.answer&&r.after.cost==='Red raincoat'&&r.after.raju&&r.after.desc==='Nina waits at the pier.'&&/999/.test(r.after.skip)&&r.after.hist&&r.undone==='Oilskin coat / work boots / true'&&!er.length;
+const ok=r.idle.open1&&r.idle.closed&&r.idle.usesMinute&&r.run.ran===1&&r.run.closed&&r.fab&&r.panel&&r.ctx&&r.answer&&r.after.cost==='Red raincoat'&&r.after.raju&&r.after.desc==='Nina waits at the pier.'&&/999/.test(r.after.skip)&&r.after.hist&&r.undone==='Oilskin coat / work boots / true'&&!er.length;
 console.log(ok?'ok bibo chat':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();

@@ -8556,7 +8556,7 @@ async function biboWelcomeSnd(){if(document.hidden)return;const c=bkAudio();if(!
   try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,150))])}catch(e){}if(c.state==='running'){go();return}
   const once=()=>{document.removeEventListener('pointerdown',once,true);document.removeEventListener('keydown',once,true);if(document.getElementById('biboHi')){c.resume().then(go).catch(()=>{})}};
   document.addEventListener('pointerdown',once,true);document.addEventListener('keydown',once,true)}
-function biboWelcome(){if(!P||P.sample)return;const old=document.getElementById('biboHi');if(old)old.remove();
+function biboWelcome(){if(!P||P.sample)return;const now=Date.now();if(BWS.last&&BWS.last.id===P.id&&now-BWS.last.at<15000)return;BWS.last={id:P.id,at:now};const old=document.getElementById('biboHi');if(old)old.remove();
   const nm=((profileGet().name||'').trim().split(/\s+/)[0])||'';const n=(P.scenes||[]).length;
   const d=document.createElement('div');d.id='biboHi';d.setAttribute('role','status');
   d.innerHTML=`<img class="bibo" src="${BIBO_IMG}" alt="" width="56" height="56"><div><b>Welcome back${nm?', '+esc(nm):''}</b><span>${esc(P.title||'Untitled')} is open${n?' · '+n+(n===1?' scene':' scenes'):''}. Ask me anything.</span><button type="button" class="btn sm pri bh-chat" data-bcopen>Chat with Bibo</button></div><button type="button" aria-label="Dismiss">×</button>`;

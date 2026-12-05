@@ -18,8 +18,19 @@ service cloud.firestore {
     // Each account's own data: projects (and their chunks), notes, sign-in activity, vault record.
     match /users/{uid} {
       allow read, write: if isUser(uid) && otpPass();
-      match /{rest=**} {
-        allow read, write: if isUser(uid) && otpPass();
+      function revisionProtected(pid) {
+        return exists(/databases/$(database)/documents/sdCollaborativeLocks/$(uid)/projects/$(pid));
+      }
+      match /projects/{pid} {
+        allow read: if isUser(uid) && otpPass();
+        allow write: if isUser(uid) && otpPass() && !revisionProtected(pid);
+        match /{rest=**} {
+          allow read: if isUser(uid) && otpPass();
+          allow write: if isUser(uid) && otpPass() && !revisionProtected(pid);
+        }
+      }
+      match /{collection}/{rest=**} {
+        allow read, write: if collection != 'projects' && isUser(uid) && otpPass();
       }
     }
 
@@ -74,6 +85,7 @@ service cloud.firestore {
     }
 
     // OTP lock keys and codes, and the sign-in try counters: only the ScriptDesk server functions may touch these.
+    match /sdTeamActivity/{rest=**} { allow read, write: if false; }
     match /otpKeys/{id} { allow read, write: if false; }
     match /otpCodes/{id} { allow read, write: if false; }
     match /otpSendLimits/{id} { allow read, write: if false; }

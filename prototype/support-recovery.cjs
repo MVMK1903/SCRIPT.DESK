@@ -5,7 +5,7 @@ const localRequire = require('node:module').createRequire(require('node:path').j
 const { getFirestore } = localRequire('firebase-admin/firestore');
 const { limitRef, state } = require('../functions/loginlock');
 function assertLocal() {
-  if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8082' ||
+  if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8182' ||
       process.env.GCLOUD_PROJECT !== 'scriptdesk-local-prototype' ||
       process.env.GOOGLE_CLOUD_PROJECT !== 'scriptdesk-local-prototype') {
     throw new Error('Support recovery is restricted to the ScriptDesk local emulator.');

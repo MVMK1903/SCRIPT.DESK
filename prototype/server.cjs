@@ -8,7 +8,7 @@ const { createRequire } = require('node:module');
 const ROOT = path.resolve(__dirname, '..');
 const WWW = path.join(ROOT, 'www');
 const PROJECT = 'scriptdesk-local-prototype';
-const PORT = 8769;
+const PORT = 8789;
 const ORIGIN = `http://localhost:${PORT}`;
 
 const config = JSON.parse(
@@ -39,7 +39,7 @@ process.env.GOOGLE_CLOUD_PROJECT = PROJECT;
 process.env.FIREBASE_CONFIG = JSON.stringify({
   projectId: PROJECT
 });
-process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8082';
+process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8182';
 process.env.WEB_API_KEY = config.apiKey;
 
 delete process.env.FUNCTIONS_EMULATOR;
@@ -65,7 +65,7 @@ handlers.sdProfileEnsure = {
 
         if (
             process.env.FIRESTORE_EMULATOR_HOST
-                !== '127.0.0.1:8082' ||
+                !== '127.0.0.1:8182' ||
             process.env.GCLOUD_PROJECT
                 !== 'scriptdesk-local-prototype' ||
             process.env.GOOGLE_CLOUD_PROJECT
@@ -159,7 +159,7 @@ handlers.sdTeamManage = {
 
         if (
             process.env.FIRESTORE_EMULATOR_HOST
-                !== '127.0.0.1:8082' ||
+                !== '127.0.0.1:8182' ||
             process.env.GCLOUD_PROJECT
                 !== 'scriptdesk-local-prototype' ||
             process.env.GOOGLE_CLOUD_PROJECT
@@ -257,16 +257,14 @@ handlers.sdTeamManage = {
                    bytes[bytes.length-1]===217;
         }
 
-        async function photoFor(tx,id){
-
-            const snap=await tx.get(
-                db.doc(`profiles/${id}`)
-            );
-
-            const photo=snap.exists
-                ?snap.data().photo:'';
-
-            return validPhoto(photo)?photo:'';
+        // Batch authorized profile reads; never cache membership or photos.
+        async function photosFor(tx,ids){
+            const unique=[...new Set(ids)];
+            const snaps=await tx.getAll(...unique.map(id=>db.doc(`profiles/${id}`)));
+            return new Map(unique.map((id,i)=>{
+                const photo=snaps[i].exists?snaps[i].data().photo:'';
+                return [id,validPhoto(photo)?photo:''];
+            }));
         }
 
         if(action==='photo'){
@@ -337,71 +335,39 @@ handlers.sdTeamManage = {
         }
 
 
-        if (action === 'state') {
-
+        if (action === 'state' || action === 'role') {
+            // Single transaction, batched independent reads. Keep the same
+            // authenticated membership validation for both projections.
             return db.runTransaction(async tx => {
-
-                const membership = await tx.get(myMemberRef);
-                const own = await tx.get(ownRef);
-                const inbox = await tx.get(inboxRef);
-
+                const [membership,own,inbox] = await tx.getAll(
+                    myMemberRef,ownRef,inboxRef
+                );
                 if (membership.exists) {
-
                     const owner = membership.data().owner;
                     const snap = await tx.get(teamRef(owner));
-
-                    if (!snap.exists) {
-                        fail('failed-precondition',
-                            'Team unavailable.');
-                    }
-
-                    const t = snap.data();
-
-                    if (!(t.members || [])
-                        .some(x => x.uid === uid)) {
-                        fail('permission-denied',
-                            'Membership unavailable.');
-                    }
-
+                    if (!snap.exists) fail('failed-precondition','Team unavailable.');
+                    const t=snap.data();
+                    if (!(t.members||[]).some(x=>x.uid===uid))
+                        fail('permission-denied','Membership unavailable.');
+                    if(action==='role')return {role:'Assistant director'};
+                    const photos=await photosFor(tx,[owner,...(t.members||[]).map(x=>x.uid)]);
                     return {
-                        role: 'Assistant director',
-                        director: {
-                            uid: owner,
-                            name: t.ownerName,
-photo: await photoFor(tx,owner)
-                        },
-                        members: await Promise.all(t.members.map(async x => ({
-                            uid: x.uid,
-                            name: x.uid===uid?name:x.name,
-photo:await photoFor(tx,x.uid)
-}))),
-                        pending: [],
-                        incoming: null
+                        role:'Assistant director',
+                        director:{uid:owner,name:t.ownerName,photo:photos.get(owner)},
+                        members:(t.members||[]).map(x=>({uid:x.uid,name:x.uid===uid?name:x.name,photo:photos.get(x.uid)})),
+                        pending:[],incoming:null
                     };
                 }
-
-                const t = own.exists
-                    ? own.data() : emptyTeam();
-
-                const incoming = inbox.exists
-                    ? inbox.data() : null;
-
+                if(action==='role')return {role:'Director'};
+                const t=own.exists?own.data():emptyTeam();
+                const incoming=inbox.exists?inbox.data():null;
+                const photos=await photosFor(tx,[uid,...(t.members||[]).map(x=>x.uid)]);
                 return {
-                    role: 'Director',
-                    director: {...self,photo:await photoFor(tx,uid)},
-                    members: await Promise.all(
-        (t.members||[]).map(async x=>({
-            ...x,
-            photo:await photoFor(tx,x.uid)
-        }))
-    ),
-                    pending: activePending(t),
-                    incoming: incoming &&
-                        incoming.expiresAt > now
-                        ? {
-                            director: incoming.ownerName
-                          }
-                        : null
+                    role:'Director',
+                    director:{...self,photo:photos.get(uid)},
+                    members:(t.members||[]).map(x=>({...x,photo:photos.get(x.uid)})),
+                    pending:activePending(t),
+                    incoming:incoming&&incoming.expiresAt>now?{director:incoming.ownerName}:null
                 };
             });
         }
@@ -722,7 +688,7 @@ handlers.sdProjectAccess = {
 
         if(
             process.env.FIRESTORE_EMULATOR_HOST
-                !=='127.0.0.1:8082' ||
+                !=='127.0.0.1:8182' ||
             process.env.GCLOUD_PROJECT
                 !=='scriptdesk-local-prototype' ||
             process.env.GOOGLE_CLOUD_PROJECT
@@ -1181,7 +1147,7 @@ handlers.sdSharedRead = {
 
         if(
             process.env.FIRESTORE_EMULATOR_HOST
-                !=='127.0.0.1:8082' ||
+                !=='127.0.0.1:8182' ||
             process.env.GCLOUD_PROJECT
                 !=='scriptdesk-local-prototype' ||
             process.env.GOOGLE_CLOUD_PROJECT
@@ -1206,6 +1172,17 @@ handlers.sdSharedRead = {
 
         const data=req.data||{};
         const action=data.action;
+        // SD_COLLAB_TRANSACTION_CANDIDATE_V1. Intentionally OFF.
+        // Test harness exercises the gated branch in an isolated VM only.
+        // Do not enable before owner revision enforcement and UI integration.
+        const SD_COLLAB_WRITES_ENABLED =
+    process.env.FIRESTORE_EMULATOR_HOST === '127.0.0.1:8182' &&
+    typeof process.env.SD_COLLAB_TEST_PROJECT_ID === 'string' &&
+    /^[\w-]{1,128}$/.test(process.env.SD_COLLAB_TEST_PROJECT_ID) &&
+    data.projectId === process.env.SD_COLLAB_TEST_PROJECT_ID;
+        if(action==='edit' && !SD_COLLAB_WRITES_ENABLED){
+            fail('failed-precondition','Collaborative editing is not enabled.');
+        }
 
         // SD_DYNAMIC_TOOL_ACCESS_V1
 
@@ -1231,7 +1208,7 @@ handlers.sdSharedRead = {
                 )
             );
 
-        if(!['list','read','status'].includes(action)){
+        if(!['list','read','status','edit'].includes(action)){
             fail('invalid-argument','Invalid action.');
         }
 
@@ -1243,7 +1220,7 @@ handlers.sdSharedRead = {
             x!=='.' &&
             x!=='..';
 
-        if(['read','status'].includes(action) &&
+        if(['read','status','edit'].includes(action) &&
            !validId(data.projectId)){
             fail('invalid-argument','Invalid project.');
         }
@@ -1429,6 +1406,18 @@ handlers.sdSharedRead = {
                 deny();
             }
 
+            if(action==='edit'){
+                if(modes(grant)[tool]!=='edit')deny();
+                const lock=await tx.get(db.doc(`sdCollaborativeLocks/${owner}/projects/${pid}`));
+                if(!lock.exists||lock.data().protected!==true||lock.data().owner!==owner||lock.data().projectId!==pid)
+                    fail('failed-precondition','Protected owner sync required.');
+                // Writer operations are restricted by the synchronized draft/scene core.
+                if(Object.keys(data).some(k=>!['action','tool','projectId','expectedRevision','grantVersion','operations'].includes(k)))
+                    fail('invalid-argument','Unknown edit property.');
+            }
+            const grantVersion=()=>require('node:crypto').createHash('sha256').update(JSON.stringify([
+                uid,generation,grant.updatedAt,grant.approvedSpace,modes(grant),grant.download===true
+            ])).digest('hex');
             if(action==='status'){
                 return {
                     authorized:true,
@@ -1464,6 +1453,40 @@ handlers.sdSharedRead = {
                 )
             );
 
+            if(action==='edit'){
+                const E=require('./shared-edit.cjs');
+                try{
+                    if(chunks.some(c=>!c.exists||typeof c.data().d!=='string'))
+                        fail('failed-precondition','Encrypted project unavailable.');
+                    const parts=chunks.map(c=>c.data().d);
+                    const revision=E.revisionOf(parts);
+                    // Legacy snapshots and direct writers without revision metadata
+                    // cannot enter this candidate write path.
+                    if(meta.rev!==revision)fail('failed-precondition','Owner revision sync required.');
+                    if(!Number.isSafeInteger(grant.updatedAt)||grant.updatedAt<0||data.grantVersion!==grantVersion())
+                        fail('aborted','Project permissions changed. Reload before editing.');
+                    const key=Buffer.from(keyDoc.data().key,'base64');
+                    const before=E.openProject(parts,key);
+                    const heads=await require('./team-activity.cjs').readActivityHeads({tx,db,owner,projectId:pid});
+                    let out;
+                    if(data.expectedRevision===revision){
+                        out=E.stageEdit({tx,projectRef,meta,key,chunks:parts,grant,tool,expectedRevision:data.expectedRevision,operations:data.operations});
+                        require('./team-activity.cjs').stageActivity({tx,db,key,heads,before,after:out.project,owner,actorUid:uid,actorName:account.displayName,previousRevision:revision,revision:out.revision,at:Date.now()});
+                    }else{
+                        // Only a previously authorized server read can supply a stale base.
+                        // No arbitrary client snapshot or automatic blind retry.
+                        const baseChunks=require('./team-revision-cache.cjs').cache.get({owner,projectId:pid,uid,revision:data.expectedRevision,grantVersion:grantVersion()});
+                        if(!baseChunks)fail('aborted','Earlier revision unavailable. Reload and review your edit.');
+                        out=require('./team-rebase.cjs').stageRebasedEdit({tx,db,projectRef,meta,key,baseChunks,chunks:parts,grant,tool,expectedRevision:data.expectedRevision,operations:data.operations,owner,actorUid:uid,actorName:account.displayName,heads});
+                    }
+                    const permissions=modes(grant);
+                    return {tool,tools,permissions,editable:true,revision:out.revision,grantVersion:grantVersion(),project:projectView(out.project,tool,permissions)};
+                }catch(e){
+                    if(e instanceof HttpsError)throw e;
+                    if(e instanceof E.EditError)fail(e.code,e.message);
+                    fail('failed-precondition','Encrypted edit unavailable.');
+                }
+            }
             try{
 
                 if(chunks.some(c=>
@@ -1542,6 +1565,19 @@ handlers.sdSharedRead = {
                     tools,tool,permissions,
                     project:projectView(p,tool,permissions)
                 };
+                if(SD_COLLAB_WRITES_ENABLED){
+                    const E=require('./shared-edit.cjs');
+                    response.revision=E.revisionOf(chunks.map(c=>c.data().d));
+                    response.grantVersion=grantVersion();
+                    const lock=await tx.get(db.doc(`sdCollaborativeLocks/${owner}/projects/${pid}`));
+                    response.editable=lock.exists&&lock.data().protected===true&&lock.data().owner===owner&&lock.data().projectId===pid&&meta.rev===response.revision;
+                    if(response.editable){
+                        response.activities=await require('./team-activity.cjs').recentActivity({tx,db,key,owner,projectId:pid,uid,grant,tool});
+                        response.activity=response.activities[0]||null;
+                        if(Number.isSafeInteger(grant.updatedAt)&&grant.updatedAt>=0&&Object.values(permissions).includes('edit'))
+                            require('./team-revision-cache.cjs').cache.remember({owner,projectId:pid,uid,revision:response.revision,grantVersion:response.grantVersion},chunks.map(c=>c.data().d));
+                    }
+                }
                 // SD_SHARED_PERFORMANCE_V1: warm only granted, tool-scoped projections
                 // from this same authorized transaction. Never return the decrypted project.
                 if(data.warm===true){
@@ -1580,6 +1616,110 @@ handlers.sdSharedRead = {
     }
 };
 
+
+// SD_PROTECTED_OWNER_SYNC_CANDIDATE_V1 — candidate only.
+handlers.sdOwnerRevisionSync = {
+    async run(req){
+        const fail=(code,message)=>{throw new HttpsError(code,message);};
+        if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:8182'||
+           process.env.GCLOUD_PROJECT!=='scriptdesk-local-prototype'||
+           process.env.GOOGLE_CLOUD_PROJECT!=='scriptdesk-local-prototype')
+            fail('failed-precondition','Local environment required.');
+        const uid=req.auth?.uid;
+        if(!uid)fail('unauthenticated','Sign in first.');
+        const account=await getAuth().getUser(uid);
+        if(account.disabled||!account.emailVerified)fail('permission-denied','Verify your account first.');
+        const O=require('./owner-revision.cjs'),E=require('./shared-edit.cjs');
+        const d=req.data||{},pid=d.projectId,action=d.action;
+        if(!O.sdOwnerId(uid)||!O.sdOwnerId(pid)||!['read','write','protect','delete','activity','compare','merge'].includes(action))
+            fail('invalid-argument','Invalid project sync request.');
+        const fields={merge:['action','projectId','expected','updated','envelope','baseRevision','baseEnvelope','baseUpdated'],compare:['action','projectId','expected','updated','envelope'],activity:['action','projectId','tool'],read:['action','projectId'],write:['action','projectId','expected','updated','envelope'],protect:['action','projectId','expected'],delete:['action','projectId','expected']};
+        if(Object.keys(d).some(k=>!fields[action].includes(k)))fail('invalid-argument','Unknown sync property.');
+        const ref=`users/${uid}/projects/${pid}`;
+        const marker=db.doc(`sdCollaborativeLocks/${uid}/projects/${pid}`);
+        try{return await db.runTransaction(async raw=>{
+            const lock=await raw.get(marker);
+            if(lock.exists&&(lock.data().owner!==uid||lock.data().projectId!==pid||lock.data().protected!==true))
+                fail('failed-precondition','Invalid project protection.');
+            const tx={get:async path=>{const x=await raw.get(db.doc(path));return {exists:()=>x.exists,data:()=>x.data()};},set:(path,v)=>raw.set(db.doc(path),v),delete:path=>raw.delete(db.doc(path))};
+            const remote=await O.sdOwnerSnapshot(tx,ref,uid);
+            if(action==='read')return remote?{...remote,protected:lock.exists}:null;
+            // Existing project OTP key is never returned. Verify encrypted input with that key.
+            const k=await raw.get(db.doc(`otpKeys/${uid}_${pid}`));
+            if(!k.exists||k.data().owner!==uid||k.data().pid!==pid)fail('permission-denied','Project lock unavailable.');
+            const key=Buffer.from(k.data().key||'','base64');
+            if(key.length!==32)fail('failed-precondition','Project encryption unavailable.');
+            if(action==='activity'){
+                if(!lock.exists||!remote||!require('./shared-view.cjs').TOOLS.includes(d.tool))fail('failed-precondition','Protected project activity unavailable.');
+                const activities=await require('./team-activity.cjs').recentActivity({tx:raw,db,key,owner:uid,projectId:pid,uid,tool:d.tool});
+                return {activity:activities[0]||null,activities};
+            }
+            const openEnvelope=envelope=>{
+                const parts=[];for(let i=0;i<envelope.length;i+=700000)parts.push(envelope.slice(i,i+700000));
+                return E.openProject(parts,key);
+            };
+            const validate=(envelope,updated)=>{
+                if(typeof envelope!=='string'||envelope.length>8000000)fail('invalid-argument','Invalid encrypted snapshot.');
+                const normalized=O.sdOwnerEnvelope(JSON.parse(envelope));
+                const plain=openEnvelope(normalized);
+                if(plain.id!==pid||plain.space!=='o'||plain.updated!==updated||!Array.isArray(plain.scenes)||plain.scenes.length>3000)
+                    fail('failed-precondition','Project snapshot mismatch.');
+                return normalized;
+            };
+            if(action==='compare'){
+                // Read-only, owner-scoped, exact-revision comparison of authenticated snapshots.
+                // No plaintext, key, or content fingerprint is returned or stored.
+                if(!lock.exists||!remote||remote.meta.rev!==remote.revision)fail('failed-precondition','Protected project snapshot unavailable.');
+                if(remote.revision!==d.expected)throw O.sdOwnerConflict();
+                const localEnvelope=validate(d.envelope,d.updated);
+                validate(remote.envelope,remote.meta.u);
+                const {updated:localTime,...localContent}=openEnvelope(localEnvelope);
+                const {updated:remoteTime,...remoteContent}=openEnvelope(remote.envelope);
+                return {equivalent:require('node:util').isDeepStrictEqual(localContent,remoteContent),revision:remote.revision};
+            }
+            if(action==='protect'){
+                // Explicit owner opt-in; no automatic activation and no recipient UI writes.
+                if(!remote||remote.revision!==d.expected||remote.meta.rev!==remote.revision)throw O.sdOwnerConflict();
+                validate(remote.envelope,remote.meta.u);
+                if(!lock.exists)raw.set(marker,{owner:uid,projectId:pid,protected:true,created:Date.now()});
+                return {protected:true,revision:remote.revision};
+            }
+            if(action==='delete'&&lock.exists)fail('failed-precondition','Protected project deletion is not enabled.');
+            if(action==='merge'){
+                if(!lock.exists||!remote||remote.meta.rev!==remote.revision||remote.revision!==d.expected)throw O.sdOwnerConflict();
+                const baseEnvelope=validate(d.baseEnvelope,d.baseUpdated),localEnvelope=validate(d.envelope,d.updated);
+                // Owner-only baseline, bound to an authenticated ciphertext digest. Both
+                // historical serialization orders have been used by the app.
+                const {iv,ct,z}=JSON.parse(baseEnvelope);
+                const hash=x=>require('node:crypto').createHash('sha256').update(x).digest('hex');
+                if(![hash(baseEnvelope),hash(JSON.stringify({z,iv,ct}))].includes(d.baseRevision)||d.baseRevision===remote.revision)throw O.sdOwnerConflict();
+                const before=openEnvelope(remote.envelope);
+                const merged=require('./owner-merge.cjs').merge(openEnvelope(baseEnvelope),openEnvelope(localEnvelope),before);
+                const heads=await require('./team-activity.cjs').readActivityHeads({tx:raw,db,owner:uid,projectId:pid});
+                const envelope=O.sdOwnerEnvelope(JSON.parse(E.sealProject(merged,key).chunks.join('')));
+                const saved=await O.sdOwnerTransaction(tx,ref,uid,{action:'write',expected:remote.revision,updated:merged.updated,envelope});
+                require('./team-activity.cjs').stageActivity({tx:raw,db,key,heads,before,after:merged,owner:uid,actorUid:uid,actorName:account.displayName,previousRevision:remote.revision,revision:saved.revision,at:Date.now()});
+                return saved;
+            }
+            if(action==='write'){
+                const envelope=validate(d.envelope,d.updated);
+                if(lock.exists&&!remote)fail('failed-precondition','Protected project snapshot unavailable.');
+                if(lock.exists&&remote.meta.rev!==remote.revision)throw O.sdOwnerConflict();
+                const heads=lock.exists&&remote?await require('./team-activity.cjs').readActivityHeads({tx:raw,db,owner:uid,projectId:pid}):null;
+                const saved=await O.sdOwnerTransaction(tx,ref,uid,{action,expected:d.expected,updated:d.updated,envelope});
+                if(lock.exists&&remote&&saved.revision!==remote.revision){
+                    require('./team-activity.cjs').stageActivity({tx:raw,db,key,heads,before:openEnvelope(remote.envelope),after:openEnvelope(saved.envelope),owner:uid,actorUid:uid,actorName:account.displayName,previousRevision:remote.revision,revision:saved.revision,at:Date.now()});
+                }
+                return saved;
+            }
+            return O.sdOwnerTransaction(tx,ref,uid,{action,expected:d.expected});
+        });}catch(e){
+            if(e instanceof HttpsError)throw e;
+            if(e.code==='sd/revision-conflict')fail('aborted','Project revision changed; encrypted local copy retained.');
+            fail('failed-precondition','Encrypted project sync unavailable.');
+        }
+    }
+};
 
 // SD_OWNER_PROJECT_TITLE_V1
 
@@ -1692,6 +1832,7 @@ handlers.sdOwnerProjectTitles = {
 
 const protectedCalls = new Set([
   'sdOwnerProjectTitles',
+  'sdOwnerRevisionSync',
   'sdSharedRead',
   'sdProjectAccess',
   'sdTeamManage',
@@ -1916,7 +2057,7 @@ async function api(req, res, name) {
     }
 
     const body = await readBody(
-      req, name === 'aiGenerate' ? 18 * 1024 * 1024 : 32768
+      req, name === 'aiGenerate' ? 18 * 1024 * 1024 : name === 'sdOwnerRevisionSync' ? 8100000 : 32768
     );
 
     if (name === 'recoveryTicketStatus') {
@@ -2046,7 +2187,7 @@ http.createServer(async (req, res) => {
     return json(res, 200, {
       status: 'running',
       project: PROJECT,
-      database: '127.0.0.1:8082'
+      database: '127.0.0.1:8182'
     });
   }
 
@@ -2066,7 +2207,7 @@ http.createServer(async (req, res) => {
 }).listen(PORT, '127.0.0.1', () => {
   console.log('ScriptDesk Local Prototype is running');
   console.log(ORIGIN);
-  console.log('Database: local Firestore port 8082');
+  console.log('Database: local Firestore port 8182');
   console.log('Authentication: real Firebase');
   console.log('Email delivery: Gmail configured');
 });

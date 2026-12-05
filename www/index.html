@@ -2,10 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-nTE7YLqXUlfFflgvdeWt+Ii1WqgwKMddzbj7w9dJ6/c=' 'sha256-OWzR0f4WpVYoZAseTHSeGqKOGM0eznkHX+xVLSHSW0c=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-6Qr1kXdFr7h9NDyh/ezNFukKotz0VLzPBmGRzWyc0T0=' 'sha256-n3PaCQI55K9U0NWxvVnUnQJBJaVZjcfTS4oWE16GeUM=' 'sha256-OWzR0f4WpVYoZAseTHSeGqKOGM0eznkHX+xVLSHSW0c=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;projectId&quot;:&quot;scriptdesk-local-prototype&quot;,&quot;apiKey&quot;:&quot;AIzaSyBhdCzfqzh4My8BFkyYypJeabFe9nhbbPo&quot;,&quot;authDomain&quot;:&quot;scriptdesk-local-prototype.firebaseapp.com&quot;,&quot;appId&quot;:&quot;1:208448568828:web:90e92f3fa4267dbb36c679&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-local-prototype.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;208448568828&quot;,&quot;server&quot;:true,&quot;prototype&quot;:true}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="sd-vendor" content="1">
 <meta name="theme-color" content="#e4e7ec">
 <meta name="description" content="AI film script breakdown: single line orders, artist and location lists, breakdown sheets, costume continuity, art and props, character profiles.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4208,7 +4207,7 @@ async function wrBiPdf(mode){
   const current=()=>P===project&&WR.bi===b&&wrHistoryScope()===owner&&b.tgt===tgt&&page==='write'&&JSON.stringify(wrRead())===JSON.stringify(els);
   await loadScript(CDN.jspdf);await document.fonts.ready;
   if(!current())throw new Error('Screenplay changed. Open Download again.');
-  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'letter'});
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:'pt',format:'a4'});SD_SCRIPT_PDF.add(doc);
   const restore=sdInstallIndicPdf(doc);
   try{
     const template=TPLS[tplEff()],X=template.X,WD=template.WD;
@@ -4238,7 +4237,7 @@ async function wrBiPdf(mode){
     for(let n=1;n<=doc.getNumberOfPages();n++){
       doc.setPage(n);doc.setFontSize(9);doc.setTextColor(70);
       doc.text(wrap(title,350)[0]||'Script',72,35);
-      doc.text(String(n)+'.',540,35,{align:'right'});
+      // Standard page numbering is added by the final PDF branding step.
       doc.setFontSize(8);doc.text((mode==='both'?'Original + ':'')+wrBiName(tgt)+' | AI translation - review before use',72,760);
     }
   }finally{restore();}
@@ -4409,7 +4408,22 @@ function wrRedo(){
 function wrTouch(structural){wrBiPaint();wrBiSchedule();if(WXV.tw)requestAnimationFrame(wxTypewriter);clearTimeout(WR.saveT);WR.saveT=setTimeout(wrSave,structural?400:900);clearTimeout(WR.decT);WR.decT=setTimeout(wrDecorate,structural?60:350);const st=$('#wrSaved');if(st)st.textContent='Saving…'}
 function wrSave(){if(sdRenderingShared)throw Error('Shared render cannot persist owner data');if(!P||!wrDoc())return;wxTrack();const els=wrRead();const D=draft();const serial=JSON.stringify(els);
   if(wrHistoryCheck())WR.savedEls=serial;
-  if(serial===JSON.stringify(D.els)){wrSavedLabel();return}D.els=els;D.at=Date.now();dirty.draft=true;touch([]);wrSavedLabel()}
+  if(serial===JSON.stringify(D.els)){wrSavedLabel();return}
+  const idsOnly=!!D.syncedAt&&D.at===D.syncedAt&&
+    D.els.length===els.length&&D.els.every((before,i)=>{
+      const after=els[i];
+      if(!after||(before.id&&before.id!==after.id))return false;
+      const {id:oldId,...a}=before,{id:newId,...b}=after;
+      const keys=Object.keys(a).sort(),other=Object.keys(b).sort();
+      return JSON.stringify(keys)===JSON.stringify(other)&&
+        keys.every(k=>JSON.stringify(a[k])===JSON.stringify(b[k]));
+    });
+  D.els=els;
+  D.at=Date.now();
+  if(idsOnly)D.syncedAt=D.at;
+  dirty.draft=true;
+  touch([]);
+  wrSavedLabel()}
 function wrSavedLabel(){const st=$('#wrSaved');if(!st)return;const at=draft().at;st.textContent=at?'Saved on this device '+new Date(at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Saved on this device'}
 
 /* Sheets of paper: one sheet per page behind the document. Element formatting is untouched; only the space at a page break grows so
@@ -5600,7 +5614,7 @@ function wrOpen(){const inp=document.createElement('input');inp.type='file';inp.
     snapshot();D.els=els;D.at=Date.now();dirty.draft=true;logChange(`${file.name} opened in the writer (${r.scenes.length} scenes)`,'script',true);touch([]);render();toast(`Opened ${file.name}: ${r.scenes.length} scenes. Check the element types.`)}
   catch(e){toast((e&&e.message)||errMsg(e),6000)}};inp.click()}
 function wrDownload(){openModal(`<div class="modal-h"><h2>Download script</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b">
-  <p class="small muted">Standard screenplay layout (US Letter, Courier 12 pt) with scene numbers and page numbers, like your shooting draft.</p>
+  <p class="small muted">Standard screenplay layout (A4, Courier 12 pt) with scene numbers and page numbers, like your shooting draft.</p>
   <details class="sset" open><summary>PDF options</summary><div class="sset-g">
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="pdMarks" checked> Revision marks (*)</label>
     <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="pdColor"> Revised pages in their revision colour</label>
@@ -5627,7 +5641,16 @@ async function wrApply(quiet){wrSave();const els=draft().els;if(!els.some(e=>e.t
     n.status='new';n.artists=byAppearance(n,namesToIds(sceneSpeakers(n),'Added from script'));added.push(n.id);return n});
   const removed=P.scenes.filter(s=>!keep.has(s.id));removed.forEach(s=>dirty.deleted.add(s.id));P.scenes=next;
   {const E=draft().els,nm=wrNumbers(E);E.forEach((e,i)=>{if(e.t==='h'&&e.note&&!e.om){const sc=P.scenes.find(x=>U(x.no)===U(nm[i]));if(sc)sc.note=e.note}})}
-  const D=draft();const nums=wrNumbers(D.els);D.els.forEach((e,i)=>{if(e.t==='h')e.n=nums[i]});D.syncedAt=Date.now();D.at=D.syncedAt;dirty.draft=true;
+  const D=draft();const nums=wrNumbers(D.els);D.els.forEach((e,i)=>{
+    if(e.t==='h'){
+      e.n=nums[i];
+      const block=wrDoc()?.children[i];
+      if(block?.dataset.t==='h')block.dataset.no=e.n;
+    }
+  });
+  D.syncedAt=Date.now();
+  D.at=D.syncedAt;
+  dirty.draft=true;
   if(!P.title||P.title==='Untitled script')P.title=D.tp.title||P.title;
   logChange(`Breakdown updated from the writer: ${changed.length} changed, ${added.length} new, ${removed.length} removed scene${removed.length===1?'':'s'}`,'script');touch([...changed,...added]);
   if(quiet){if(changed.length+added.length+removed.length)toast(`Full script and reports updated from your writing: ${changed.length} changed, ${added.length} new, ${removed.length} removed. Undo is at the top.`,6000);return}
@@ -6025,13 +6048,13 @@ function sdInstallIndicPdf(doc) {
     };
 }
 
-async function wrPdf(opts){opts=opts||{};await loadScript(CDN.jspdf);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});await document.fonts.ready;const restoreIndicPdf=sdInstallIndicPdf(doc);
+async function wrPdf(opts){opts=opts||{};await loadScript(CDN.jspdf);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});SD_SCRIPT_PDF.add(doc);await document.fonts.ready;const restoreIndicPdf=sdInstallIndicPdf(doc);
   const all0=opts.els||wrEls(),nums0=wrNumbers(all0),sk0=omSkip(all0);const els=all0.map((e,i)=>Object.assign({},e,e.t==='h'?{no:nums0[i]}:{})).filter((e,i)=>!sk0[i]&&String(e.x||'').trim());
   const RV=REVS(),rvS={};RV.sets.forEach((z,i)=>rvS[z.id]=Object.assign({i},z));const marksOn=opts.marks!==false;let curRev='';const pageRev={};const labels=[];const lps=draft().lock?lockPages(els):null;let lockNo=1,suf=-1;
   const tp=draft().tp;const TPT=TPLS[tplEff()];const LH=els.some(e=>sdPdfIndic(e.x))?18:12,TOP=TPT.top,BOT=792-TPT.bot;const X=Object.assign({},TPT.X);const WD=Object.assign({},TPT.WD);const FM=opts.els?{}:(FMTS[fmtOf()]||{});Object.assign(X,FM.X||{});Object.assign(WD,FM.WD||{});let curHL=false;
   doc.setFont('courier','normal');doc.setFontSize(12);doc.setTextColor(0);let pg=1,y=TOP;
-  if(tp.title&&!opts.noTitle){let ty=270;doc.text(U(tp.title),306,ty,{align:'center'});ty+=36;if(tp.credit){doc.text(tp.credit,306,ty,{align:'center'});ty+=24}if(tp.author){doc.splitTextToSize(tp.author,400).forEach(l=>{doc.text(l,306,ty,{align:'center'});ty+=LH})}
-    if(tp.source){ty+=24;doc.splitTextToSize(tp.source,400).forEach(l=>{doc.text(l,306,ty,{align:'center'});ty+=LH})}
+  if(tp.title&&!opts.noTitle){let ty=270;doc.text(U(tp.title),doc.internal.pageSize.getWidth()/2,ty,{align:'center'});ty+=36;if(tp.credit){doc.text(tp.credit,doc.internal.pageSize.getWidth()/2,ty,{align:'center'});ty+=24}if(tp.author){doc.splitTextToSize(tp.author,400).forEach(l=>{doc.text(l,doc.internal.pageSize.getWidth()/2,ty,{align:'center'});ty+=LH})}
+    if(tp.source){ty+=24;doc.splitTextToSize(tp.source,400).forEach(l=>{doc.text(l,doc.internal.pageSize.getWidth()/2,ty,{align:'center'});ty+=LH})}
     let cy=660;(tp.contact||'').split('\n').forEach(l=>{doc.text(l,108,cy);cy+=LH});const dr=[tp.draft,tp.date].filter(Boolean);let dy=660;dr.forEach(l=>{doc.text(l,540,dy,{align:'right'});dy+=LH});doc.addPage()}
   const newPage=(lab,atHead)=>{const cont=TPT.cont&&!atHead&&y>TOP;if(cont)doc.text('(CONTINUED)',X.t,BOT+LH,{align:'right'});doc.addPage();pg++;y=TOP;if(cont){doc.text('CONTINUED:',X.a,y);y+=2*LH}if(lab==null)lab=lps?lockNo+A_LET[Math.min(25,++suf)]:String(pg);labels.push([doc.getNumberOfPages(),lab])};
   const star=yy=>{if(!curRev)return;const n=doc.getNumberOfPages();(pageRev[n]=pageRev[n]||new Set()).add(curRev);if(marksOn&&rvS[curRev])doc.text('*',560,yy)};
@@ -6056,13 +6079,14 @@ async function wrPdf(opts){opts=opts||{};await loadScript(CDN.jspdf);const {jsPD
     if(room()<gap+Math.min(2,lines.length))newPage();else y+=gap*LH;
     lines.forEach(l=>{if(y>BOT)newPage();put(l,t)})}
   if(opts.header){for(let n=1;n<=doc.getNumberOfPages();n++){doc.setPage(n);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(String(opts.header).slice(0,110),72,36);doc.setFont('courier','normal')}}
-  doc.setFontSize(12);labels.forEach(([n,lab])=>{doc.setPage(n);doc.text(lab+'.',540,36,{align:'right'})});
+  // Keep production page references for locked and revision-only exports.
+  // Ordinary page numbering is placed in the final PDF footer.
+  if(lps||opts.onlyRev){doc.setFontSize(7);labels.forEach(([n,lab])=>{doc.setPage(n);doc.text(lab+'.',540,36,{align:'right'})});doc.setFontSize(12);}
   const hex=h=>{h=String(h||'#ffffff').replace('#','');return [0,2,4].map(k=>parseInt(h.slice(k,k+2),16)/255)};
   const total=doc.getNumberOfPages();for(let n=1;n<=total;n++){const set=pageRev[n];if(!set||!set.size)continue;const latest=[...set].map(id=>rvS[id]).filter(Boolean).sort((a,b)=>b.i-a.i)[0];if(!latest)continue;
     doc.setPage(n);doc.setFontSize(9);doc.text(revLabel(latest),470,36,{align:'right'});doc.setFontSize(12);
-    if(opts.color&&doc.internal.pages[n]){const [r,g,b]=hex(latest.color);doc.internal.pages[n].splice(1,0,'q',`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg`,'0 0 612 792 re','f','Q')}}
+    if(opts.color&&doc.internal.pages[n]){const [r,g,b]=hex(latest.color);doc.internal.pages[n].splice(1,0,'q',`${r.toFixed(3)} ${g.toFixed(3)} ${b.toFixed(3)} rg`,`0 0 ${doc.internal.pageSize.getWidth()} ${doc.internal.pageSize.getHeight()} re`,'f','Q')}}
   if(opts.onlyRev){const first=tp.title?2:1;for(let n=total;n>=first;n--){if(!(pageRev[n]&&pageRev[n].size))doc.deletePage(n)}if(doc.getNumberOfPages()<first){toast('No revised pages to print yet.')}}
-  if(opts.wm&&String(opts.wm).trim()){const w=String(opts.wm).trim().slice(0,40);for(let n=1;n<=doc.getNumberOfPages();n++){doc.setPage(n);doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:0.1}));doc.setFont('helvetica','bold');doc.setFontSize(Math.max(28,Math.min(72,900/Math.max(6,w.length))));doc.text(w,306,420,{align:'center',angle:45});doc.restoreGraphicsState()}doc.setFont('courier','normal');doc.setFontSize(12)}
   restoreIndicPdf();return doc}
 
 
@@ -7652,7 +7676,7 @@ const TPLS={
   wb:{name:'Warner Bros.',tag:'Studio format',top:72,bot:72,hgap:2,cont:false,X:TPL_CH.X,WD:Object.assign({},TPL_CH.WD,{d:245}),
     about:'Almost the same as Cole & Hagg: the same narrower action, with standard-width dialogue.'},
   celtx:{name:'Celtx default',tag:'Celtx style',top:72,bot:72,hgap:1,cont:true,X:TPL_FD.X,WD:TPL_FD.WD,
-    about:'Final Draft indents with one blank line before scene headings, and (CONTINUED) where a scene runs onto the next page. No watermark.'}};
+    about:'Final Draft indents with one blank line before scene headings, and (CONTINUED) where a scene runs onto the next page. Automatic ScriptDesk branding.'}};
 const TPL_IDS=['fd','orig','ch','wb','celtx'];
 function tplOf(){const t=P&&P.draft&&P.draft.tpl;return TPLS[t]?t:'fd'}
 /* templates shape screenplays and TV scripts; stage, audio and comic keep their own layouts */
@@ -7778,45 +7802,60 @@ Reply with only JSON: {"tasks":[{"title":"","dept":""}]}\n\nBREAKDOWN:\n${cutByt
   L.forEach(t=>P.tasks.push({id:uid(),title:String(t.title).slice(0,160),dept:DEPTS.includes(t.dept)?t.dept:'',owner:'',due:'',status:'todo',auto:1}))}
 
 
-/* ================= Watermark on every PDF download: text, placement, intensity ================= */
-const WM_POS=[['diag','Diagonal'],['center','Centre'],['top','Top'],['bottom','Bottom'],['tl','Top left'],['tr','Top right'],['bl','Bottom left'],['br','Bottom right'],['tile','Tiled']];
-const WM_COL={grey:[110,110,115],red:[215,0,21],blue:[0,113,227],black:[0,0,0]};
-function wmPrefs(){try{return Object.assign({on:false,ask:true,text:'CONFIDENTIAL',pos:'diag',op:12,size:'m',col:'grey',date:false},JSON.parse(localStorage.getItem('scriptdesk.wm')||'{}'))}catch(e){return {on:false,ask:true,text:'CONFIDENTIAL',pos:'diag',op:12,size:'m',col:'grey',date:false}}}
-function wmSave(o){try{localStorage.setItem('scriptdesk.wm',JSON.stringify(o))}catch(e){}}
-function wmText(o){const t=String(o.text||'').trim().slice(0,60);return o.date?(t?t+'  ·  ':'')+new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):t}
-/* ask before saving a PDF; resolves to settings, false (no watermark) or null (cancelled) */
-function wmAsk(){const o=wmPrefs();if(!o.ask)return Promise.resolve(o.on?o:false);
-  return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v)};
-    const draw=()=>{openModal(`<div class="modal-h"><h2>Watermark</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b">
-    <div class="wm-wrap"><div class="wm-form">
-      <label class="wx-switch"><input type="checkbox" id="wmOn" ${o.on?'checked':''}> <b>Add a watermark to this PDF</b></label>
-      <div class="fieldbox"><label for="wmT">Text</label><input type="text" id="wmT" maxlength="60" value="${esc(o.text)}" placeholder="e.g. CONFIDENTIAL or an actor's name"></div>
-      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wmD" ${o.date?'checked':''}> Add date and time</label>
-      <div class="fieldbox"><label>Placement</label><div class="wm-pos" role="radiogroup">${WM_POS.map(([k,l])=>`<button type="button" role="radio" data-wmpos="${k}" aria-checked="${o.pos===k}">${l}</button>`).join('')}</div></div>
-      <div class="fieldbox"><label for="wmO">Intensity <span id="wmOv">${o.op}%</span></label><input type="range" id="wmO" min="0" max="100" step="1" value="${o.op}"></div>
-      <div class="sset-g" style="margin:0"><label>Size<select id="wmS">${[['s','Small'],['m','Medium'],['l','Large']].map(([k,l])=>`<option value="${k}"${o.size===k?' selected':''}>${l}</option>`).join('')}</select></label><label>Colour<select id="wmC">${Object.keys(WM_COL).map(k=>`<option value="${k}"${o.col===k?' selected':''}>${k[0].toUpperCase()+k.slice(1)}</option>`).join('')}</select></label></div>
-      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="wmA" ${o.ask?'checked':''}> Ask me every time I download a PDF</label>
-    </div><div class="wm-prev" aria-label="Preview"><div class="wm-page"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><div id="wmP"></div></div></div></div>
-    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="wmNo">Download without</button><button class="btn pri" id="wmGo">Download</button></div></div>`);
-      const read=()=>{o.on=$('#wmOn').checked;o.text=$('#wmT').value;o.date=$('#wmD').checked;o.op=+$('#wmO').value;o.size=$('#wmS').value;o.col=$('#wmC').value;o.ask=$('#wmA').checked};
-      const prev=()=>{read();$('#wmOv').textContent=o.op+'%';const p=$('#wmP');const t=esc(wmText(o)||' ');const c=WM_COL[o.col]||WM_COL.grey;const fs={s:.6,m:1,l:1.45}[o.size]||1;
-        p.className='wm-t wm-'+o.pos;p.style.color=`rgb(${c.join(',')})`;p.style.opacity=o.on?o.op/100:0;p.style.setProperty('--fs',fs);p.innerHTML=o.pos==='tile'?Array(12).fill(`<span>${t}</span>`).join(''):`<span>${t}</span>`;const L=Math.max(6,wmText(o).length);if(o.pos==='diag'||o.pos==='center'){const sp=p.querySelector('span');sp.style.fontSize=Math.min(o.pos==='diag'?22:18,(o.pos==='diag'?320:180)/L)*fs+'px'}};
-      ['wmOn','wmT','wmD','wmO','wmS','wmC','wmA'].forEach(id=>{$('#'+id).addEventListener('input',prev);$('#'+id).addEventListener('change',prev)});
-      document.querySelectorAll('[data-wmpos]').forEach(b=>b.onclick=()=>{o.pos=b.dataset.wmpos;document.querySelectorAll('[data-wmpos]').forEach(x=>x.setAttribute('aria-checked',x===b?'true':'false'));if(!$('#wmOn').checked)$('#wmOn').checked=true;prev()});
-      $('#wmT').addEventListener('input',()=>{if($('#wmT').value.trim())$('#wmOn').checked=true});
-      $('#wmGo').onclick=()=>{read();if(o.on&&!wmText(o)){toast('Type the watermark text, or choose "Download without".');return}wmSave(o);closeModal();fin(o.on?Object.assign({},o):false)};
-      $('#wmNo').onclick=()=>{read();o.on=false;wmSave(Object.assign({},o,{on:wmPrefs().on}));closeModal();fin(false)};
-      $('#ov').addEventListener('click',e=>{if(e.target.id==='ov'||e.target.closest('[data-close]'))fin(null)});prev()};draw()})}
-function wmApply(doc,o){const text=wmText(o);if(!text||Number(o.op)<=0)return;const c=WM_COL[o.col]||WM_COL.grey;const k={s:.6,m:1,l:1.45}[o.size]||1;const n=doc.getNumberOfPages();
-  for(let i=1;i<=n;i++){doc.setPage(i);const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:Math.max(0,Math.min(1,o.op/100))}));doc.setTextColor(c[0],c[1],c[2]);doc.setFont('helvetica','bold');
-    const fit=(maxW,base)=>{doc.setFontSize(base);const w=doc.getTextWidth(text);return Math.max(8,Math.min(base*k,base*maxW/Math.max(1,w)*k))};
-    if(o.pos==='diag'){const fs=fit(Math.hypot(W,H)*0.7,90);doc.setFontSize(fs);const w=doc.getTextWidth(text),a=Math.atan2(H,W),deg=a*180/Math.PI;doc.text(text,W/2-Math.cos(a)*w/2+Math.sin(a)*fs*0.35,H/2+Math.sin(a)*w/2+Math.cos(a)*fs*0.35,{angle:deg})}
-    else if(o.pos==='tile'){const fs=Math.max(9,14*k);doc.setFontSize(fs);const w=doc.getTextWidth(text)+60;for(let y=40;y<H+80;y+=fs*6){for(let x=-W;x<W*1.5;x+=w){doc.text(text,x+(y/(fs*6)%2)*w/2,y,{angle:30})}}}
-    else{const fs=o.pos==='center'?fit(W*0.8,64):Math.max(9,16*k);doc.setFontSize(fs);const m=30,X={center:W/2,top:W/2,bottom:W/2,tl:m,bl:m,tr:W-m,br:W-m}[o.pos],Y={center:H/2+fs*0.35,top:m+fs*0.6,bottom:H-m+fs*0.2,tl:m+fs*0.6,tr:m+fs*0.6,bl:H-m+fs*0.2,br:H-m+fs*0.2}[o.pos];
-      doc.text(text,X,Y,{align:['tl','bl'].includes(o.pos)?'left':['tr','br'].includes(o.pos)?'right':'center'})}
-    doc.restoreGraphicsState()}doc.setTextColor(0,0,0)}
-async function pdfOut(doc){const o=await wmAsk();if(o===null){toast('Download cancelled.');return null}if(o)wmApply(doc,o);return doc.output('arraybuffer')}
-function wmSettings(){const o=wmPrefs();o.ask=true;wmSave(o);toast('ScriptDesk will ask about the watermark at your next PDF download.')}
+/* ================= Mandatory ScriptDesk PDF branding ================= */
+const SD_SCRIPT_PDF=new WeakSet();
+const SD_BRANDED_PDF=new WeakSet();
+let sdPdfLogoPromise=null;
+function sdPdfLogo(){
+  if(!sdPdfLogoPromise)sdPdfLogoPromise=new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{try{
+      if(!img.naturalWidth||!img.naturalHeight)throw new Error('Invalid logo');
+      const scale=Math.min(1,1200/img.naturalWidth,1200/img.naturalHeight);
+      const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      resolve({data:c.toDataURL('image/png'),ratio:c.width/c.height});
+    }catch(e){reject(new Error('Could not prepare the ScriptDesk logo. PDF was not exported.'));}};
+    img.onerror=()=>reject(new Error('ScriptDesk logo is missing. PDF was not exported.'));
+    img.src='welcome/assets/logo-light.png';
+  }).catch(e=>{sdPdfLogoPromise=null;throw e;});
+  return sdPdfLogoPromise;
+}
+function sdBrandPdf(doc,logo){
+  if(SD_BRANDED_PDF.has(doc))return;
+  if(!logo||!logo.data||!Number.isFinite(logo.ratio)||logo.ratio<=0)throw new Error('Invalid ScriptDesk logo. PDF was not exported.');
+  const n=doc.getNumberOfPages(),script=SD_SCRIPT_PDF.has(doc);
+  if(n<1)throw new Error('No PDF pages to export.');
+  for(let i=1;i<=n;i++){
+    doc.setPage(i);
+    const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+    const w=Math.min(W*.74,H*.24*logo.ratio),h=w/logo.ratio;
+    doc.saveGraphicsState();
+    try{doc.setGState(new doc.GState({opacity:.07}));doc.addImage(logo.data,'PNG',(W-w)/2,(H-h)/2,w,h,'sd-brand-logo','FAST');}
+    finally{doc.restoreGraphicsState();}
+    doc.saveGraphicsState();
+    try{
+      doc.setGState(new doc.GState({opacity:1}));
+      // Reports already have a footer at H-18 or H-22; keep the new label below it.
+      if(script){
+        // Download-only furniture. Leave content, title, revision and translation notes untouched.
+        const left=36,right=W-36,footer=H-14;
+        doc.setDrawColor(190);doc.setLineWidth(.35);
+        doc.line(left,43,right,43);doc.line(left,H-30,right,H-30);
+        doc.setFont('helvetica','bold');doc.setFontSize(7);
+        doc.setTextColor(35);doc.text('Script',left,footer);
+        const scriptWidth=doc.getTextWidth('Script');
+        doc.setTextColor(213,25,32);doc.text('Desk',left+scriptWidth,footer);
+        doc.setFont('helvetica','normal');doc.setTextColor(55);
+        doc.text(String(i),right,footer,{align:'right'});
+      }
+      else{doc.setFont('helvetica','bold');doc.setFontSize(7);doc.setTextColor(55);doc.text('ScriptDesk',36,H-6);}
+    }finally{doc.restoreGraphicsState();}
+  }
+  SD_BRANDED_PDF.add(doc);
+}
+async function pdfOut(doc){const logo=await sdPdfLogo();sdBrandPdf(doc,logo);return doc.output('arraybuffer');}
+function wmSettings(){toast('ScriptDesk branding is included automatically on every PDF.');}
 
 /* ================= Motion (v2.5): ripples, staggered reveals, exits, tab indicator ================= */
 const MOTION_OK=!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -8002,14 +8041,14 @@ const trIndic=l=>!!TR_SCRIPT[l];
    with the device's own fonts, so Telugu, Hindi, Tamil, Kannada, Malayalam, Bengali, Gujarati, Punjabi and Urdu letters print.
    Indian scripts get one and a half line spacing so their tall letters do not touch. */
 async function trPdf(){const S=P.scenes.filter(s=>trText(s)!=null);if(!S.length){toast('Translate some scenes first.');return}
-  await loadScript(CDN.jspdf);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'letter'});
+  await loadScript(CDN.jspdf);const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});SD_SCRIPT_PDF.add(doc);
   const tgt=trTgt(),rtl=TR_RTL.has(tgt),T=TPLS[tplEff()],X=T.X,WD=T.WD,k=2,LH=trIndic(tgt)?18:12,TOP=T.top,BOT=792-T.bot;
   /* English letters in Courier as in the writer; Indian and Urdu letters in the device's own font for that script */
   const FL=`${12*k}px 'Courier Prime','Courier New',Courier,monospace`,FI=`${12*k}px 'Noto Sans Telugu','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Kannada','Noto Sans Malayalam','Noto Sans Bengali','Noto Sans Gujarati','Noto Sans Gurmukhi','Noto Nastaliq Urdu','Noto Naskh Arabic','Nirmala UI','Gautami','Mangal','Latha','Tunga','Kartika','Vrinda','Shruti','Urdu Typesetting','Courier New',monospace`;
   const fontFor=t=>{ctx.font=/[\u0600-\u06FF\u0900-\u0DFF]/.test(t)?FI:FL};
   const els=trEls(S,true);let cv=null,ctx=null,pg=0,y=TOP;
-  const flush=()=>{if(!cv)return;if(pg>1){ctx.font=FL;ctx.textAlign='right';ctx.fillText(pg+'.',540*k,36*k);ctx.textAlign='left'}if(doc.getNumberOfPages()<pg)doc.addPage();doc.setPage(pg);doc.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,612,792)};
-  const fresh=()=>{cv=document.createElement('canvas');cv.width=612*k;cv.height=792*k;ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000';ctx.font=FL;ctx.textBaseline='alphabetic'};
+  const flush=()=>{if(!cv)return;if(doc.getNumberOfPages()<pg)doc.addPage();doc.setPage(pg);doc.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',0,0,doc.internal.pageSize.getWidth(),doc.internal.pageSize.getHeight())};
+  const fresh=()=>{cv=document.createElement('canvas');cv.width=Math.round(doc.internal.pageSize.getWidth()*k);cv.height=Math.round(doc.internal.pageSize.getHeight()*k);ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.fillStyle='#000';ctx.font=FL;ctx.textBaseline='alphabetic'};
   const newPage=()=>{flush();pg++;fresh();y=TOP};
   const wrap=(t,w)=>{w*=k;fontFor(t);const out=[];String(t).split('\n').forEach(par=>{let cur='';par.split(/(\s+)/).forEach(x=>{const nx=cur+x;if(ctx.measureText(nx).width<=w||!cur.trim()){cur=nx}else{out.push(cur.trimEnd());cur=x.trimStart()}
       while(ctx.measureText(cur).width>w&&cur.length>1){let n=cur.length;while(n>1&&ctx.measureText(cur.slice(0,n)).width>w)n--;out.push(cur.slice(0,n));cur=cur.slice(n)}});out.push(cur.trimEnd())});return out.filter((l,i,a)=>l||a.length===1)};
@@ -8018,8 +8057,8 @@ async function trPdf(){const S=P.scenes.filter(s=>trText(s)!=null);if(!S.length)
     else ctx.fillText(l,X[t]*k,y*k);y+=LH};
   const room=()=>Math.floor((BOT-y)/LH)+1;
   /* title page, as the writer prints it */
-  pg=1;fresh();ctx.textAlign='center';ctx.fillText(U(P.title||'Script'),306*k,270*k);ctx.fillText(`${TR_NAME[tgt]} translation`,306*k,306*k);
-  if(P.production)ctx.fillText(String(P.production),306*k,330*k);ctx.textAlign='left';newPage();
+  pg=1;fresh();ctx.textAlign='center';ctx.fillText(U(P.title||'Script'),doc.internal.pageSize.getWidth()*k/2,270*k);ctx.fillText(`${TR_NAME[tgt]} translation`,doc.internal.pageSize.getWidth()*k/2,doc.internal.pageSize.getWidth()*k/2);
+  if(P.production)ctx.fillText(String(P.production),doc.internal.pageSize.getWidth()*k/2,330*k);ctx.textAlign='left';newPage();
   for(let i=0;i<els.length;i++){const e=els[i],x=String(e.x).trim(),top=y===TOP;
     if(e.t==='c'){const cue=/[a-z]/.test(x)?U(x):x;const lines=[['c',cue]];let j=i+1;while(j<els.length&&(els[j].t==='d'||els[j].t==='p')){wrap(els[j].x,WD[els[j].t]).forEach(l=>lines.push([els[j].t,l]));j++}i=j-1;
       if(!top)y+=LH;if(lines.length>room()){if(room()>=4&&lines.length>2){const fit=room()-1;lines.slice(0,fit).forEach(([t,l])=>put(l,t));put('(MORE)','c');newPage();put(cue+" (CONT'D)",'c');lines.slice(fit).forEach(([t,l])=>{if(y>BOT){put('(MORE)','c');newPage();put(cue+" (CONT'D)",'c')}put(l,t)})}
@@ -10817,7 +10856,7 @@ async function sdProjectShareRole(){
             const fx=await fbInit();
 
             const state=await fx.call(
-                'sdTeamManage',{action:'state'}
+                'sdTeamManage',{action:'role'}
             );
 
             if(!sdShareEligible() ||
@@ -11004,14 +11043,66 @@ const SD_SHARED_PAGES=Object.freeze({
 });
 const sdToolForPage=id=>Object.keys(SD_SHARED_PAGES).find(k=>SD_SHARED_PAGES[k].includes(id));
 const SD_SHARED_SECTIONS={write:'write',story:'story',cast:'characters',breakdown:'breakdown',locations:'locations',slo:'singleLine',plan:'plan',shoot:'shootDay',budget:'budget'};
+// SD_TEAM_ACTIVITY_PREVIEW_V1: server-committed activity only; ephemeral UI.
+function sdTeamActivityLabel(event,change){
+ const line=document.createElement('span');line.className='small muted';
+ line.style.cssText='display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle';
+ const scenes=(change.scenes||[]).slice(0,4).map(x=>'Scene '+(x.number||x.id));
+ const more=change.sceneCount>scenes.length?' +'+(change.sceneCount-scenes.length)+' more':'';
+ const who=String(event.actorName||event.role||'Team member');
+ const where=scenes.length?scenes.join(', ')+more:'Tool details';
+ line.textContent='Last change · '+who+' · '+where;
+ line.title='Last saved team change · '+who+' · '+where+' · '+fmtWhen(event.at);
+ return line;
+}
+// SD_TEAM_RECENT_ACTIVITY_V1: bounded, text-only history for the active tool.
+function sdTeamActivityHistory(events,tool,wasOpen=false){
+ const entries=(Array.isArray(events)?events:[]).slice(0,12).map(e=>({e,c:e?.changes?.find(c=>c.tool===tool)})).filter(x=>x.c);
+ if(!entries.length)return null;
+ const first=sdTeamActivityLabel(entries[0].e,entries[0].c);
+ if(entries.length===1)return first;
+ const details=document.createElement('details');details.dataset.sdTeamHistory='1';details.open=wasOpen;
+ details.style.cssText='display:inline-block;position:relative;vertical-align:middle;max-width:100%';
+ const summary=document.createElement('summary');summary.className='small muted';summary.style.cssText='cursor:pointer;white-space:nowrap';
+ summary.append(first,document.createTextNode(' · '+entries.length+' recent'));
+ const list=document.createElement('div');list.style.cssText='position:absolute;right:0;top:100%;z-index:1000;width:min(340px,80vw);max-height:320px;overflow:auto;background:var(--card,Canvas);color:var(--ink,CanvasText);border:1px solid var(--line,#888);border-radius:8px;padding:10px;box-shadow:0 6px 20px #0002';
+ for(const {e,c} of entries){const item=document.createElement('div');item.className='small';item.style.cssText='padding:7px 0;white-space:normal;overflow-wrap:anywhere';const names=(c.scenes||[]).slice(0,4).map(x=>'Scene '+(x.number||x.id));const where=names.length?names.join(', '):'Tool details';item.textContent=String(e.actorName||e.role||'Team member')+' · '+where+' · '+fmtWhen(e.at);list.append(item);}
+ details.append(summary,list);return details;
+}
+let sdOwnerActivityBusy=false,sdOwnerActivityContext=null;
+function sdOwnerActivityScope(){
+ if(!FB_LOCAL||!GA.user||!P||P.space!=='o'||!OTPK[P.id]||otpClosing||otpOpening||sdSharedWorkspace||document.hidden)return null;
+ const tool=sdToolForPage(page);if(!tool)return null;
+ return {account:GA.user,project:P,pid:P.id,tool};
+}
+function sdOwnerActivitySame(a,b){return !!a&&!!b&&a.account===b.account&&a.project===b.project&&a.pid===b.pid&&a.tool===b.tool;}
+async function sdOwnerTeamActivity(){
+ const scope=sdOwnerActivityScope();
+ if(!sdOwnerActivitySame(scope,sdOwnerActivityContext))document.querySelector('[data-sd-owner-activity]')?.remove();
+ if(!scope||sdOwnerActivityBusy)return;
+ sdOwnerActivityBusy=true;
+ try{
+   const fx=await fbInit();if(!sdOwnerActivitySame(scope,sdOwnerActivityScope()))return;
+   const result=await fx.ownerRevisionSync(scope.pid,{action:'activity',tool:scope.tool},scope.account);
+   if(!sdOwnerActivitySame(scope,sdOwnerActivityScope()))return;
+   const previous=document.querySelector('[data-sd-owner-activity]'),wasOpen=previous?.open===true;previous?.remove();
+   const slot=$('#lnSlot'),label=sdTeamActivityHistory(result?.activities||(result?.activity?[result.activity]:[]),scope.tool,wasOpen);
+   if(!label||!slot)return;
+   label.dataset.sdOwnerActivity='1';slot.append(label);sdOwnerActivityContext=scope;
+ }catch(e){if(sdOwnerActivitySame(scope,sdOwnerActivityScope()))document.querySelector('[data-sd-owner-activity]')?.remove();}
+ finally{sdOwnerActivityBusy=false;}
+}
+// Only the local preview polls, only for an open, unlocked owner project.
+setInterval(()=>{if(typeof FB_LOCAL!=='undefined'&&FB_LOCAL)void sdOwnerTeamActivity();},5000);
+
 const SD_SHARED_FILTERS={fmode:['fight','song'],spmode:['item','scene'],cmode:['scene','artist','looks','photos','sheet'],apmode:['overall','scene','blocks','sheet'],catT:['all','location','prop','wardrobe','vehicle','other','art','equipment'],dtab:['cards','tags','mood','time'],bmode:['sheet','track','rates','rules'],trv:['side','play'],trf:['all','review','none'],gmode:['story','script','needs','move','types','scenes','list'],gneed:[],gtype:[]};
 const SD_SHARED_SELECTS={sbsel:'sbScene',oday:'oday',csday:'csday',wdscene:'wdScene',adsel:'adB',gscene:'gscene',fsgo:'fsCur',sdday:'sidesDay'};
-function sdPermissionIcon(mode){
+function sdPermissionIcon(mode,editable=false){
  const span=document.createElement('span');span.className='sd-unified-perm';span.style.cssText='margin-left:auto;display:inline-flex;flex:0 0 14px;align-items:center;color:'+(mode==='view'?'#16836b':mode==='edit'?'#2563eb':'#999');
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({width:'14',height:'14',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(k,v);
  const paths=mode==='view'?['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z','M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z']:mode==='edit'?['m15 5 4 4M4 20l4-1 12-12-4-4L4 15z']:['M6 11h12v10H6z','M8 11V7a4 4 0 0 1 8 0v4'];
  for(const d of paths){const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',d);svg.append(p);}span.append(svg);
- span.title=mode==='edit'?'Edit granted; shared editing is not enabled in this build':mode==='view'?'View':'No access';span.setAttribute('aria-label',span.title);return span;
+ span.title=mode==='edit'?(editable?'Edit (supported fields)':'Edit granted; shared editing is not enabled in this build'):mode==='view'?'View':'No access';span.setAttribute('aria-label',span.title);return span;
 }
 function sdRenderAuthorizedPage(project,id,view){
  // Reuse existing synchronous renderer functions. Never mount the personal editor or its event handlers.
@@ -11047,16 +11138,102 @@ function sdRenderAuthorizedPage(project,id,view){
  }finally{P=null;restore(VIEW,oldView);restore(WT,oldWT);restore(WT_SHORT,oldWS);restore(W_PH,oldPH);sdRenderingShared=false;}
  return html;
 }
-function sdSafeSharedMarkup(html,activePage){
+// SD_SHARED_EDIT_BINDINGS_V1: pure mapping; never invoke owner handlers.
+function sdSharedEditBinding(page,d,project,beatId){
+ const valid=x=>typeof x==='string'&&/^[\w-]{1,128}$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
+ const has=(a,x)=>a.includes(x);
+ const field=(target,id,k,parent,index)=>{if(id!==undefined&&!valid(id)||parent!==undefined&&!valid(parent)||index!==undefined&&(!Number.isSafeInteger(index)||index<0))return null;return {target,field:k,...(id===undefined?{}:{id}),...(parent===undefined?{}:{parent}),...(index===undefined?{}:{index})};};
+ const i=x=>typeof x==='string'&&/^\d+$/.test(x)?Number(x):-1;
+ if(!d||!project)return null;
+ if(page==='write'){
+  const index=i(d.sdWrline),draft=project.draft,line=draft?.els?.[index];
+  if(!line||!draft.syncedAt||draft.at!==draft.syncedAt||!has(['a','d'],line.t)||line.om||line.rev||line.dual||!String(line.x||'').trim())return null;
+  return field('draftLine',undefined,'x',undefined,index);
+ }
+ if(page==='beats'&&valid(beatId)&&has(['title','body'],d.bbf))return field('beat',beatId,d.bbf);
+ if(page==='structure'){
+  if(has(['main','also','why','ttype','tnotes'],d.st))return field('structure',undefined,d.st);
+  const part={pname:'name',pscenes:'scenes',psum:'summary'};if(has(Object.keys(part),d.st))return field('structurePart',undefined,part[d.st],undefined,i(d.i));
+ }
+ if(page==='artists'){
+  if(valid(d.art)&&has(['actor','designation'],d.af))return field('artist',d.art,d.af);
+  if(valid(d.tier))return field('artist',d.tier,'tier');
+ }
+ if(page==='profiles'&&valid(d.pa)&&has(['description','start','turns','end','relationships','key'],d.pf)&&Object.prototype.hasOwnProperty.call(project.profiles||{},d.pa))return field('profile',d.pa,d.pf);
+ const lists=['juniors','extras','props','art','makeup','vehicles','animals','vfx','sfx','spl_sets','spl_props','equipment','technicians','story'];
+ if(page==='breakdown'&&valid(d.s)&&has(['title','desc','setup','notes','timeline','crowd',...lists],d.f))return field('scene',d.s,d.f==='crowd'?'juniors':d.f);
+ if(page==='locations'&&typeof d.ren==='string'&&d.ren.trim()){
+  const ids=(project.scenes||[]).filter(s=>String(s.loc||'').trim().toUpperCase()===d.ren.trim().toUpperCase()).map(s=>s.id);
+  if(ids.length&&ids.length<=30&&ids.every(valid)&&new Set(ids).size===ids.length)return {target:'locationGroup',ids,field:'loc'};
+ }
+ if(has(['slo','sloLoc','sloArt','sloFight'],page)&&valid(d.s)&&has(['desc','setup','loc'],d.f))return field('scene',d.s,d.f);
+ if(page==='scenic'&&d.pk==='scp'&&valid(d.sid))return field('scene',d.sid,'scenic');
+ if(page==='shots'&&d.pk==='shot'&&valid(d.sid)&&valid(d.shot)&&has(['size','angle','move','lens','desc','cast','notes'],d.sf))return field('shot',d.shot,d.sf,d.sid);
+ if(page==='sched'&&d.pk==='day'&&valid(d.day)&&d.df==='note')return field('scheduleDay',d.day,'note');
+ if(page==='callsheet'&&d.pk==='cs'&&valid(d.day)&&has(['shift','crewCall','breakfast','lunchT','location','address','map','hospital','hospAddr','police','weather','instr','crowdNote','req'],d.cf))return field('callSheet',d.day,d.cf);
+ if(page==='budget'&&d.pk==='bud'&&valid(d.bh)){
+  if(d.bf==='hname'&&!d.bi)return field('budgetHead',d.bh,'n');
+  if(valid(d.bi)&&has(['n','u','d','q','r','a','t'],d.bf))return field('budgetItem',d.bi,d.bf,d.bh);
+ }
+ if(page==='translate'&&typeof d.trl==='string'){
+  const parts=d.trl.split('|');if(parts.length===2&&valid(parts[0]))return field('translationLine',parts[0],'t',undefined,i(parts[1]));
+ }
+ return null;
+}
+function sdSharedEditOperations(binding,value){
+ if(!binding||typeof value!=='string'||value.length>20000||value.includes('\0'))return null;
+ const lists=['juniors','extras','props','art','makeup','vehicles','animals','vfx','sfx','spl_sets','spl_props','equipment','technicians','story'];
+ if(binding.target==='locationGroup'){
+  const v=value.trim();if(!v||v.length>500)return null;
+  return binding.ids.map(id=>({target:'scene',id,field:'loc',value:v}));
+ }
+ if(binding.target==='scene'&&lists.includes(binding.field))value=value.split(/\s*[,;\n]\s*/).map(s=>s.trim()).filter(s=>s&&s!=='—'&&s!=='-');
+ return [{...binding,value}];
+}
+
+// SD_SHARED_EDIT_TRANSPORT_V1: only server-advertised, revision-bound fields.
+function sdSharedEditTicket(result){
+ const hash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ if(result?.editable!==true||!hash(result.revision)||!hash(result.grantVersion))return null;
+ return Object.freeze({revision:result.revision,grantVersion:result.grantVersion});
+}
+function sdSharedKeepPending({permissionChanged,ticket,nextTicket,permission,tool,key,dirty}){
+ return dirty===true&&!permissionChanged&&tool===key&&permission?.[tool]==='edit'&&!!ticket&&!!nextTicket&&ticket.grantVersion===nextTicket.grantVersion;
+}
+function sdSharedFieldValue(el){return ['INPUT','TEXTAREA','SELECT'].includes(el.tagName)?String(el.value):String(el.innerText??el.textContent??'');}
+function sdEnableSharedFields(fragment,editMap,enabled){
+ const fields=new WeakMap();if(!enabled)return fields;
+ for(const el of fragment.querySelectorAll('*')){
+  const binding=editMap.get(el);if(!binding)continue;
+  if(el.tagName==='INPUT'&&!['text','number','search','date','time','tel','email','url'].includes(el.type))continue;
+  if(['INPUT','TEXTAREA','SELECT'].includes(el.tagName)){el.disabled=false;el.removeAttribute('readonly');}
+  else{el.setAttribute('contenteditable','plaintext-only');el.setAttribute('spellcheck','false');}
+  fields.set(el,{binding,original:sdSharedFieldValue(el)});
+ }
+ return fields;
+}
+function sdSharedEditRequest(pid,tool,ticket,binding,value){
+ if(!ticket||!sdSharedEditTicket({...ticket,editable:true}))return null;
+ const operations=sdSharedEditOperations(binding,value);if(!operations?.length)return null;
+ return {action:'edit',projectId:pid,tool,expectedRevision:ticket.revision,grantVersion:ticket.grantVersion,operations};
+}
+function sdSafeSharedMarkup(html,activePage,authorizedProject){
  const t=document.createElement('template');t.innerHTML=html;
  const permittedTags=new Set('DIV SPAN SECTION ARTICLE ASIDE NAV HEADER FOOTER MAIN H1 H2 H3 H4 H5 H6 P B STRONG I EM SMALL UL OL LI DL DT DD TABLE THEAD TBODY TFOOT TR TH TD COLGROUP COL LABEL INPUT TEXTAREA SELECT OPTION BUTTON DETAILS SUMMARY FIGURE FIGCAPTION IMG BR HR PRE CODE KBD SUP SUB A FORM SVG PATH RECT CIRCLE LINE POLYLINE POLYGON G TEXT TITLE ELLIPSE DEFS LINEARGRADIENT STOP CLIPPATH'.split(' '));
  const dataAllowed=new Set(['data-q','data-l','data-t','data-no','data-ph','data-sd-wrline']);
  const safeAttributes=new Set('class title role aria-label aria-hidden aria-pressed aria-expanded aria-current aria-selected aria-disabled aria-controls aria-labelledby aria-describedby scope colspan rowspan lang dir value type placeholder rows cols min max step checked selected disabled readonly open hidden alt width height viewbox d fill stroke stroke-width stroke-linecap stroke-linejoin x y x1 x2 y1 y2 cx cy r rx ry points transform opacity offset stop-color text-anchor dominant-baseline font-size font-family fill-opacity stroke-dasharray'.split(' '));
  const safeMode=(key,val)=>Object.prototype.hasOwnProperty.call(SD_SHARED_FILTERS,key)&&(SD_SHARED_FILTERS[key].includes(val)||(['gneed','gtype','catT'].includes(key)&&/^[a-zA-Z0-9_-]{1,40}$/.test(val)));
- const actionMap=new WeakMap();
+ const actionMap=new WeakMap(), editMap=new WeakMap();
+ const beatParents=new WeakMap();for(const el of t.content.querySelectorAll('[data-bbf]'))beatParents.set(el,el.closest('[data-bb]')?.dataset.bb);
  for(const el of [...t.content.querySelectorAll('*')]){
    if(!permittedTags.has(el.tagName.toUpperCase())){el.remove();continue;}
    let action=null;const d=el.dataset||{};
+   // Record only the narrowly supported operations from original renderer attributes.
+   // Do not retain raw dataset, unlock controls, or mount owner handlers.
+   if(authorizedProject&&!el.disabled&&!el.readOnly&&(el.getAttribute('contenteditable')==='true'||['INPUT','SELECT','TEXTAREA'].includes(el.tagName)||(activePage==='write'&&el.tagName==='DIV'&&d.sdWrline!==undefined))){
+     const binding=sdSharedEditBinding(activePage,d,authorizedProject,beatParents.get(el));
+     if(binding)editMap.set(el,binding);
+   }
    if(el.tagName==='BUTTON'){
      if(d.seg&&safeMode(d.seg,d.v))action={kind:'view',key:d.seg,value:d.v};
      else if(d.page&&sdToolForPage(d.page))action={kind:'page',value:d.page};
@@ -11090,7 +11267,7 @@ function sdSafeSharedMarkup(html,activePage){
    }
    if(el.tagName==='IMG'&&!el.getAttribute('src'))el.alt='Photo not available in shared storage';
  }
- return {fragment:t.content,actionMap};
+ return {fragment:t.content,actionMap,editMap};
 }
 async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
  if(!sdShareEligible()||button.disabled||sdSharedWorkspace||sdSharedOpening||P)return;
@@ -11104,10 +11281,16 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
    const host=$('#content'),root=document.createElement('section');root.id='sd-shared-workspace';
    root.innerHTML='<div class="ph" style="align-items:center;margin-bottom:12px"><div class="grow"><span class="small muted">Shared by Director</span> <span class="small muted" id="sd-unified-check" role="status" hidden>· Verifying project access...</span></div><button class="btn sm" id="sd-unified-back">Return to Projects</button></div><div id="sd-unified-data"></div>';
    const data=root.querySelector('#sd-unified-data'),status=root.querySelector('#sd-unified-check'),back=root.querySelector('#sd-unified-back');
-   let permission=first.permissions,project=first.project,activeTool=initialTool,activePage=SD_SHARED_PAGES[initialTool][0],view={},actions=new WeakMap();
+   let permission=first.permissions,project=first.project,activeTool=initialTool,activePage=SD_SHARED_PAGES[initialTool][0],view={},actions=new WeakMap(),fields=new WeakMap(),ticket=sdSharedEditTicket(first),saving=false,focused=null;
    // SD_SHARED_PERFORMANCE_V1: one ephemeral, authorized snapshot. Never persistent storage.
    let stopped=false,busy=false,verifiedAt=start,nextCheck=Date.now()+CHECK,generation=0,timer=null;
    let cache=new Map(),cacheAt=start,wantedPage=activePage;
+   let activity=null;
+   function renderTeamActivity(){
+     const slot=$('#lnSlot');if(!slot)return;const wasOpen=slot.querySelector('[data-sd-team-history]')?.open===true;slot.replaceChildren();
+     if(!activity||activity.tool!==activeTool||!permitted(activeTool))return;
+     const line=sdTeamActivityHistory(activity.events,activeTool,wasOpen);if(line)slot.append(line);
+   }
    function installCache(result,key,at){
      const incoming=new Map();
      for(const k of Object.keys(SD_SHARED_PAGES)){
@@ -11115,7 +11298,8 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
        const v=k===key?result.project:result.views?.[k];
        if(v&&typeof v==='object'&&!Array.isArray(v))incoming.set(k,v);
      }
-     cache.clear();cache=incoming;cacheAt=at;
+     cache.clear();cache=incoming;cacheAt=at;ticket=sdSharedEditTicket(result);
+     activity=result.activity?{tool:key,events:result.activities||[result.activity]}:null;
    }
    installCache(first,initialTool,start);
    const current=()=>!stopped&&same()&&root.isConnected&&sdSharedWorkspace===workspace;
@@ -11128,7 +11312,7 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
      document.querySelectorAll('#nav button[data-sec],#nav2 button[data-sec]').forEach(el=>{
        const sec=el.dataset.sec,mode=modeForSection(sec),home=sec==='home';el.querySelector('.sd-unified-perm')?.remove();
        el.setAttribute('aria-current',section?.id===sec?'page':'false');el.setAttribute('aria-disabled',home||mode!=='none'?'false':'true');el.style.opacity=home||mode!=='none'?'':'.55';
-       if(!home)el.append(sdPermissionIcon(mode));
+       if(!home)el.append(sdPermissionIcon(mode,!!ticket));
      });
      const tabs=$('#stabs');if(tabs&&section){
        const tabList=[...section.tabs,...(section.id==='write'?[['translate','Translation']]:[])];
@@ -11137,13 +11321,14 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
        for(const [id,label] of tabList){const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.dataset.sdSharedTab=id;b.setAttribute('aria-selected',String(id===activePage));b.className=id===activePage?'on':'';b.textContent=label;const key=sdToolForPage(id);b.disabled=!key||!permitted(key);if(id==='notes')b.title='Personal notepad is private';else if(b.disabled)b.title='No access';wrap.append(b);}
      }
      if($('#pageActs'))$('#pageActs').replaceChildren();
-     if($('#lnSlot'))$('#lnSlot').replaceChildren();
+     renderTeamActivity();
    }
    function conceal(){data.hidden=true;status.hidden=false;}
    function reveal(){data.hidden=false;status.hidden=true;}
    function draw(){
-     const html=sdRenderAuthorizedPage(project,activePage,view);const safe=sdSafeSharedMarkup(html,activePage);actions=safe.actionMap;
+     const html=sdRenderAuthorizedPage(project,activePage,view);const safe=sdSafeSharedMarkup(html,activePage,permission[activeTool]==='edit'?project:null);actions=safe.actionMap;
      // The original editor uses mounted handlers and private notepad; they are deliberately not mounted here.
+     fields=sdEnableSharedFields(safe.fragment,safe.editMap,!!ticket&&permission[activeTool]==='edit'&&!saving);focused=null;
      data.replaceChildren(safe.fragment);
      if(view.q){const q=String(view.q).toLowerCase().trim();data.querySelectorAll('[data-q]').forEach(el=>el.hidden=!!q&&!el.dataset.q.includes(q));}
      if(activePage==='characters'&&!permitted('write')){const notice=document.createElement('p');notice.className='small muted';notice.textContent='Dialogue-derived statistics are unavailable without Write access. Character presence is based on the saved breakdown.';data.prepend(notice);data.querySelectorAll('.ch-card .ch-kpi,.ch-card .wx-bar,.ch-card small').forEach(el=>el.hidden=true);data.querySelectorAll('table tr').forEach(row=>[1,2,3,5].forEach(i=>{if(row.children[i])row.children[i].hidden=true;}));}
@@ -11151,19 +11336,19 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
      if(activePage==='write'){const saved=data.querySelector('#sd-view-wrSaved');if(saved)saved.textContent='Shared by Director';}
      chrome();
    }
-   function dispose(){if(stopped)return;stopped=true;clearInterval(timer);for(const [target,event,fn,capture] of listeners)target.removeEventListener(event,fn,capture);project=null;cache.clear();permission={};view={};actions=new WeakMap();data.replaceChildren();root.replaceChildren();if(sdSharedWorkspace===workspace)sdSharedWorkspace=null;for(const id of ['bMx','bMp','bMail']){const el=document.getElementById(id);if(el)el.disabled=false;}setSync('ok','Ready');}
+   function dispose(){if(stopped)return;activity=null;if($('#lnSlot'))$('#lnSlot').replaceChildren();stopped=true;clearInterval(timer);for(const [target,event,fn,capture] of listeners)target.removeEventListener(event,fn,capture);project=null;cache.clear();permission={};view={};actions=new WeakMap();fields=new WeakMap();ticket=null;focused=null;data.replaceChildren();root.replaceChildren();if(sdSharedWorkspace===workspace)sdSharedWorkspace=null;for(const id of ['bMx','bMp','bMail']){const el=document.getElementById(id);if(el)el.disabled=false;}setSync('ok','Ready');}
    function end(denied,partial=false){if(stopped)return;const show=current();dispose();render();if(show){let notice=sdRevokedNotice(denied);if(partial&&denied)notice=notice.replace('The Director has removed your access to this project.','The Director has removed your access to this tool.').replace('You no longer have permission to view this screenplay.','Return to Projects to use your remaining permissions.');openModal('<div class="modal-b">'+notice+'</div>');}}
    function showCached(id,refresh=false){
      const key=sdToolForPage(id),age=Date.now()-cacheAt;
      if(document.hidden||age<0||age>=LEASE||!permitted(key)||!cache.has(key))return false;
-     const next=cache.get(key),changed=key!==activeTool||id!==activePage||(project!==next&&JSON.stringify(project)!==JSON.stringify(next));
+     const next=cache.get(key),changed=!data.childNodes.length||key!==activeTool||id!==activePage||(project!==next&&JSON.stringify(project)!==JSON.stringify(next));
      if(key!==activeTool||id!==activePage)view={};
      project=next;activeTool=key;activePage=id;verifiedAt=cacheAt;
      if(changed){const scroll=host.scrollTop;draw();host.scrollTop=refresh?scroll:0;}else if(!refresh)chrome();
-     reveal();return true;
+     renderTeamActivity();reveal();return true;
    }
    async function load(id,refresh=false){
-     if(!current()||busy||document.hidden)return;
+     if(!current()||busy||saving||document.hidden)return;
      const key=sdToolForPage(id);if(!key||!permitted(key)){toast('This tool is not available in the shared workspace.');return;}
      busy=true;const version=generation,at=Date.now();if(!refresh)status.hidden=false;
      try{
@@ -11172,9 +11357,19 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
        if(!result.project||!['view','edit'].includes(result.permissions?.[key])||Date.now()-at>=LEASE||Date.now()<at){end(false);return;}
        // Replace the whole cache atomically: permissions can change cross-tool dependencies.
        const permissionChanged=JSON.stringify(permission)!==JSON.stringify(result.permissions);
+       const nextTicket=sdSharedEditTicket(result),previousTicket=JSON.stringify(ticket),changedTicket=previousTicket!==JSON.stringify(nextTicket);
+       const pending=!!focused&&fields.has(focused)&&sdSharedFieldValue(focused)!==fields.get(focused).original;
+       if(changedTicket&&sdSharedKeepPending({permissionChanged,ticket,nextTicket,permission:result.permissions,tool:activeTool,key,dirty:pending})){
+         // Retain the field and its original revision, not the newest ticket.
+         // Only after an authorized read with identical grants renew the access lease.
+         verifiedAt=at;cache.clear();cacheAt=at;
+         activity=result.activity?{tool:key,events:result.activities||[result.activity]}:null;renderTeamActivity();
+         return;
+       }
+       if((permissionChanged||changedTicket)&&pending)toast('Project or access changed. Unsaved field was not submitted.');
        permission=result.permissions;installCache(result,key,at);
        if(!permitted(activeTool)){end(true, Object.values(permission).some(v=>v==='view'||v==='edit'));return;}
-       if(permissionChanged){data.replaceChildren();actions=new WeakMap();view={};project={title:result.project.title,production:result.project.production};conceal();}
+       if(permissionChanged||changedTicket){data.replaceChildren();actions=new WeakMap();fields=new WeakMap();focused=null;if(permissionChanged)view={};project={title:result.project.title,production:result.project.production};conceal();}
        const target=sdToolForPage(wantedPage);
        if(!permitted(target)){end(true,true);return;}
        if(!showCached(wantedPage,refresh&&wantedPage===activePage)){
@@ -11192,6 +11387,7 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
    }
    function navigate(id){
      if(!current())return;
+     if(saving){toast('Saving shared change. Try navigation again after the result.');return;}
      if(id==='home'||id==='projects'){dispose();if(id==='home')go('home');else render();return;}
      if(id==='write'&&!permitted('write')&&permitted('translation'))id='translate';
      if(!permitted(sdToolForPage(id))){toast('This tool is not available in the shared workspace.');return;}
@@ -11202,10 +11398,12 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
    }
    function guardClick(e){
      if(!current())return;const el=e.target instanceof Element?e.target:null;if(!el)return;
+     if(el.closest('#lnSlot [data-sd-team-history]')){e.stopImmediatePropagation();return;}
      const tab=el.closest('[data-sd-shared-tab]');const nav=el.closest('#nav button[data-sec],#nav2 button[data-sec]');const mobile=el.closest('.bbar button');
      if(mobile){e.preventDefault();e.stopImmediatePropagation();if(mobile.id==='bMenu')$('#msheet')?.classList.add('open');else{const tool=SD_SHARED_SECTIONS[mobile.dataset.tab];if(tool)navigate(SD_SHARED_PAGES[tool][0]);}return;}
-     if(el===back||tab||nav){e.preventDefault();e.stopImmediatePropagation();if(el===back)navigate('projects');else if(tab&&!tab.disabled)navigate(tab.dataset.sdSharedTab);else if(nav){$('#msheet')?.classList.remove('open','closing');navigate(nav.dataset.page);}return;}
+     if(el.closest('#bProjects,#sd-unified-back')||tab||nav){e.preventDefault();e.stopImmediatePropagation();if(el.closest('#bProjects,#sd-unified-back'))navigate('projects');else if(tab&&!tab.disabled)navigate(tab.dataset.sdSharedTab);else if(nav){$('#msheet')?.classList.remove('open','closing');navigate(nav.dataset.page);}return;}
      if(root.contains(el)){
+       if(saving){e.preventDefault();e.stopImmediatePropagation();return;}
        const button=el.closest('button');const action=button&&actions.get(button);
        // Suppress all original application action handlers; permit native read-only controls.
        e.stopImmediatePropagation();if(!button)return;e.preventDefault();if(!action||button.disabled)return;
@@ -11219,14 +11417,34 @@ async function sdOpenSharedScreenplay(pid,button,initialTool='write'){
      }
      e.preventDefault();e.stopImmediatePropagation();toast('Return to Projects to use other application controls.');
    }
-   function guardInput(e){if(!current())return;e.stopImmediatePropagation();const a=actions.get(e.target);if(!a){e.preventDefault();return;}if(a.kind==='search'){view.q=e.target.value;const q=view.q.toLowerCase().trim();data.querySelectorAll('[data-q]').forEach(el=>el.hidden=!!q&&!el.dataset.q.includes(q));}else if(a.kind==='select'&&e.type==='change'){if(a.key==='sidesDay'){view.sides={day:e.target.value,pick:[],cast:[]};}else view[a.key]=e.target.value;if(!data.hidden&&Date.now()-verifiedAt<LEASE){try{draw();}catch(e){end(false);}}}}
-   function guardKeys(e){if(!current())return;e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();navigate('projects');}else if((e.metaKey||e.ctrlKey)&&['s','p','o','z','y'].includes(e.key.toLowerCase()))e.preventDefault();}
+   // The shared workspace never invokes the owner's mutation or autosave handlers.
+   async function submitField(el){
+     const field=fields.get(el);if(!current()||!field||saving)return;
+     const value=sdSharedFieldValue(el);if(value===field.original)return;
+     if(document.hidden||data.hidden||Date.now()-verifiedAt>=LEASE||Date.now()<verifiedAt||permission[activeTool]!=='edit'||!ticket){toast('Access changed. This field was not saved.');focusCheck();return;}
+     const request=sdSharedEditRequest(pid,activeTool,ticket,field.binding,value);
+     if(!request){toast('This value could not be saved.');try{draw();}catch(e){end(false);}return;}
+     // Freeze the single request at its exact revision. Never retry a mutation automatically.
+     saving=true;generation++;cache.clear();ticket=null;fields=new WeakMap();focused=null;try{draw();}catch(e){saving=false;end(false);return;}status.hidden=false;status.textContent='· Saving shared change...';
+     const version=generation,requestedPage=activePage;wantedPage=requestedPage;
+     try{
+       const result=await api.call('sdSharedRead',request);
+       if(!current()||version!==generation)return;
+       if(!result.project||!sdSharedEditTicket(result)||result.permissions?.[request.tool]!=='edit'){toast('Save response could not be verified. Refreshing project.');return;}
+       toast('Shared change saved.');
+     }catch(e){if(current()&&version===generation){const code=String(e?.code||'');toast(code.endsWith('aborted')?'Project changed. Your field was not saved. Reload and try again.':code.endsWith('permission-denied')?'Permission changed. Your field was not saved.':'Save could not be confirmed. Check the refreshed project before retrying.');}}
+     finally{saving=false;if(current()){status.textContent='· Verifying project access...';nextCheck=0;void load(wantedPage,true);}}
+   }
+   function guardFocus(e){if(!current())return;const el=e.target;if(data.contains(el))e.stopImmediatePropagation();if(fields.has(el))focused=el;}
+   function guardBlur(e){if(!current())return;const el=e.target;if(data.contains(el))e.stopImmediatePropagation();if(focused===el)focused=null;if(fields.has(el)&&!['INPUT','SELECT','TEXTAREA'].includes(el.tagName))void submitField(el);}
+   function guardInput(e){if(!current())return;e.stopImmediatePropagation();if(fields.has(e.target)){if(e.type==='change')void submitField(e.target);return;}const a=actions.get(e.target);if(!a){e.preventDefault();return;}if(a.kind==='search'){view.q=e.target.value;const q=view.q.toLowerCase().trim();data.querySelectorAll('[data-q]').forEach(el=>el.hidden=!!q&&!el.dataset.q.includes(q));}else if(a.kind==='select'&&e.type==='change'){if(a.key==='sidesDay'){view.sides={day:e.target.value,pick:[],cast:[]};}else view[a.key]=e.target.value;if(!data.hidden&&Date.now()-verifiedAt<LEASE){try{draw();}catch(e){end(false);}}}}
+   function guardKeys(e){if(!current())return;e.stopImmediatePropagation();if(fields.has(e.target)&&!e.isComposing){if(e.key==='Escape'){e.preventDefault();const f=fields.get(e.target);if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))e.target.value=f.original;else e.target.textContent=f.original;e.target.blur();return;}if(e.key==='Enter'&&fields.get(e.target).binding.target==='draftLine'){e.preventDefault();e.target.blur();return;}}if(e.key==='Escape'){e.preventDefault();navigate('projects');}else if((e.metaKey||e.ctrlKey)&&['s','p','o','z','y'].includes(e.key.toLowerCase()))e.preventDefault();}
    function guardSubmit(e){if(current()){e.preventDefault();e.stopImmediatePropagation();}}
-   function focusCheck(){if(!current())return;generation++;cache.clear();conceal();nextCheck=0;wantedPage=activePage;if(!document.hidden)void load(activePage,true);}
+   function focusCheck(){if(!current())return;activity=null;renderTeamActivity();generation++;cache.clear();ticket=null;fields=new WeakMap();focused=null;data.replaceChildren();conceal();nextCheck=0;wantedPage=activePage;if(!document.hidden)void load(activePage,true);}
    function visibility(){focusCheck();}
    function offline(){if(current())end(false);}
    function pageHidden(){if(current()){dispose();render();}}
-   const listeners=[[window,'click',guardClick,true],[window,'input',guardInput,true],[window,'change',guardInput,true],[window,'keydown',guardKeys,true],[window,'submit',guardSubmit,true],[window,'drop',guardSubmit,true],[window,'focus',focusCheck,false],[document,'visibilitychange',visibility,false],[window,'offline',offline,false],[window,'pagehide',pageHidden,false]];
+   const listeners=[[window,'click',guardClick,true],[window,'input',guardInput,true],[window,'change',guardInput,true],[window,'focusin',guardFocus,true],[window,'focusout',guardBlur,true],[window,'keydown',guardKeys,true],[window,'submit',guardSubmit,true],[window,'drop',guardSubmit,true],[window,'focus',focusCheck,false],[document,'visibilitychange',visibility,false],[window,'offline',offline,false],[window,'pagehide',pageHidden,false]];
    workspace={current,chrome,navigate,dispose};sdSharedWorkspace=workspace;host.replaceChildren(root);
    draw();if(document.hidden)conceal();else reveal();for(const [target,event,fn,capture] of listeners)target.addEventListener(event,fn,capture);
    timer=setInterval(()=>{if(!current()){const mounted=root.isConnected;dispose();if(mounted)render();return;}const age=Date.now()-verifiedAt;if(age>=LEASE||age<0){end(false);return;}if(!document.hidden&&Date.now()>=nextCheck)void load(wantedPage,true);},250);
@@ -11643,7 +11861,7 @@ async function openProject(id){
     }else{
       await flushNow();
     }
-const ie=(lsGet('index')||[]).find(x=>x.id===id);if(ie&&ie.space==='o'){otpForget();if(!GA.user){toast('Sign in to open this locked script.');return}if(!(await otpAsk(id,ie.title)))return}else otpForget();if(ie&&GA.fb&&spSecure(ie.space||'me')&&ie.space!=='o'&&!SV.vk){if(!(await svUnlockAsk({why:'This screenplay is end-to-end encrypted. Unlock your vault to open it.'})))return}const writerOpenAccount=wrSessionAccount(),writerOpenKey=OTPK[id];const p=await loadProject(id);if(!p){toast('That project could not be opened.');return}const recoveredWriter=await wrSessionRead(p);if(p.space==='o'&&(p.id!==id||!wrSessionAuthorized(p,writerOpenAccount,writerOpenKey))){toast('Screenplay authorization changed. Open again.');return}P=p;
+const ie=(lsGet('index')||[]).find(x=>x.id===id);if(ie&&ie.space==='o'){otpForget();if(!GA.user){toast('Sign in to open this locked script.');return}if(!(await otpAsk(id,ie.title)))return}else otpForget();if(ie&&GA.fb&&spSecure(ie.space||'me')&&ie.space!=='o'&&!SV.vk){if(!(await svUnlockAsk({why:'This screenplay is end-to-end encrypted. Unlock your vault to open it.'})))return}const writerOpenAccount=wrSessionAccount(),writerOpenKey=OTPK[id];const ownerPull=sdOwnerPulls.get(id);if(ownerPull){try{await ownerPull}catch(e){toast('Could not verify the synchronized local copy. Try again.');return}}const p=await loadProject(id);if(!p){toast('That project could not be opened.');return}const recoveredWriter=await wrSessionRead(p);if(p.space==='o'&&(p.id!==id||!wrSessionAuthorized(p,writerOpenAccount,writerOpenKey))){toast('Screenplay authorization changed. Open again.');return}P=p;
     if(p.space==='o'){
         void sdPublishOwnerTitle(
             p.id,p.title,+p.updated||0,GA.user
@@ -11896,16 +12114,13 @@ function bookClose(){const el=BK.el;if(!el)return;BK.el=null;bkSound('close');do
   try{BK.prevFocus&&BK.prevFocus.focus&&BK.prevFocus.focus()}catch(e){}}
 /* ================= Email a report ================= */
 const MAIL_RE=/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
-function openMail(){if(!P||!lastExp){toast('Open a report first, then press Email.');return}const name=PG[page]?PG[page].t:'Report';const saved=(lsGet('mailTo')||'');const wp=wmPrefs();
+function openMail(){if(!P||!lastExp){toast('Open a report first, then press Email.');return}const name=PG[page]?PG[page].t:'Report';const saved=(lsGet('mailTo')||'');
   openModal(`<div class="modal-h"><h2>Email "${esc(name)}"</h2><button class="btn ghost" data-close>Close</button></div>
   <div class="modal-b"><label class="small">To (one or more emails, comma separated)<input id="mTo" class="inp" type="text" inputmode="email" autocomplete="email" value="${esc(saved)}" placeholder="name@example.com"></label>
   <label class="small">Subject<input id="mSub" class="inp" type="text" value="${esc((P.title||'Film')+' - '+name)}"></label>
   <label class="small">Message<textarea id="mMsg" class="inp" rows="3">Please find the ${esc(name)} for ${esc(P.title||'the film')} attached.</textarea></label>
   <label class="small">File<select id="mFmt" class="inp"><option value="pdf">PDF (.pdf)</option><option value="xlsx">Excel (.xlsx)</option></select></label>
-  <div id="mWm" class="fieldbox" style="margin-top:8px"><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="mWmOn" ${wp.on?'checked':''}> <b>Add a watermark</b></label>
-  <div class="sset-g" style="margin:6px 0 0"><label class="small">Text<input id="mWmT" class="inp" type="text" maxlength="60" value="${esc(wp.text)}" placeholder="CONFIDENTIAL or a person's name"></label>
-  <label class="small">Placement<select id="mWmP" class="inp">${WM_POS.map(([k,l])=>`<option value="${k}"${wp.pos===k?' selected':''}>${l}</option>`).join('')}</select></label></div>
-  <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="mWmD" ${wp.date?'checked':''}> Add date and time</label></div>
+  <p id="mWm" class="small muted">ScriptDesk branding is included automatically on every PDF.</p>
   <div id="mSetup" class="fieldbox" style="display:none;margin-top:8px"></div>
   <p class="small muted" id="mHint">${NATIVE||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)?'Your mail app opens with the file attached.':'The file is saved, then your mail app opens. Attach the saved file to the mail.'}</p></div>
   <div class="modal-f"><button class="btn" data-close>Cancel</button><button class="btn pri" id="mGo">Send</button></div>`);
@@ -11931,9 +12146,7 @@ async function sendMail(){const to=$('#mTo').value.split(/[,;\s]+/).filter(Boole
   const sub=$('#mSub').value.trim(),msg=$('#mMsg').value.trim(),kind=$('#mFmt').value,name=PG[page]?PG[page].t:'Report',btn=$('#mGo');btn.disabled=true;btn.textContent='Preparing…';
   try{let fn,data;if(kind==='xlsx'){await loadXlsx();const wb=XLSX.utils.book_new();lastExp.sheets.forEach(sh=>addSheet(wb,sh,name,DOC_CLASSIC.includes(page)));fn=fname(name,'xlsx');data=XLSX.write(wb,{bookType:'xlsx',type:'array'})}
     else{const pdf=await buildPdf(name,lastExp,DOC_CLASSIC.includes(page));fn=fname(name,'pdf');
-      const wo=Object.assign(wmPrefs(),{on:$('#mWmOn').checked,text:$('#mWmT').value,pos:$('#mWmP').value,date:$('#mWmD').checked});
-      if(wo.on&&!wmText(wo)){toast('Type the watermark text, or untick the watermark.');btn.disabled=false;btn.textContent='Send';return}
-      if(wo.on)wmApply(pdf,wo);data=pdf.output('arraybuffer')}
+      data=await pdfOut(pdf)}
     lsSet('mailTo',to.join(', '));
     if(window.sdMail&&MAILCFG&&(MAILCFG.has||MAILCFG.gmail)){btn.textContent='Sending…';const r=await window.sdMail.send({to,subject:sub,text:msg,filename:fn,b64:b64(data)});
       if(r&&r.ok){closeModal();toast('Sent to '+to.join(', '));return}
@@ -12212,7 +12425,7 @@ function prototypeAiMode(){
     );
     return c.prototype===true&&
       c.projectId==='scriptdesk-local-prototype'&&
-      location.origin==='http://localhost:8769';
+      location.origin==='http://localhost:8789';
   }catch(e){return false}
 }
 function aiCfg(){
@@ -12492,7 +12705,7 @@ function openSettings(note){
             Saving &amp; backups
           </button>
           <button class="btn" data-act="wmSet">
-            PDF watermark settings
+            PDF watermark: always on
           </button>
         </div>
       </div>`);
@@ -12530,7 +12743,7 @@ function openSettings(note){
   openModal(`<div class="modal-h"><h2>Settings</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b">
   ${note?`<div class="banner">${esc(note)}</div>`:''}
   <div class="fieldbox ai-adv"><label for="sProv">AI service</label><select id="sProv" style="background:var(--bg-2);border:1px solid var(--line);border-radius:5px;padding:7px 10px">${Object.entries(PGROUPS).map(([g,gl])=>`<optgroup label="${esc(gl)}">${Object.entries(PROVIDERS).filter(([,v])=>v.group===g).map(([k,v])=>`<option value="${k}" ${k===cur?'selected':''}>${esc(v.name)}  —  ${esc(v.tag)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-  <div class="fieldbox"><button class="btn" data-sec="open">Saving &amp; backups: your hard disk and older encrypted backups</button><button class="btn" data-act="wmSet">PDF watermark: ask me at the next download</button></div>
+  <div class="fieldbox"><button class="btn" data-sec="open">Saving &amp; backups: your hard disk and older encrypted backups</button><button class="btn" data-act="wmSet">PDF watermark: always on</button></div>
   <div id="sBody" class="ai-adv"></div>
   <div class="pool-box ai-adv"><h3>Your AI keys <span class="small muted">· free models found and switched automatically</span></h3>
     <p class="small muted" style="margin:0 0 8px;line-height:1.5">Choose a service above, paste its free key and press <b>Connect key</b>. ScriptDesk tests which free models work with that key and ranks them. Every request goes to the best one. When a model or a free limit runs out, it moves to the next model, then to your next key. Connect as many free keys as you like, even several for one service. Free allowances are never truly unlimited, but several keys multiply them.</p>
@@ -12638,7 +12851,7 @@ window.addEventListener('appinstalled',()=>{installEvt=null;$('#bInstall').hidde
 async function doInstall(){if(installEvt){installEvt.prompt();await installEvt.userChoice;installEvt=null;$('#bInstall').hidden=true}else openSettings()}
 window.addEventListener('online',()=>{if(STANDALONE)setSync('ok','Online · saved on this device')});
 window.addEventListener('offline',()=>{if(STANDALONE)setSync('ok','Offline · saved on this device')});
-if(STANDALONE&&location.origin!=='http://localhost:8769'&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost|^http:\/\/127\./.test(location.href)&&document.querySelector('link[rel="manifest"]')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+if(STANDALONE&&location.origin!=='http://localhost:8789'&&'serviceWorker' in navigator&&/^https:|^http:\/\/localhost|^http:\/\/127\./.test(location.href)&&document.querySelector('link[rel="manifest"]')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 
 
 /* ================= Google sign-in, Google Drive sync, auto sign-out and sign-in activity =================
@@ -12898,11 +13111,19 @@ async function gaAfterBoot(){if(!GA.user)return;
 const FB_CFG=(()=>{try{const m=document.querySelector('meta[name="sd-firebase"]');const c=m?JSON.parse(m.content):null;return c&&c.apiKey&&c.projectId?c:null}catch(e){return null}})();
 const FB_LOCAL=!!(FB_CFG&&FB_CFG.prototype&&
     FB_CFG.projectId==='scriptdesk-local-prototype'&&
-    location.origin==='http://localhost:8769');
+    location.origin==='http://localhost:8789');
 const FB_SERVER=!!window.__FB_FAKE||!!(FB_CFG&&FB_CFG.server); /* the ScriptDesk server functions are deployed (set "server": true in config/firebase.public.json) */
 const FBV='13.2.0',FBU=`https://www.gstatic.com/firebasejs/${FBV}/`;
 const FBX={ready:null};
 function fbOn(){return GA.applies&&!!(FB_CFG||window.__FB_FAKE)}
+// SD_PERFORMANCE_BASELINE_V1: bounded in-memory API timing, no payloads.
+const sdPerfSamples=[];
+function sdPerfRecord(name,start){
+    if(typeof name!=='string'||!/^[A-Za-z][A-Za-z0-9]{0,63}$/.test(name))return;
+    sdPerfSamples.push({operation:name,ms:Math.round(performance.now()-start)});
+    if(sdPerfSamples.length>100)sdPerfSamples.shift();
+}
+function sdPerfReport(){console.table(sdPerfSamples.slice());}
 function fbInit(){if(FBX.ready)return FBX.ready;
   FBX.ready=(async()=>{
     if(FB_CFG&&FB_CFG.prototype&&
@@ -12915,7 +13136,7 @@ function fbInit(){if(FBX.ready)return FBX.ready;
     const auth=AU.initializeAuth(app,Object.assign({persistence:[AU.indexedDBLocalPersistence,AU.browserLocalPersistence]},GA.desk?{}:{popupRedirectResolver:AU.browserPopupRedirectResolver}));
     const db=FS.getFirestore(app);
     if(FB_LOCAL){
-      FS.connectFirestoreEmulator(db,'127.0.0.1',8082);
+      FS.connectFirestoreEmulator(db,'127.0.0.1',8182);
     }
     const Uo=u=>u&&{uid:u.uid,email:String(u.email||'').toLowerCase(),name:u.displayName||'',picture:u.photoURL||'',verified:!!u.emailVerified,phone:u.phoneNumber||'',providers:(u.providerData||[]).map(p=>p.providerId)};
     const fns=FN.getFunctions(app,'asia-south1');let conf=null,rcv=null;
@@ -12944,6 +13165,14 @@ function fbInit(){if(FBX.ready)return FBX.ready;
       },
       get:async p=>{const s=await FS.getDoc(dref(p));return s.exists()?s.data():null},
       set:(p,d,merge)=>FS.setDoc(dref(p),d,merge?{merge:true}:{}),
+      // Local OTP project sync. Firestore retries the entire transaction on races.
+      ownerRevisionSync:(pid,request,account)=>{
+        const guard=()=>{if(!FB_LOCAL||!account||GA.user!==account||auth.currentUser?.uid!==account.sub||!sdOwnerId(pid))throw Error('Owner sync authorization changed');};
+        guard();
+        return FBX.call('sdOwnerRevisionSync',{...request,projectId:pid}).then(result=>{guard();return result;},error=>{
+          if(error?.code==='aborted'||error?.code==='functions/aborted')throw sdOwnerConflict();throw error;
+        });
+      },
       del:p=>FS.deleteDoc(dref(p)),
       list:async p=>(await FS.getDocs(cref(p))).docs.map(d=>({id:d.id,data:d.data()})),
       where:async(p,f,op,v,group)=>(await FS.getDocs(FS.query(group?FS.collectionGroup(db,p):cref(p),FS.where(f,op,v)))).docs.map(d=>({id:d.id,path:d.ref.path,data:d.data()})),
@@ -12951,6 +13180,8 @@ function fbInit(){if(FBX.ready)return FBX.ready;
         if(!FB_LOCAL)
           return (await FN.httpsCallable(fns,name)(data)).data;
 
+        const started=performance.now();
+        try{
         const headers={'Content-Type':'application/json'};
 
         if(auth.currentUser)
@@ -12980,6 +13211,7 @@ function fbInit(){if(FBX.ready)return FBX.ready;
           throw body.error||{code:'functions/internal'};
 
         return body.data;
+        }finally{sdPerfRecord(name,started);}
       },
       phoneLink:async(n,el)=>{try{conf=await AU.linkWithPhoneNumber(auth.currentUser,n,recap(el))}catch(e){try{if(rcv)rcv.clear()}catch(x){}rcv=null;throw e}},
       phoneReauth:async(n,el)=>{try{conf=await AU.reauthenticateWithPhoneNumber(auth.currentUser,n,recap(el))}catch(e){try{if(rcv)rcv.clear()}catch(x){}rcv=null;throw e}},
@@ -13737,7 +13969,11 @@ async function sdOpenTeam(){
     if(document.getElementById('sd-team-screen'))return;
 
     
-    const uid=GA.user.sub;
+    const account=GA.user;
+    const uid=account.sub;
+    let loadVersion=0,loadController=null;
+    const current=()=>d.isConnected&&d.open&&GA.user===account&&account.verified;
+
 
     const portal=document.getElementById('modalRoot');
 
@@ -14109,6 +14345,8 @@ async function sdOpenTeam(){
             }
         }
 
+        loadVersion++;
+        loadController?.abort();
         if(d.open)d.close();
         d.remove();
     }
@@ -14172,6 +14410,7 @@ async function sdOpenTeam(){
                 const img=document.createElement('img');
 
                 img.alt='';
+                img.decoding='async';
                 img.referrerPolicy='no-referrer';
 
                 img.onload=()=>{
@@ -14216,14 +14455,13 @@ async function sdOpenTeam(){
 
     inviteButton.after(panel);
 
-    async function request(action,data={}){
-
+    async function request(action,data={},signal){
+        if(!current()||signal?.aborted)throw Error('Team screen closed');
         const fx=await fbInit();
-
-        return fx.call('sdTeamManage',{
-            action,
-            ...data
-        });
+        if(!current()||signal?.aborted)throw Error('Team screen closed');
+        const result=await fx.call('sdTeamManage',{action,...data},signal);
+        if(!current()||signal?.aborted)throw Error('Team screen closed');
+        return result;
     }
 
     function message(text){
@@ -14501,14 +14739,16 @@ async function sdOpenTeam(){
     async function load(){
 
         inviteButton.disabled=true;
-
+        const version=++loadVersion;
+        loadController?.abort();
+        const controller=new AbortController();
+        loadController=controller;
+        const active=()=>current()&&version===loadVersion;
+        const deadline=setTimeout(()=>controller.abort(),12000);
         try{
-
-            const state=await request('state');
-
-            if(!d.isConnected ||
-               !GA.user ||
-               GA.user.sub!==uid)return;
+            const state=await request('state',{},controller.signal);
+            if(!active())return;
+            sdRememberProjectShareRole(account,state.role);
 
             list.replaceChildren();
 
@@ -14659,10 +14899,13 @@ async function sdOpenTeam(){
             status.hidden=true;
 
         }catch(e){
-
-            message(
-                'Unable to load Team. Close and reopen to retry.'
-            );
+            if(!active())return;
+            // Never retain a stale authorized roster after a failed refresh.
+            list.replaceChildren();
+            message('Unable to load Team. Close and reopen to retry.');
+        }finally{
+            clearTimeout(deadline);
+            if(loadController===controller)loadController=null;
         }
     }
 
@@ -15144,9 +15387,10 @@ function secureLocalSave(o){if(sdRenderingShared)throw Error('Shared render cann
   if(o.space!=='o')return secureLocalSaveNow(o);
 
   const prev=otpLocalWrites.get(o.id)||Promise.resolve();
+  const guarded=FB_LOCAL,account=guarded?GA.user:null,ns=guarded?LSKEY:null,key=guarded?OTPK[o.id]:null;
 
   const pending=prev.catch(()=>{}).then(
-    ()=>secureLocalSaveNow(o)
+    ()=>guarded&&(!account||!key||GA.user!==account||LSKEY!==ns||OTPK[o.id]!==key)?false:secureLocalSaveNow(o)
   );
 
   otpLocalWrites.set(o.id,pending);
@@ -15161,10 +15405,30 @@ function secureLocalSave(o){if(sdRenderingShared)throw Error('Shared render cann
   return pending;
 }
 
+// SD_COLLAB_NOOP_SAVE_V1: a fresh AES-GCM nonce is not a content edit.
+async function sdOwnerReuseEnvelope(o,key,prior){
+  if(!prior||prior.id!==o.id||prior.space!=='o'||prior.updated!==o.updated)return null;
+  try{
+    const opened=await openJson(key,prior);
+    // Exact serialization also preserves the close-project verification contract.
+    if(JSON.stringify(opened)!==JSON.stringify(o))return null;
+    return JSON.parse(sdOwnerEnvelope(prior));
+  }catch(e){return null;}
+}
 async function secureLocalSaveNow(o){let k;
+  const guarded=FB_LOCAL&&o.space==='o',account=guarded?GA.user:null,ns=guarded?LSKEY:null,gaNS=guarded?GA_NS:null;
+  const current=()=>!guarded||(!!account&&GA.user===account&&LSKEY===ns&&GA_NS===gaNS&&OTPK[o.id]===k);
   if(o.space==='v')k=await pkMake(o);
   if(!k)k=await boxKey(o.space,o.id,o.pk);
-  if(!k)return false;const box=Object.assign({__sd:1,id:o.id,space:o.space,updated:o.updated,title:o.title,pk:o.pk||null},await sealJson(k,o));
+  if(!k||!current())return false;
+  let envelope=null;
+  if(guarded){
+    const prior=await csBox(o.id);if(!current())return false;
+    envelope=await sdOwnerReuseEnvelope(o,k,prior);if(!current())return false;
+  }
+  if(!envelope)envelope=await sealJson(k,o);
+  if(!current())return false;
+  const box=Object.assign({__sd:1,id:o.id,space:o.space,updated:o.updated,title:o.title,pk:o.pk||null},envelope);
   lsSet('p.'+o.id,box);return IDB.set('p.'+o.id,box)}
 async function secureLocalOpen(box){if(!box||!box.__sd)return box;const k=await boxKey(box.space,box.id,box.pk);if(!k)return null;
   try{return await openJson(k,box)}catch(e){}
@@ -15173,8 +15437,121 @@ async function secureLocalOpen(box){if(!box||!box.__sd)return box;const k=await 
   return null}
 
 /* ---------- cloud sync through Firestore ---------- */
+// SD_OWNER_REVISION_SYNC_V1 — local prototype only.
+const SD_OWNER_CHUNK=700000,SD_OWNER_LIMIT=8000000;
+const sdOwnerConflict=()=>Object.assign(Error('Project revision changed; encrypted local copy retained.'),{code:'sd/revision-conflict'});
+const sdOwnerId=x=>typeof x==='string'&&/^[\w-]{1,128}$/.test(x)&&!['__proto__','constructor','prototype'].includes(x);
+const sdOwnerValidHash=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+async function sdOwnerHash(s){const raw=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(raw),b=>b.toString(16).padStart(2,'0')).join('');}
+function sdOwnerEnvelope(x){if(!x||![0,1].includes(x.z)||typeof x.iv!=='string'||!/^[A-Za-z0-9+/]{16}$/.test(x.iv)||typeof x.ct!=='string'||x.ct.length<24||x.ct.length>SD_OWNER_LIMIT||!/^[A-Za-z0-9+/]+={0,2}$/.test(x.ct)||x.ct.length%4!==0)throw Error('Invalid encrypted snapshot');return JSON.stringify({iv:x.iv,ct:x.ct,z:x.z});}
+async function sdOwnerSnapshot(tx,ref,owner){
+ const snap=await tx.get(ref);if(!snap.exists())return null;
+ const meta=snap.data();if(meta.sp!=='o'||meta.by!==owner||!Number.isSafeInteger(meta.u)||meta.u<0||!Number.isInteger(meta.n)||meta.n<1||meta.n>24)throw sdOwnerConflict();
+ const docs=await Promise.all(Array.from({length:meta.n},(_,i)=>tx.get(ref+'/c/'+i)));
+ const parts=docs.map(d=>{if(!d.exists()||typeof d.data().d!=='string'||d.data().d.length>SD_OWNER_CHUNK)throw Error('Missing encrypted chunk');return d.data().d;});
+ const raw=parts.join('');if(raw.length>SD_OWNER_LIMIT)throw Error('Snapshot exceeds atomic sync limit');
+ const envelope=sdOwnerEnvelope(JSON.parse(raw));const revision=await sdOwnerHash(raw);const localHash=await sdOwnerHash(envelope);
+ // The actual ciphertext determines the revision; do not trust metadata alone.
+ return {meta,revision,localHash,envelope};
+}
+async function sdOwnerTransaction(tx,ref,owner,request,guard=()=>{}){
+ guard();const remote=await sdOwnerSnapshot(tx,ref,owner);guard();
+ if(request.action==='read')return remote;
+ if(!['write','delete'].includes(request.action))throw Error('Invalid sync action');
+ if(request.expected!==null&&!sdOwnerValidHash(request.expected))throw sdOwnerConflict();
+ if((remote?.revision||null)!==request.expected)throw sdOwnerConflict();
+ if(request.action==='delete'){
+   if(remote){for(let i=0;i<remote.meta.n;i++)tx.delete(ref+'/c/'+i);tx.delete(ref);}
+   return null;
+ }
+ const envelope=sdOwnerEnvelope(JSON.parse(request.envelope));
+ if(!Number.isSafeInteger(request.updated)||request.updated<0)throw Error('Invalid update time');
+ if(remote&&request.updated<remote.meta.u)throw sdOwnerConflict();
+ // Bound transaction size conservatively; fail without a partial upload.
+ if(envelope.length+(remote?.envelope.length||0)>SD_OWNER_LIMIT)throw Error('Snapshot exceeds atomic sync limit');
+ const revision=await sdOwnerHash(envelope);guard();
+ const n=Math.ceil(envelope.length/SD_OWNER_CHUNK);
+ for(let i=0;i<n;i++)tx.set(ref+'/c/'+i,{d:envelope.slice(i*SD_OWNER_CHUNK,(i+1)*SD_OWNER_CHUNK)});
+ for(let i=n;i<(remote?.meta.n||0);i++)tx.delete(ref+'/c/'+i);
+ const meta={u:request.updated,sp:'o',kv:0,by:owner,t:'',z:JSON.parse(envelope).z,n,rev:revision};
+ tx.set(ref,meta);return {meta,revision,localHash:revision,envelope};
+}
+function sdOwnerDecision({local,remote,base,legacy}){
+ // Match exact ciphertext, never infer a safe baseline solely from timestamps.
+ if(local&&remote&&local.hash===remote.localHash)return local.updated===remote.meta.u?'adopt':'conflict';
+ if(!local&&!remote)return 'none';
+ if(!local)return base?'conflict':'pull';
+ if(!remote)return base||legacy?'conflict':'create';
+ if(!base||!sdOwnerValidHash(base.revision)||!sdOwnerValidHash(base.localHash))return 'conflict';
+ const localChanged=local.hash!==base.localHash,remoteChanged=remote.revision!==base.revision;
+ if(localChanged&&remoteChanged)return 'conflict';
+ if(localChanged)return 'push';
+ if(remoteChanged)return 'pull';
+ return 'adopt';
+}
+
 const CS={busy:false,again:false,timer:0,last:0,msg:''};
 const CS_CHUNK=700000;
+const sdOwnerPulls=new Map();
+async function sdOwnerSyncOne(fx,col,pid,entry,listed,st,account){
+ const ns=LSKEY;const check=()=>{if(GA.user!==account||LSKEY!==ns)throw Error('Owner sync authorization changed');};
+ check();if(col!==`users/${account.sub}/projects`||!sdOwnerId(pid))throw sdOwnerConflict();
+ if(otpLocalWrites.has(pid))return 'defer';
+ const localBox=entry?await csBox(pid):null;check();
+ if(entry&&(!localBox||entry.space!=='o'))return 'conflict';
+ if(localBox&&(+entry.updated||0)!==(+localBox.updated||0))return 'defer';
+ const local=localBox?{hash:await sdOwnerHash(sdOwnerEnvelope(localBox)),updated:localBox.updated}:null;
+ let remote=await fx.ownerRevisionSync(pid,{action:'read'},account);check();
+ st.rev=st.rev||{};const revisions=st.rev[col]=st.rev[col]||{};const m=st.m[col]=st.m[col]||{};
+ const baseKey='sd.owner.base.'+pid;
+ const protectedProject=remote?.protected===true;
+ let decision=sdOwnerDecision({local,remote,base:revisions[pid],legacy:m[pid]||listed});
+ // Only equivalent content may be reconciled automatically. Do not overwrite a
+ // distinct local copy or bypass the ordinary closed-editor/pending-save checks.
+ if(decision==='conflict'&&local&&remote?.protected===true&&!otpOpening&&!otpClosing&&P?.id!==pid&&!otpLocalWrites.has(pid)){
+   const comparison=await fx.ownerRevisionSync(pid,{action:'compare',expected:remote.revision,updated:local.updated,envelope:sdOwnerEnvelope(localBox)},account);check();
+   if(comparison?.equivalent===true&&comparison.revision===remote.revision)decision='pull';
+ }
+ // Keep only the last accepted encrypted baseline, scoped by the existing IDB account namespace.
+ const remember=async snapshot=>{check();if(protectedProject){
+   if(!await IDB.set(baseKey,{revision:snapshot.revision,localHash:snapshot.localHash,updated:snapshot.meta.u,envelope:snapshot.envelope}))throw Error('Could not retain encrypted sync baseline');check();
+ }revisions[pid]={revision:snapshot.revision,localHash:snapshot.localHash};m[pid]=snapshot.meta.u;if(!lsSet('csync',st))throw Error('Could not store sync revision');};
+ if(decision==='conflict'&&local&&protectedProject&&!otpOpening&&!otpClosing&&P?.id!==pid&&!otpLocalWrites.has(pid)){
+   const base=await IDB.get(baseKey);check();
+   if(base&&base.revision===revisions[pid]?.revision&&base.localHash===revisions[pid]?.localHash&&await sdOwnerHash(base.envelope)===base.localHash){
+     check();const latest=await csBox(pid);check();
+     if(!latest||await sdOwnerHash(sdOwnerEnvelope(latest))!==local.hash||otpOpening||otpClosing||P?.id===pid||otpLocalWrites.has(pid))return 'defer';
+     // Save the exact merged server snapshot only after the server's revision-checked transaction.
+     const saved=await fx.ownerRevisionSync(pid,{action:'merge',expected:remote.revision,updated:local.updated,envelope:sdOwnerEnvelope(localBox),baseRevision:base.revision,baseEnvelope:base.envelope,baseUpdated:base.updated},account);check();
+     remote=saved;decision='pull';
+   }
+ }
+ if(decision==='conflict')return decision;
+ if(decision==='adopt'){await remember(remote);return 'ok';}
+ if(decision==='none')return 'ok';
+ if(decision==='create'||decision==='push'){
+   const saved=await fx.ownerRevisionSync(pid,{action:'write',expected:remote?.revision||null,envelope:sdOwnerEnvelope(localBox),updated:local.updated},account);
+   await remember(saved);void sdPublishOwnerTitle(pid,localBox.title,saved.meta.u,account);return 'ok';
+ }
+ // Never replace a running editor or a pending encrypted local save.
+ if(otpOpening||otpClosing||P?.id===pid||otpLocalWrites.has(pid))return 'defer';
+ // Verify the local snapshot did not change while the cloud read was running.
+ const latest=await csBox(pid);check();
+ const latestHash=latest?await sdOwnerHash(sdOwnerEnvelope(latest)):null;check();
+ if(latestHash!==(local?.hash||null)||otpOpening||otpClosing||P?.id===pid||otpLocalWrites.has(pid))return 'defer';
+ if(!remote)return 'conflict';
+ const box={__sd:1,id:pid,space:'o',updated:remote.meta.u,title:entry?.title||'Locked script',...JSON.parse(remote.envelope)};
+ // The open-project path waits for this local storage operation, never for network verification.
+ const pending=(async()=>{
+   check();if(!lsSet('p.'+pid,box))throw Error('Local encrypted save failed');
+   if(!await IDB.set('p.'+pid,box))throw Error('Local encrypted save failed');check();
+   const index=(lsGet('index')||[]).filter(x=>x.id!==pid);
+   index.unshift({id:pid,title:box.title,updated:box.updated,space:'o',scenes:entry?.scenes||0,sample:false});
+   if(!lsSet('index',index))throw Error('Local index update failed');await remember(remote);
+ })();
+ sdOwnerPulls.set(pid,pending);try{await pending;}finally{if(sdOwnerPulls.get(pid)===pending)sdOwnerPulls.delete(pid);}
+ return 'pulled';
+}
 const csCol=s=>String(s).startsWith('t:')?`teams/${s.slice(2)}/projects`:`users/${GA.user.sub}/projects`;
 function csSoon(ms){if(!(GA.fb&&GA.user))return;clearTimeout(CS.timer);CS.timer=setTimeout(()=>csSync('save'),ms||4000)}
 async function csKey(sp,id,w){if(sp==='v')return (id&&w?await pkOpen(id,w):null)||SV.vk;if(String(sp).startsWith('t:'))return TEAMS.keys[sp.slice(2)]||null;return null}
@@ -15184,6 +15561,7 @@ async function csPack(o){const sp=spOf(o);if(sp==='o'){const box=await csBox(o.i
 async function csPut(col,o){
     const titleAccount=GA.user;
     const fx=await fbInit();const p=await csPack(o);const n=Math.max(1,Math.ceil(p.d.length/CS_CHUNK));
+  if(FB_LOCAL&&p.sp==='o')throw Error('Locked projects must use revision-safe sync');
   for(let i=0;i<n;i++)await fx.set(`${col}/${o.id}/c/${i}`,{d:p.d.slice(i*CS_CHUNK,(i+1)*CS_CHUNK)});
   await fx.set(`${col}/${o.id}`,Object.assign(p.meta,{n}));
 
@@ -15209,12 +15587,31 @@ async function csStoreLocal(o){if(o.__box){const box=Object.assign({__sd:1},o);d
   const idx=(lsGet('index')||[]).filter(x=>x.id!==o.id);const was=(lsGet('index')||[]).find(x=>x.id===o.id);idx.push({id:o.id,title:o.title,production:o.production,updated:o.updated,scenes:o.space==='o'&&!(o.scenes||[]).length&&was?was.scenes:(o.scenes||[]).length,sample:false,space:spOf(o)});idx.sort((a,b)=>b.updated-a.updated);lsSet('index',idx)}
 function csSetStatus(state,msg){CS.msg=msg;if(GA.user)setSync(state,msg);const s=document.getElementById('gaSyncLine');if(s)s.textContent=msg}
 async function csSync(reason){if(!(GA.fb&&GA.user)||GA.mode==='offline'&&navigator.onLine===false)return;if(CS.busy){CS.again=true;return}CS.busy=true;CS.again=false;
-  try{csSetStatus('busy','Syncing…');const fx=await fbInit();await csTeams();const st=lsGet('csync')||{};st.m=st.m||{};st.del=st.del||[];
-    for(const [col,pid] of st.del.slice()){try{await csDel(col,pid)}catch(e){if(!/permission/i.test(e.message||''))throw e}st.del=st.del.filter(x=>!(x[0]===col&&x[1]===pid));if(st.m[col])delete st.m[col][pid]}
+  try{const syncAccount=GA.user,syncNS=LSKEY;const syncCheck=()=>{if(GA.user!==syncAccount||LSKEY!==syncNS)throw Error('Sync account changed');};csSetStatus('busy','Syncing…');const fx=await fbInit();await csTeams();syncCheck();const st=lsGet('csync')||{};st.m=st.m||{};st.del=st.del||[];let conflicts=0,deferred=0;
+    for(const [col,pid] of st.del.slice()){
+      syncCheck();
+      if(FB_LOCAL&&col===`users/${syncAccount.sub}/projects`){
+        const info=await fx.get(`${col}/${pid}`);syncCheck();
+        if(info?.sp==='o'||st.rev?.[col]?.[pid]){
+          try{const snapshot=await fx.ownerRevisionSync(pid,{action:'read'},syncAccount);syncCheck();
+            if(snapshot){const expected=st.rev?.[col]?.[pid]?.revision;if(!sdOwnerValidHash(expected))throw sdOwnerConflict();await fx.ownerRevisionSync(pid,{action:'delete',expected},syncAccount);}
+            syncCheck();if(st.rev?.[col])delete st.rev[col][pid];
+          }catch(e){if(e.code==='sd/revision-conflict'){conflicts++;continue;}throw e;}
+        }else{try{await csDel(col,pid)}catch(e){if(!/permission/i.test(e.message||''))throw e}}
+      }else{try{await csDel(col,pid)}catch(e){if(!/permission/i.test(e.message||''))throw e}}
+      syncCheck();st.del=st.del.filter(x=>!(x[0]===col&&x[1]===pid));if(st.m[col])delete st.m[col][pid];
+    }
     const spaces=['me',...TEAMS.list.filter(t=>t.mine&&TEAMS.keys[t.id]).map(t=>'t:'+t.id)];let changedOpen=false,added=0,locked=0;
     for(const sp of spaces){const col=csCol(sp);const m=st.m[col]=st.m[col]||{};const remote={};(await fx.list(col)).forEach(x=>remote[x.id]=x.data);
       const local={};(lsGet('index')||[]).forEach(x=>{const s2=x.space||'me';if(csCol(s2)===col&&!x.sample)local[x.id]=x});
-      for(const pid of Object.keys(remote)){const r=remote[pid],ru=+r.u||0,l=local[pid],base=m[pid]||0,lu=l?+l.updated||0:0;
+      const handled=new Set();
+      if(FB_LOCAL&&sp==='me')for(const pid of new Set([...Object.keys(remote),...Object.keys(local)])){
+        if(remote[pid]?.sp!=='o'&&local[pid]?.space!=='o'&&!st.rev?.[col]?.[pid])continue;
+        handled.add(pid);if(st.del.some(x=>x[0]===col&&x[1]===pid))continue;
+        try{const outcome=await sdOwnerSyncOne(fx,col,pid,local[pid],remote[pid],st,syncAccount);if(outcome==='conflict')conflicts++;if(outcome==='defer')deferred++;if(outcome==='pulled')added++;}
+        catch(e){if(e.code==='sd/revision-conflict'){conflicts++;continue;}throw e;}
+      }
+      for(const pid of Object.keys(remote)){if(handled.has(pid))continue;const r=remote[pid],ru=+r.u||0,l=local[pid],base=m[pid]||0,lu=l?+l.updated||0:0;
         const rsp=r.sp==='t'?sp:r.sp==='v'?'v':r.sp==='o'?'o':'me';
         if(l&&ru<=base)continue;if(l&&ru===lu){m[pid]=ru;continue}
         if(spSecure(rsp)&&rsp!=='o'&&!(await csKey(rsp,r.id,r.pk))){locked++;continue}
@@ -15223,12 +15620,12 @@ async function csSync(reason){if(!(GA.fb&&GA.user)||GA.mode==='offline'&&navigat
         if(l&&lu>base){const c=JSON.parse(JSON.stringify(o));c.id=uid();c.title=(o.title||'Untitled')+' (copy from another device, '+new Date(ru||Date.now()).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})+')';c.updated=Date.now();await csStoreLocal(c);added++;m[pid]=ru;continue}
         if(P&&P.id===pid){const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('[contenteditable],input,textarea'))continue;if(o.__box)continue;P=o;changedOpen=true}
         await csStoreLocal(o);m[pid]=+o.updated||ru;if(!l)added++}
-      for(const pid of Object.keys(m)){if(remote[pid])continue;const l=local[pid];if(!l){delete m[pid];continue}
+      for(const pid of Object.keys(m)){if(handled.has(pid)||remote[pid])continue;const l=local[pid];if(!l){delete m[pid];continue}
         if((+l.updated||0)<=m[pid]){lsDel('p.'+pid);await IDB.del('p.'+pid);lsSet('index',(lsGet('index')||[]).filter(x=>x.id!==pid));delete m[pid];if(P&&P.id===pid){P=null;changedOpen=true}}else delete m[pid]}
-      for(const l of Object.values(local)){if(m[l.id]&&(+l.updated||0)<=m[l.id])continue;let o;if(l.space==='o'){o={id:l.id,space:'o',updated:l.updated,scenes:[]};const bx=await csBox(l.id);if(!bx)continue;if(m[l.id]&&(+bx.updated||0)<=m[l.id])continue}else{o=P&&P.id===l.id?JSON.parse(JSON.stringify(P)):await loadProject(l.id);if(!gdValid(o)){if(spSecure(l.space))locked++;continue}}
+      for(const l of Object.values(local)){if(handled.has(l.id))continue;if(m[l.id]&&(+l.updated||0)<=m[l.id])continue;let o;if(l.space==='o'){o={id:l.id,space:'o',updated:l.updated,scenes:[]};const bx=await csBox(l.id);if(!bx)continue;if(m[l.id]&&(+bx.updated||0)<=m[l.id])continue}else{o=P&&P.id===l.id?JSON.parse(JSON.stringify(P)):await loadProject(l.id);if(!gdValid(o)){if(spSecure(l.space))locked++;continue}}
         o.space=l.space||'me';try{await csPut(col,o);m[l.id]=o.space==='o'?+(await csBox(o.id)).updated||0:+o.updated||0}catch(e){if(e.code==='locked'){locked++;continue}throw e}}}
     await ntSync();await gaActSync();
-    lsSet('csync',st);CS.last=Date.now();csSetStatus('ok',locked?'Synced · unlock your vault for private scripts':'Saved to your account');
+    syncCheck();lsSet('csync',st);CS.last=Date.now();csSetStatus(conflicts?'err':deferred?'busy':'ok',conflicts?'Sync conflict · encrypted local copy retained':deferred?'Sync pending · local copy retained':locked?'Synced · unlock your vault for private scripts':'Saved to your account');
     if(changedOpen||(added&&page==='projects')){if(!P)page='projects';render(true)}
     if(added)toast(added===1?'1 script came in from your account.':added+' scripts came in from your account.')}
   catch(e){const off=navigator.onLine===false||/network|offline|unavailable/i.test((e&&(e.code||e.message))||'');csSetStatus('err',off?'Offline · saved on this device':'Saved on this device. Sync will retry.');csSoon(60000)}

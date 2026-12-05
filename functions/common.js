@@ -15,7 +15,7 @@ async function markOtp(tok) {
   if (process.env.SD_LOCAL_PROTOTYPE === '1') {
     if (
       process.env.GCLOUD_PROJECT !== 'scriptdesk-local-prototype' ||
-      process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8082'
+      process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:8182'
     ) {
       throw new Error('Invalid local database configuration');
     }

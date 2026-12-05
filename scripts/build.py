@@ -131,6 +131,10 @@ def firebase_config():
     # a missing function from a broken one, so the app is told.
     if str(c.get('server', '')).lower() in ('1', 'true', 'yes'):
         keep['server'] = True
+    # "billing": true switches on ScriptDesk Pro (trial, Razorpay, the lock after the trial). Needs the server and the Razorpay
+    # secrets and plan ids set first (see docs). Without it every build stays fully open.
+    if keep.get('server') and str(c.get('billing', '')).lower() in ('1', 'true', 'yes'):
+        keep['billing'] = True
     return keep if keep.get('apiKey') and keep.get('projectId') else None
 
 def csp_policy(page):
@@ -141,13 +145,13 @@ def csp_policy(page):
     hashes = ["'sha256-%s'" % base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode()
               for m in re.findall(r'<script>(.*?)</script>', page, re.S)]
     pol = ("default-src 'self'; "
-           "script-src 'self' 'wasm-unsafe-eval' " + ' '.join(hashes) + " https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; "
+           "script-src 'self' 'wasm-unsafe-eval' " + ' '.join(hashes) + " https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net https://checkout.razorpay.com; "
            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; "
            "font-src 'self' data: https://fonts.gstatic.com; "
            "img-src 'self' data: blob: https:; "
            "connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; "
            "worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
-           "frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; "
+           "frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net https://api.razorpay.com https://checkout.razorpay.com; "
            "media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'")
     return pol
 

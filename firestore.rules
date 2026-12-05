@@ -80,9 +80,11 @@ service cloud.firestore {
     match /totp/{id} { allow read, write: if false; }
     match /totpPending/{id} { allow read, write: if false; }
     match /authLimits/{id} { allow read, write: if false; }
+    // Razorpay webhook events already handled (server only).
+    match /rzpEvents/{id} { allow read, write: if false; }
 
-    // Non-sensitive profile made by the server when an account is created: plan and preferences. The owner can read it
-    // and change only their preferences (never the plan).
+    // Non-sensitive profile made by the server when an account is created: plan, trial and subscription status (bill), and
+    // preferences. The owner can read it and change only their preferences (never the plan or bill).
     match /profiles/{uid} {
       allow read: if isUser(uid);
       allow update: if isUser(uid) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prefs']);

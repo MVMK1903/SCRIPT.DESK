@@ -1,0 +1,49 @@
+/* ScriptDesk Pro in the app: off and fully open without billing; with billing, trial chip and banner, plan card per state,
+   the lock after the trial (reading open, typing/Bibo/import blocked), policies open, landing pricing is real. */
+const {chromium}=require('playwright');
+const OUT=process.env.OUT||'/tmp';
+(async()=>{const b=await chromium.launch();const er=[];const r={};
+const page=async(w,h)=>{const pg=await (await b.newContext({viewport:{width:w,height:h}})).newPage();pg.on('pageerror',x=>er.push(x.message+' @ '+(x.stack||'').split('\n').slice(1,4).join(' | ')));await pg.goto('file://'+process.env.F);await pg.waitForTimeout(1200);return pg};
+// 1. landing page pricing and policy (before sign-in)
+let pg=await page(1366,800);
+r.landing=await pg.evaluate(()=>fbGate.toString().includes('₹699 a month')&&fbGate.toString().includes('data-pol="refund"'));
+await pg.evaluate(()=>{document.getElementById('galock')?.remove();const g=document.createElement('div');g.id='galock';g.className='lp';g.innerHTML='<button data-pol="refund">r</button>';document.body.appendChild(g)});
+await pg.click('#galock [data-pol="refund"]');await pg.waitForTimeout(300);
+r.polOver=await pg.evaluate(()=>{const m=document.querySelector('.modal');return !!m&&m.textContent.includes('Refunds and cancellation')&&document.elementFromPoint(innerWidth/2,innerHeight/2).closest('.modal')!==null});
+// 2. billing off (this build): no chip, no lock, honest plan card
+await pg.evaluate(()=>{document.getElementById('galock')?.remove();closeModal();P=sampleProject();P.sample=false;wrFromProject();saveLocal();go('write')});await pg.waitForTimeout(800);
+r.off=await pg.evaluate(()=>({on:billOn(),chip:document.getElementById('bPlan').hidden,locked:billLocked()}));
+await pg.evaluate(()=>planOpen());await pg.waitForTimeout(300);
+r.offCard=await pg.evaluate(()=>document.querySelector('#plCard').textContent.includes('Payments open soon'));
+await pg.screenshot({path:OUT+'/plan_off.png'});
+// 3. billing on: states
+const set=async v=>pg.evaluate(v=>{window.__FB_FAKE_BILL=true;BILL.v=v;BILL.inv=[];billApply();closeModal();planOpen();BILL.inv=[{at:Date.now()-864e5*20,amount:69900,status:'paid',url:'https://rzp.io/i/x'}];document.getElementById('plInv')&&(document.getElementById('plInv').innerHTML=planInvHtml())},v);
+const D=864e5,now=Date.now();
+await set({status:'trial',pro:true,trialEnds:now+9*D-1000,checkedAt:now});await pg.waitForTimeout(450);
+r.trial=await pg.evaluate(()=>({chip:document.getElementById('bPlan').textContent,hidden:document.getElementById('bPlan').hidden,cta:document.querySelector('.pl-go').textContent,locked:billLocked()}));
+await pg.screenshot({path:OUT+'/plan_trial.png'});
+await pg.click('[data-plan="per"][data-per="year"]');r.year=await pg.evaluate(()=>document.querySelector('.pl-amt').textContent);
+await set({status:'trial',pro:true,trialEnds:now+2*D,checkedAt:now});await pg.evaluate(()=>{closeModal();go('breakdown');render()});await pg.waitForTimeout(400);
+r.banner=await pg.evaluate(()=>!!document.querySelector('.bill-bn')&&document.querySelector('.bill-bn').textContent.includes('in 2 days'));
+await set({status:'active',pro:true,period:'month',periodEnd:now+20*D,chargeAt:now+20*D,checkedAt:now});await pg.waitForTimeout(450);
+r.active=await pg.evaluate(()=>({chipHidden:document.getElementById('bPlan').hidden,cta:!!document.querySelector('.pl-go'),cancel:!!document.querySelector('[data-plan="cancel"]'),swap:!!document.querySelector('[data-plan="swap"]'),inv:document.querySelector('.pl-tab')?.textContent.includes('₹699')}));
+await pg.screenshot({path:OUT+'/plan_active.png'});
+await set({status:'pending',pro:true,period:'month',periodEnd:now-D,checkedAt:now});r.pending=await pg.evaluate(()=>document.querySelector('.pl-chip').textContent);
+// 4. trial over: locked
+await set({status:'trial',pro:false,trialEnds:now-D,checkedAt:now});await pg.evaluate(()=>{closeModal();go('write')});await pg.waitForTimeout(900);
+r.ended=await pg.evaluate(()=>({chip:document.getElementById('bPlan').textContent,locked:billLocked(),cls:document.body.classList.contains('bill-lock')}));
+const before=await pg.evaluate(()=>document.querySelector('.wr-doc .el')?.textContent);
+await pg.click('.wr-doc .el');await pg.keyboard.type('XYZ');await pg.waitForTimeout(200);
+r.typeBlocked=await pg.evaluate(b=>document.querySelector('.wr-doc .el')?.textContent===b,before);
+r.nudge=await pg.evaluate(()=>[...document.querySelectorAll('.toast')].some(t=>t.textContent.includes('Reading and downloads stay open')));
+r.biboBlocked=await pg.evaluate(async()=>{try{await ask('x');return false}catch(e){return e.code==='plan_locked'}});
+await pg.evaluate(()=>closeModal());await pg.waitForTimeout(200);
+await pg.evaluate(()=>{go('slo');render()});await pg.waitForTimeout(400);r.readOpen=await pg.evaluate(()=>document.querySelectorAll('#content table tr').length>3);
+await pg.screenshot({path:OUT+'/plan_locked.png'});
+// phone
+const ph=await page(390,800);await ph.evaluate(()=>{document.getElementById('galock')?.remove();P=sampleProject();go('breakdown');render();window.__FB_FAKE_BILL=true;BILL.v={status:'trial',pro:true,trialEnds:Date.now()+9*864e5,checkedAt:Date.now()};billApply();planOpen()});await ph.waitForTimeout(500);
+r.phoneFits=await ph.evaluate(()=>{const c=document.querySelector('.pl-card').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth});
+await ph.screenshot({path:OUT+'/plan_phone.png'});
+await b.close();
+const ok=r.landing===true&&r.polOver&&r.off.on===false&&r.off.chip&&!r.off.locked&&r.offCard&&r.trial.chip.startsWith('Trial · 9 days')&&!r.trial.hidden&&r.trial.cta==='Subscribe'&&!r.trial.locked&&/6,990/.test(r.year)&&r.banner&&r.active.chipHidden&&!r.active.cta&&r.active.cancel&&r.active.swap&&r.active.inv&&r.pending==='Payment failed'&&r.ended.chip==='Trial ended'&&r.ended.locked&&r.ended.cls&&r.typeBlocked&&r.nudge&&r.biboBlocked&&r.readOpen&&r.phoneFits&&!er.length;
+console.log(ok?'ok billing plan':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();

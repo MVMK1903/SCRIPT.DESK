@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-izOR6nSw+Vb6nrwL730bABgqH36+iF25YIbk7sz1Lq8=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-OhRS5uX2QkGg2LmRzJN4ijrODO+weGuj/j9fuvE0FDE=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net https://api.razorpay.com https://checkout.razorpay.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2426,6 +2426,8 @@ body[data-page="script"] #content>:first-child{margin-top:18px}
 .lp-menu p,.lp-menu a{display:block;margin:0;padding:10px 12px;border-radius:6px;font-size:15px;line-height:1.4;color:#ede4d4;text-decoration:none}
 .lp-menu small{display:block;color:#9d988f;font-size:13px;margin-top:2px}
 .lp-menu a:hover{background:rgba(255,255,255,.06)}
+body:has(#galock) .ov{z-index:9999}
+.lp-mi{display:block;width:100%;text-align:left;border:0;background:transparent;margin:0;padding:10px 12px;border-radius:6px;font:inherit;font-size:15px;line-height:1.4;color:#ede4d4;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(237,228,212,.35)}.lp-mi:hover{background:rgba(255,255,255,.06)}
 .lp-acts{margin-left:auto;display:flex;align-items:center;gap:48px}
 .lp-acts button{background:none;border:0;color:#ede4d4;font:500 19px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;min-height:44px;padding:0}
 .lp-acts button.out{width:140px;height:52px;border:1.5px solid rgba(232,226,218,.85);border-radius:26px}
@@ -3158,6 +3160,49 @@ body.pg-max .ab-title[data-prod=""]::after{content:none}
  #wrAIout>:nth-child(2){animation-delay:.07s}#wrAIout>:nth-child(3){animation-delay:.14s}#wrAIout>:nth-child(4){animation-delay:.21s}#wrAIout>:nth-child(n+5){animation-delay:.28s}
  @keyframes waOpt{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 }
+/* Plan and billing: the bill-card pattern. Identity on top, the price as the one big number, one filled action */
+.modal:has(.pl){max-width:600px;width:100%}.modal:has(.pol){max-width:700px;width:100%}
+.pl{max-width:560px}
+.pl-card{background:rgba(127,127,127,.13);border:1px solid var(--line,rgba(127,127,127,.2));border-radius:20px;padding:6px}
+.pl-hd{display:flex;align-items:center;gap:12px;padding:12px 14px 14px}
+.pl-mark{width:40px;height:40px;border-radius:50%;background:var(--fg);color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font:600 13px/1 var(--f-ui);flex:none;letter-spacing:.02em}
+.pl-id{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.pl-id b{font:600 16px/1.2 var(--f-ui)}.pl-id small{font-size:13px;color:var(--muted)}
+.pl-chip,.bill-chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 11px;font:600 12.5px/1 var(--f-ui);white-space:nowrap;background:var(--fill-2,rgba(127,127,127,.14));color:var(--fg)}
+.pl-chip::before,.bill-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.85}
+:is(.pl-chip,.bill-chip)[data-tone=warn]{background:#fdf0d5;color:#8a5300}
+:is(.pl-chip,.bill-chip)[data-tone=bad]{background:#fde4e1;color:#a2261b}
+:is(.pl-chip,.bill-chip)[data-tone=ok]{background:#def5e5;color:#17623a}
+:root[data-theme=dark] :is(.pl-chip,.bill-chip)[data-tone=warn]{background:rgba(245,170,60,.16);color:#f5c26b}
+:root[data-theme=dark] :is(.pl-chip,.bill-chip)[data-tone=bad]{background:rgba(240,90,80,.16);color:#ff9a90}
+:root[data-theme=dark] :is(.pl-chip,.bill-chip)[data-tone=ok]{background:rgba(70,200,120,.16);color:#7fe0a5}
+.pl-in{background:#fff;border-radius:16px;padding:18px 18px 14px;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.pl-seg{display:flex;gap:2px;padding:3px;border-radius:12px;background:rgba(127,127,127,.14);margin-bottom:8px}
+.pl-seg button{flex:1;border:0;background:transparent;color:var(--muted);border-radius:9px;padding:8px 6px;font:600 13px var(--f-ui);cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.pl-seg button[aria-checked=true]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.pl-seg em{font-style:normal;font-size:11.5px;color:#17623a;font-weight:600}:root[data-theme=dark] .pl-seg em{color:#7fe0a5}
+:root[data-theme=dark] .pl-in{background:rgba(255,255,255,.07)}:root[data-theme=dark] .pl-seg button[aria-checked=true]{background:rgba(255,255,255,.14)}
+.pl-seg button[aria-checked=true]{background:#fff}
+.pl-lab{margin:0;font-size:13px;color:var(--muted)}
+.pl-amt{margin:0;font:600 44px/1.05 var(--f-ui);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.pl-amt span{font-size:18px;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:2px}
+.pl-per{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.pl-go{width:100%;justify-content:center;min-height:48px;font-size:15px;border-radius:14px!important}
+.pl .btn.pri.pl-go{background:var(--fg)!important;border-color:var(--fg)!important;color:var(--bg)!important}
+.pl-link{border:0;background:transparent;color:var(--fg);font:600 14px var(--f-ui);padding:10px;cursor:pointer;border-radius:10px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.pl-link.quiet{color:var(--muted);font-weight:500}.pl-link:hover{background:var(--fill,rgba(127,127,127,.1))}
+.pl-note{margin:12px 4px 0;font-size:14px;line-height:1.5;color:var(--fg)}
+.pl-h{margin:22px 0 8px;font:600 15px/1.2 var(--f-ui)}
+.pl-inc{margin:0;padding:0;list-style:none;display:grid;gap:8px}.pl-inc li{position:relative;padding-left:24px;font-size:14px;line-height:1.45}
+.pl-inc li::before{content:"";position:absolute;left:4px;top:5px;width:10px;height:6px;border-left:2px solid var(--ok,#17623a);border-bottom:2px solid var(--ok,#17623a);transform:rotate(-45deg)}
+.pl-tab{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.pl-tab th{text-align:left;font-weight:500;color:var(--muted);font-size:12.5px;padding:6px 4px;border-bottom:1px solid var(--line)}.pl-tab td{padding:8px 4px;border-bottom:1px solid var(--line)}.pl-tab a{color:var(--fg);font-weight:600}
+.pl-empty{margin:0;font-size:14px;color:var(--muted)}
+.pl-faq details{border-bottom:1px solid var(--line);padding:10px 2px}.pl-faq summary{cursor:pointer;font:600 14px var(--f-ui)}.pl-faq p{margin:8px 0 2px;font-size:14px;line-height:1.5;color:var(--muted)}
+.pl-legal{display:flex;flex-wrap:wrap;gap:4px 14px;margin:20px 0 4px}.pl-legal button{border:0;background:none;padding:4px 0;color:var(--muted);font:500 13px var(--f-ui);cursor:pointer;text-decoration:underline;text-underline-offset:3px}.pl-legal button:hover{color:var(--fg)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pol{max-width:640px}.pol h3{margin:18px 0 4px;font:600 15px/1.3 var(--f-ui)}.pol p{margin:0;font-size:14px;line-height:1.55}.pol-d{color:var(--muted);font-size:13px!important}
+/* the chip in the top bar and the trial banner */
+.bill-chip{border:0;cursor:pointer;min-height:32px}.bill-chip[hidden]{display:none!important}
+.bill-bn.bad{border-left:3px solid #a2261b}
+@media (prefers-reduced-motion:no-preference){.bill-chip{transition:transform .24s cubic-bezier(.34,1.56,.64,1)}.bill-chip:active{transform:scale(.95)}.pl-in{animation:waOpt .4s cubic-bezier(.2,.8,.2,1) both}}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 
@@ -3188,6 +3233,7 @@ body.pg-max .ab-title[data-prod=""]::after{content:none}
         <button class="btn sm i-settings" data-ic id="bSettings" aria-label="Settings" title="Settings" data-act="settings" hidden>Settings</button>
         <button class="btn sm i-projects" data-ic id="bProjects" aria-label="Scripts" title="Scripts">Scripts</button>
         <button class="btn sm i-excel mob-only" data-ic id="bMx" aria-label="Export Excel" title="Export Excel">Excel</button><button class="btn sm i-pdf mob-only" data-ic id="bMp" aria-label="Export PDF" title="Export PDF">PDF</button><button class="btn sm i-mail" data-ic id="bMail" aria-label="Email a report" title="Email a report">Email</button><button class="btn sm i-download" data-ic id="bAll" aria-label="Download all" title="Download all">Download all</button>
+        <button type="button" class="bill-chip" id="bPlan" hidden aria-label="Plan and billing"></button>
         <button class="btn sm pri" id="bRun">Ask Bibo</button>
       </div>
     </header>
@@ -3667,7 +3713,7 @@ async function ocrAI(doc,onStatus){if(!AI.sample)throw new Error(STANDALONE?'Rea
   return out.join('\n\n')}
 
 /* ================= AI ================= */
-const ERRS={timeout:'Bibo took too long to answer. Try again; the app skips slow models.',pool_nomodels:'Bibo’s keys have no working free models left. Open Settings and press "Find free models" on a key, or connect another key.',pool_resting:'All of Bibo’s keys are resting after errors. Open Settings and press Save or Test to try again, or choose another model.',no_key:'Connect Bibo in Settings to use Bibo (free options available). Everything else works without it.',no_model:'Choose a model in Settings first (use "Load models").',ollama_down:'ScriptDesk cannot reach Ollama on this computer. Open the Ollama app (install it free from ollama.com), then try again.',ollama_origin:'Ollama blocked ScriptDesk. See Settings → Ollama for the one-line fix, then restart Ollama.',bad_key:'Your API key was not accepted. Check it in Settings.',forbidden:'This account is not allowed to use that model. The app skips it and tries the next one.',offline:'You are offline. Bibo’s step needs internet; everything else works offline.',no_credit:'Your Anthropic account is out of credit. Add credit at console.anthropic.com, then retry.',bad_model:'That model was not found. Pick another in Settings (use "Load models").',not_granted:'Claude access was not allowed for this page, so Bibo is off. Everything else still works.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Bibo\'s service limit is reached for now. Try again later, or switch to another service in Settings.',cors_blocked:'The browser blocked the connection to this service. Use the ScriptDesk desktop or Android app for this service, or pick another one in Settings.',session_expired:'Your Claude session expired. Sign in again, then retry.',refused:'Claude declined part of this script. Fill those scenes in by hand.',invalid_json:'A reply from Bibo could not be read. Use "Retry failed scenes".',prompt_too_large:'A scene is too long for Bibo. Split it in Full script.',empty_completion:'Bibo returned nothing for some scenes. Retry them.',upstream_error:'A connection problem interrupted Bibo. Retry failed scenes.'};
+const ERRS={plan_locked:'Bibo needs ScriptDesk Pro. Open Plan and billing to subscribe.',timeout:'Bibo took too long to answer. Try again; the app skips slow models.',pool_nomodels:'Bibo’s keys have no working free models left. Open Settings and press "Find free models" on a key, or connect another key.',pool_resting:'All of Bibo’s keys are resting after errors. Open Settings and press Save or Test to try again, or choose another model.',no_key:'Connect Bibo in Settings to use Bibo (free options available). Everything else works without it.',no_model:'Choose a model in Settings first (use "Load models").',ollama_down:'ScriptDesk cannot reach Ollama on this computer. Open the Ollama app (install it free from ollama.com), then try again.',ollama_origin:'Ollama blocked ScriptDesk. See Settings → Ollama for the one-line fix, then restart Ollama.',bad_key:'Your API key was not accepted. Check it in Settings.',forbidden:'This account is not allowed to use that model. The app skips it and tries the next one.',offline:'You are offline. Bibo’s step needs internet; everything else works offline.',no_credit:'Your Anthropic account is out of credit. Add credit at console.anthropic.com, then retry.',bad_model:'That model was not found. Pick another in Settings (use "Load models").',not_granted:'Claude access was not allowed for this page, so Bibo is off. Everything else still works.',sampling_disabled:'Claude is not available for this account.',rate_limited:'Bibo\'s service limit is reached for now. Try again later, or switch to another service in Settings.',cors_blocked:'The browser blocked the connection to this service. Use the ScriptDesk desktop or Android app for this service, or pick another one in Settings.',session_expired:'Your Claude session expired. Sign in again, then retry.',refused:'Claude declined part of this script. Fill those scenes in by hand.',invalid_json:'A reply from Bibo could not be read. Use "Retry failed scenes".',prompt_too_large:'A scene is too long for Bibo. Split it in Full script.',empty_completion:'Bibo returned nothing for some scenes. Retry them.',upstream_error:'A connection problem interrupted Bibo. Retry failed scenes.'};
 const FATAL=['forbidden','pool_nomodels','pool_resting','no_key','cors_blocked','no_model','ollama_down','ollama_origin','bad_key','offline','no_credit','bad_model','not_granted','sampling_disabled','rate_limited','session_expired','not_declared','capability_disabled','capability_removed'];
 function errMsg(e){return (e&&e.code==='pool_resting'&&e.message)||(e&&e.code==='bad_key'&&e.message&&ERRS.bad_key+' The service said: "'+String(e.message).slice(0,140)+'"')||(e&&ERRS[e.code])||(e&&e.message&&!e.code?e.message:'Something went wrong with Bibo’s step. Retry failed scenes.')}
 function startJob(label,total){JOB={label,done:0,total,ctl:new AbortController(),fatal:null};renderJob();return JOB}
@@ -3675,7 +3721,7 @@ function endJob(){JOB=null;renderJob()}
 function renderJob(){const el=$('#job');const run=$('#bRun');if(!JOB){el.hidden=true;run.disabled=false;run.classList.remove('rec');run.innerHTML=BIBO_I+'Ask Bibo';return}
   el.hidden=false;const pct=JOB.total?Math.round(JOB.done/JOB.total*100):0;el.innerHTML=`<span>${esc(JOB.label)}${JOB.total?` ${JOB.done}/${JOB.total}`:''}</span><span class="prog"><i style="width:${Math.max(5,pct)}%"></i></span><button class="btn sm" id="bStop">Stop</button>`;
   $('#bStop').onclick=()=>JOB&&JOB.ctl.abort();run.disabled=true;run.classList.add('rec');run.innerHTML=BIBO_I+'Bibo is working…'}
-async function ask(prompt,opts){if(!AI.sample)throw {code:'not_granted'};return AI.sample.json(prompt,Object.assign({signal:JOB?JOB.ctl.signal:undefined},opts||{}))}
+async function ask(prompt,opts){if(typeof billLocked==='function'&&billLocked()){billNudge();throw {code:'plan_locked'}}if(!AI.sample)throw {code:'not_granted'};return AI.sample.json(prompt,Object.assign({signal:JOB?JOB.ctl.signal:undefined},opts||{}))}
 
 /* Learning from your edits: when you rename or remove a breakdown item, the project remembers it and every later AI result follows it */
 function learn(k,from,to){if(!P||!LK.includes(k))return false;from=String(from||'').trim();to=String(to||'').trim();const lc=x=>x.toLowerCase();if(!from||lc(from)===lc(to))return false;
@@ -6746,7 +6792,7 @@ function csData(d){const S=SCH(),cs=d.cs||{},dates=dayDates(),sc=dayScenes(d),su
   const crowd=sc.filter(s=>(s.juniors||[]).length||(s.extras||[]).length).map(s=>['Sc '+s.no,[...(s.juniors||[]),...(s.extras||[])].join(', ')]);
   return {cs,v,sc,sun,cast,req,crowd,dates,call}}
 /* Call sheet editing: delete, add, restore, text size, column and box resizing. Everything is stored per shoot day in day.cs. */
-function csDay(){return dayById(VIEW.csday)}
+function csDay(){return P?dayById(VIEW.csday):null}
 function csDo(msg,fn){const d=csDay();if(!d)return;snapshot();d.cs=d.cs||{};fn(d.cs,d);prodSave('Call sheet · '+dayLabel(d)+' · '+msg)}
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-csdel],[data-csadd],[data-csaddbox],[data-csrestore],[data-csreset],[data-csfs]');if(!t||!document.getElementById('csPaper')&&!t.closest('.csp-wrap'))return;
   if(t.dataset.csdel!=null){const k=t.dataset.csdel;csDo('deleted',(c)=>{const bi=(c.boxes||[]).findIndex(b=>'s:'+b.id===k);if(bi>=0)c.boxes.splice(bi,1);else{c.hide=c.hide||[];if(!c.hide.includes(k))c.hide.push(k)}})}
@@ -6763,7 +6809,7 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.c
 document.addEventListener('pointermove',e=>{if(!csRz)return;const r=csRz,dp=(e.clientX-r.x)/r.w*100,a=r.pct[r.i]+dp,b=r.pct[r.i+1]-dp;if(a<5||b<5)return;r.cols[r.i].style.width=a+'%';r.cols[r.i+1].style.width=b+'%';r.now=r.pct.map((p,j)=>j===r.i?a:j===r.i+1?b:p)});
 document.addEventListener('pointerup',()=>{if(csRz&&csRz.now){const r=csRz,d=csDay();if(d){snapshot();d.cs=d.cs||{};d.cs.cw=d.cs.cw||{};d.cs.cw[r.tid]=r.now.map(x=>Math.round(x*10)/10);saveLocal()}}csRz=null;
   /* boxes and tables dragged by a corner: keep their width and height */
-  const d=csDay();if(!d||!document.getElementById('csPaper'))return;let ch=0;document.querySelectorAll('#csPaper .csp-sec[data-sec]').forEach(el=>{const id=el.dataset.sec,r=el.getBoundingClientRect();
+  if(!P||!document.getElementById('csPaper'))return;const d=csDay();if(!d)return;let ch=0;document.querySelectorAll('#csPaper .csp-sec[data-sec]').forEach(el=>{const id=el.dataset.sec,r=el.getBoundingClientRect();
     [['bh','height',r.height],['bw','width',r.width]].forEach(([k,css,px])=>{if(!el.style[css])return;px=Math.round(px);const cur=(d.cs&&d.cs[k]&&d.cs[k][id])||0;if(px&&Math.abs(px-cur)>2){if(!ch){snapshot();ch=1}d.cs=d.cs||{};d.cs[k]=d.cs[k]||{};d.cs[k][id]=px}})});if(ch){saveLocal();csFit()}});
 /* Call sheet paper: measure against one A4 page (794x1123 px). Over-long sheets are shrunk when printed. */
 const CS_H=1123;
@@ -7830,7 +7876,7 @@ function render(keepScroll){applySbColors();const c=$('#content');const ae=docum
   syncTop();
   if(!P.scenes.length&&page!=='artists'&&page!=='notes'&&page!=='write'&&page!=='budget'&&page!=='beats'&&page!=='outline'&&page!=='catalog'&&page!=='tasks'&&page!=='av'&&!(page==='characters'&&P.draft&&P.draft.els&&P.draft.els.length)){c.innerHTML=pageHead(PG[page]?PG[page].t:'','')+emptyState();lastExp=null;return}
   autoFill(page);const r=(R[page]||R.slo)();lastExp=r.exp;
-  c.innerHTML=(P.sample&&!sampleHidden()?`<div class="banner bn-sample"><span><b>Sample project.</b><span class="bn-more"> An example script so you can see every report.</span></span><button class="btn sm pri" data-act="import">Import script</button><button class="bn-x" data-act="hideSample" aria-label="Hide this notice" title="Hide this notice">&times;</button></div>`:'')+r.html;
+  c.innerHTML=billBanner()+(P.sample&&!sampleHidden()?`<div class="banner bn-sample"><span><b>Sample project.</b><span class="bn-more"> An example script so you can see every report.</span></span><button class="btn sm pri" data-act="import">Import script</button><button class="bn-x" data-act="hideSample" aria-label="Hide this notice" title="Hide this notice">&times;</button></div>`:'')+r.html;
   $('#bCur').textContent=PG[page]?PG[page].t:'';syncTabs();
   hlInit();hlSchedule();hlPanelRender();if(page==='script')fsMount();if(page==='write')wrMount();if(page==='beats')bbMount();if(page==='outline')olMount();if(page==='characters')chMount();if(page==='structure')saMount();if(page==='gear')gxMount();document.body.dataset.page=page;if(page==='storyboard')sbMount();if(page==='costume')wdMount();if(page==='artprops')adMount();if(page==='sides')sidesMount();if(page==='tasks')tkMount();if(DD_PAGES.includes(page))ddMount();if(page==='av')avMount();$('#bMx').hidden=page==='write';$('#bMp').textContent=page==='write'?'Download':'PDF';liftActs(c);tidyHeads(c);sheetify(c);decorateTables();lastExp=ttExport(lastExp);applySearch();if(keepScroll)c.scrollTop=st;else{c.scrollTop=0;c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap');riseIn(c)}renderChecksBtn()}
 
@@ -8011,9 +8057,145 @@ function pfSignedIn(){try{return !!GA.user}catch(e){return false}}
 function profileGet(){const p=lsGet('profile')||{};const u=(()=>{try{return GA.user||{}}catch(e){return{}}})();const img=typeof p.photo==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(p.photo)?p.photo:'';return{name:String(p.name||u.name||'').slice(0,80),role:PF_ROLES.includes(p.role)?p.role:'',studio:String(p.studio||'').slice(0,80),email:String(p.email||u.email||'').slice(0,120),phone:String(p.phone||'').slice(0,30),city:String(p.city||'').slice(0,60),langs:String(p.langs||'').slice(0,100),bio:String(p.bio||'').slice(0,300),photo:img||((u.picture&&!p.photoCleared)?String(u.picture):'')}}
 function pfPaint(){const b=document.getElementById('bProfile');if(!b)return;const p=profileGet();const ini=esc((p.name||p.email||'You').trim()[0].toUpperCase());b.innerHTML=p.photo?`<img src="${esc(p.photo)}" alt="">`:`<span class="pf-ini" aria-hidden="true">${ini}</span>`;const l=p.name?'Your profile: '+p.name:'Your profile';b.title=l;b.setAttribute('aria-label',l)}
 function pfPhoto(file,done){if(!file||!/^image\//.test(file.type)){toast('Choose a picture file (JPG or PNG).');return}if(file.size>12e6){toast('That picture is too large. Choose one under 12 MB.');return}const r=new FileReader();r.onerror=()=>toast('That picture could not be read.');r.onload=()=>{const im=new Image();im.onerror=()=>toast('That picture could not be read.');im.onload=()=>{const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;x.fillStyle='#fff';x.fillRect(0,0,N,N);x.drawImage(im,sx,sy,m,m,0,0,N,N);done(c.toDataURL('image/jpeg',.85))};im.src=String(r.result)};r.readAsDataURL(file)}
+/* ===== ScriptDesk Pro: one plan, 14-day trial, monthly or yearly through Razorpay =====
+   The plan comes only from the server (profiles/{uid}.bill via subStatus). Nothing here can turn Pro on. The lock only
+   applies when the build says payments are on ("billing": true with the server functions deployed); every other build,
+   including the Claude preview, keeps everything open. After the trial or a lapsed subscription, scripts stay open to
+   read and download; writing, imports and Bibo need Pro. */
+const PRICE={month:699,year:6990,days:14};
+const inr=n=>'₹'+Number(n).toLocaleString('en-IN');
+const BILL={v:null,per:'month',inv:null,busy:false};
+function billOn(){return !!window.__FB_FAKE_BILL||!!(FB_SERVER&&FB_CFG&&FB_CFG.billing)}
+function billKey(){return 'bill.'+((GA.user&&GA.user.sub)||'')}
+function billView(){if(BILL.v)return BILL.v;const c=lsGet(billKey());return c&&c.v||null}
+function billDays(t){return Math.max(0,Math.ceil(((t||0)-Date.now())/864e5))}
+function billDate(t){return t?new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):''}
+function billPro(){if(!billOn())return true;const v=billView();if(!v)return true;const now=Date.now();
+  if(v.status==='trial')return now<(v.trialEnds||0);
+  if((v.status==='cancelled'||v.status==='completed'))return !!v.periodEnd&&now<v.periodEnd;
+  return !!v.pro}
+function billLocked(){return billOn()&&!!(GA.user||window.__FB_FAKE_BILL)&&!billPro()}
+async function billLoad(){if(!billOn()||!(GA.fb&&GA.user))return billApply();try{const fx=await fbInit();BILL.v=await fx.call('subStatus',{});lsSet(billKey(),{v:BILL.v})}catch(e){}billApply()}
+function billApply(){document.body.classList.toggle('bill-lock',billLocked());billChip();if($('#plCard'))planDraw()}
+/* the state in words: chip text and tone, the line under the plan name, the main action, the note */
+function billState(){const v=billView(),per=BILL.per;
+  if(!billOn())return {chip:'Payments open soon',tone:'muted',sub:`${PRICE.days}-day free trial, then ${inr(PRICE.month)} a month`,cta:null,note:'ScriptDesk is open to everyone while payments are being set up. Your scripts and settings carry over when Pro starts.'};
+  if(!GA.user&&!window.__FB_FAKE_BILL)return {chip:'',tone:'muted',sub:`${PRICE.days}-day free trial`,cta:'Sign in to subscribe',act:'signin',note:''};
+  const s=v?v.status:'trial',now=Date.now();
+  if(s==='trial'&&now<(v&&v.trialEnds||Infinity)){const d=billDays(v&&v.trialEnds);return {chip:`Trial · ${d} day${d===1?'':'s'} left`,tone:'warn',sub:`Free until ${billDate(v&&v.trialEnds)}`,cta:'Subscribe',act:'sub',note:`Subscribe now and nothing is charged until your trial ends on ${billDate(v&&v.trialEnds)}. Cancel before then and you pay nothing.`}}
+  if(s==='trial')return {chip:'Trial ended',tone:'bad',sub:'Your scripts are safe',cta:'Subscribe',act:'sub',note:'You can still open, read and download every script. Subscribe to write, import and use Bibo again.'};
+  if(s==='authenticated')return {chip:`Starts ${billDate(v.chargeAt||v.trialEnds)}`,tone:'ok',sub:v.period==='year'?'Yearly':'Monthly',cta:null,link:'cancel',note:`Your first charge of ${inr(PRICE[v.period||'month'])} is on ${billDate(v.chargeAt||v.trialEnds)}, when the trial ends.`};
+  if(s==='active'&&v.cancelAtEnd)return {chip:`Ends ${billDate(v.periodEnd)}`,tone:'muted',sub:v.period==='year'?'Yearly':'Monthly',cta:null,note:`Cancelled. Pro stays open until ${billDate(v.periodEnd)} and nothing more is charged. You can subscribe again after that.`};
+  if(s==='active')return {chip:'Active',tone:'ok',sub:`${v.period==='year'?'Yearly':'Monthly'} · renews ${billDate(v.chargeAt||v.periodEnd)}`,cta:null,link:'cancel',swap:v.period==='year'?'month':'year',note:''};
+  if(s==='pending')return {chip:'Payment failed',tone:'bad',sub:'Razorpay is trying again',cta:'Pay now',act:'pay',note:`The last renewal did not go through. Pro stays open for a few days while Razorpay retries. Pay the latest receipt below, or update your payment method from the link in Razorpay’s email.`};
+  if((s==='cancelled'||s==='completed')&&v.periodEnd&&now<v.periodEnd)return {chip:`Ends ${billDate(v.periodEnd)}`,tone:'muted',sub:'Cancelled',cta:null,note:`Pro stays open until ${billDate(v.periodEnd)}.`};
+  return {chip:'Not active',tone:'bad',sub:'Your scripts are safe',cta:'Subscribe',act:'sub',note:'You can still open, read and download every script. Subscribe to write, import and use Bibo again.'}}
+function billChip(){const b=$('#bPlan');if(!b)return;const v=billView();const st=billState();
+  const show=billOn()&&!!(GA.user||window.__FB_FAKE_BILL)&&!(v&&v.status==='active'&&!v.cancelAtEnd)&&!(v&&v.status==='authenticated')&&!!st.chip;
+  b.hidden=!show;if(!show)return;b.textContent=st.chip;b.dataset.tone=st.tone}
+function billBanner(){if(!billOn())return '';const v=billView();if(!v)return '';const st=billState();
+  if(v.status==='trial'&&Date.now()<v.trialEnds){const d=billDays(v.trialEnds);if(d>3)return '';const k='bill.bn.'+new Date().toDateString();if(lsGet(k))return '';
+    return `<div class="banner bill-bn"><span><b>Your trial ends ${d<=1?'tomorrow':'in '+d+' days'}.</b> Subscribe to keep writing. ${inr(PRICE.month)} a month, nothing charged before ${billDate(v.trialEnds)}.</span><button class="btn sm pri" data-plan="open">Subscribe</button><button class="bn-x" data-plan="hideBn" aria-label="Hide until tomorrow">×</button></div>`}
+  if(billLocked()||v.status==='pending')return `<div class="banner bill-bn bad"><span><b>${esc(st.chip)}.</b> ${esc(st.note)}</span><button class="btn sm pri" data-plan="open">${esc(st.cta||'See plan')}</button></div>`;
+  return ''}
+const PRO_INC=['Screenplay writer in English, Telugu, Hindi and Tinglish, with industry page format','Bibo reads every scene and fills the full breakdown: cast, juniors, costumes, props, art, vehicles, stunts, VFX and more','Single line order, scene sheets and the breakdown matrix','Shooting schedule, stripboard, shoot order and one-page call sheets','Continuity check, permissions guide and scene cost estimates','Budget and spend tracker','Excel, PDF and email for every report','Unlimited scripts, encrypted cloud backup and teams'];
+const PRO_FAQ=[['When am I charged?',`Never during the ${PRICE.days}-day trial. If you subscribe during the trial, the first charge is on the day it ends. After that, every month or every year on the same date.`],['How do I pay?','Through Razorpay: UPI Autopay, debit and credit cards, and net banking. ScriptDesk never sees your card or UPI details.'],['Can I cancel?','Any time, from this screen. Pro stays open until the end of the period you paid for, and nothing more is charged.'],['What happens to my scripts if I stop?','They stay yours. You can always open, read and download them as Excel and PDF. Writing, imports and Bibo come back when you subscribe again.'],['Monthly or yearly?',`Yearly is ${inr(PRICE.year)}, the price of ten months. You can switch at your next renewal.`],['Do prices include tax?','Yes. Prices are in Indian rupees and include any applicable taxes. Razorpay emails a receipt for every payment.']];
+function planOpen(){BILL.inv=null;openModal(`<div class="modal-h"><h2>Plan and billing</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b pl" id="plCard"></div>`);planDraw();planInvoices()}
+function planDraw(){const box=$('#plCard');if(!box)return;const v=billView(),st=billState(),per=(v&&v.period&&['active','authenticated','pending'].includes(v.status))?v.period:BILL.per;
+  const amt=PRICE[per],cur=v&&['active','authenticated','pending'].includes(v.status);
+  const seg=cur?'':`<div class="pl-seg" role="radiogroup" aria-label="Billing period"><button type="button" role="radio" aria-checked="${per==='month'}" data-plan="per" data-per="month">Monthly</button><button type="button" role="radio" aria-checked="${per==='year'}" data-plan="per" data-per="year">Yearly <em>2 months free</em></button></div>`;
+  box.innerHTML=`<section class="pl-card" aria-labelledby="plName">
+    <header class="pl-hd"><span class="pl-mark" aria-hidden="true">SD</span><div class="pl-id"><b id="plName">ScriptDesk Pro</b><small>${esc(st.sub)}</small></div>${st.chip?`<span class="pl-chip" data-tone="${st.tone}">${esc(st.chip)}</span>`:''}</header>
+    <div class="pl-in">${seg}
+      <p class="pl-lab">${per==='year'?'Billed yearly':'Billed monthly'}</p>
+      <p class="pl-amt">${inr(amt)}<span>/${per==='year'?'year':'month'}</span></p>
+      <p class="pl-per">${per==='year'?`${inr(Math.round(PRICE.year/12))} a month. You save ${inr(PRICE.month*12-PRICE.year)} a year.`:cur?'Includes taxes.':`${PRICE.days}-day free trial for new accounts. Includes taxes.`}</p>
+      ${st.cta?`<button type="button" class="btn pri pl-go" data-plan="${st.act}"${BILL.busy?' disabled':''}>${BILL.busy?'Opening Razorpay…':esc(st.cta)}</button>`:''}
+      ${!billOn()?'<button type="button" class="btn pl-go" disabled>Payments open soon</button>':''}
+      ${st.swap?`<button type="button" class="pl-link" data-plan="swap" data-per="${st.swap}">Switch to ${st.swap==='year'?'yearly and save '+inr(PRICE.month*12-PRICE.year):'monthly'} at renewal</button>`:''}
+      ${st.link==='cancel'?'<button type="button" class="pl-link quiet" data-plan="cancel">Cancel subscription</button>':''}
+    </div></section>
+    ${st.note?`<p class="pl-note">${esc(st.note)}</p>`:''}
+    <h3 class="pl-h">Everything in Pro</h3><ul class="pl-inc">${PRO_INC.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    ${billOn()&&(GA.user||window.__FB_FAKE_BILL)?`<h3 class="pl-h">Billing history</h3><div class="pl-inv" id="plInv">${planInvHtml()}</div>`:''}
+    <h3 class="pl-h">Questions</h3><div class="pl-faq">${PRO_FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    <p class="pl-legal"><button type="button" data-pol="terms">Terms of service</button><button type="button" data-pol="privacy">Privacy policy</button><button type="button" data-pol="refund">Refunds and cancellation</button><button type="button" data-pol="contact">Contact</button></p>`}
+function planInvHtml(){const L=BILL.inv;if(L===null)return '<p class="pl-empty">Loading receipts…</p>';if(L==='err')return '<p class="pl-empty">Receipts could not be loaded. Razorpay also emails each one.</p>';if(!L.length)return '<p class="pl-empty">No payments yet.</p>';
+  return `<table class="pl-tab"><thead><tr><th>Date</th><th>Amount</th><th>Status</th><th><span class="vh">Receipt</span></th></tr></thead><tbody>${L.map(i=>`<tr><td>${esc(billDate(i.at))}</td><td>${esc(inr(Math.round(i.amount/100)))}</td><td>${esc(i.status==='paid'?'Paid':i.status==='issued'?'Due':String(i.status||''))}</td><td>${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${i.status==='paid'?'Receipt':'Pay'}</a>`:''}</td></tr>`).join('')}</tbody></table>`}
+async function planInvoices(){if(!billOn()||!GA.user){BILL.inv=[];return}try{const fx=await fbInit();BILL.inv=(await fx.call('subInvoices',{})).items||[]}catch(e){BILL.inv='err'}const el=$('#plInv');if(el)el.innerHTML=planInvHtml()}
+function billErr(e){return (e&&e.message&&!/^(internal|INTERNAL)$/.test(e.message)?String(e.message).replace(/^Firebase:\s*/,''):'Something went wrong. Try again in a minute.')}
+async function billSubscribe(){if(!billOn()){toast('Payments open soon.');return}if(!GA.user){toast('Sign in first, then subscribe.');return}if(BILL.busy)return;
+  BILL.busy=true;planDraw();const per=BILL.per;
+  try{const fx=await fbInit();const r=await fx.call('subCreate',{period:per});await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+    if(typeof Razorpay!=='function')throw new Error('Razorpay could not load. Check your connection.');
+    const rz=new Razorpay({key:r.keyId,subscription_id:r.subId,name:'ScriptDesk',description:`ScriptDesk Pro, ${per==='year'?'yearly':'monthly'}`,prefill:{email:GA.user.email||'',name:GA.user.name||''},theme:{color:'#1c1917'},
+      handler:async resp=>{try{BILL.v=await fx.call('subVerify',{paymentId:resp.razorpay_payment_id,signature:resp.razorpay_signature});lsSet(billKey(),{v:BILL.v});billApply();toast(BILL.v.status==='authenticated'?'Subscribed. Nothing is charged until your trial ends.':'Welcome to ScriptDesk Pro.',5000);planInvoices()}catch(e){toast(billErr(e),7000)}},
+      modal:{ondismiss:()=>{BILL.busy=false;planDraw()}}});
+    rz.on('payment.failed',e=>toast('The payment did not go through'+(e&&e.error&&e.error.description?': '+String(e.error.description).slice(0,120):'.'),7000));
+    rz.open()}catch(e){toast(billErr(e),7000)}finally{BILL.busy=false;planDraw()}}
+async function billCancel(){const v=billView();const msg=v&&v.status==='authenticated'?'Cancel? Your trial continues and nothing is charged.':`Cancel? Pro stays open until ${billDate(v&&v.periodEnd)}.`;
+  if(!armed(msg))return;try{const fx=await fbInit();BILL.v=await fx.call('subCancel',{});lsSet(billKey(),{v:BILL.v});billApply();toast('Subscription cancelled.')}catch(e){toast(billErr(e),7000)}}
+async function billSwap(per){try{const fx=await fbInit();BILL.v=await fx.call('subChange',{period:per});lsSet(billKey(),{v:BILL.v});billApply();toast(`You move to ${per==='year'?'yearly':'monthly'} billing at your next renewal.`,5000)}catch(e){toast(billErr(e),7000)}}
+let billNudgeAt=0;
+function billNudge(){if(Date.now()-billNudgeAt<4000)return;billNudgeAt=Date.now();const st=billState();toast(`${st.chip}. Reading and downloads stay open. Subscribe to write and use Bibo.`,5000);if(!$('#plCard'))setTimeout(planOpen,300)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-plan],[data-pol],#bPlan');if(!t)return;
+  if(t.id==='bPlan'){planOpen();return}
+  if(t.dataset.pol){policyOpen(t.dataset.pol);return}
+  const a=t.dataset.plan;
+  if(a==='open')planOpen();else if(a==='per'){BILL.per=t.dataset.per;planDraw()}else if(a==='sub')billSubscribe();else if(a==='cancel')billCancel();else if(a==='swap')billSwap(t.dataset.per);
+  else if(a==='signin'){closeModal();toast('Sign in from the start screen, then open Plan and billing.')}
+  else if(a==='pay'){const due=(Array.isArray(BILL.inv)?BILL.inv:[]).find(i=>i.status!=='paid'&&i.url);if(due)window.open(due.url,'_blank','noopener');else toast('Open the payment link in Razorpay’s email to pay.',5000)}
+  else if(a==='hideBn'){lsSet('bill.bn.'+new Date().toDateString(),1);const b=t.closest('.bill-bn');if(b)b.remove()}});
+/* the lock after the trial: typing, pasting, dropping files, imports and Bibo ask for Pro; reading and exports stay open */
+const BILL_FREE='.modal,#galock,#modalRoot,.lp,[data-bill-ok]';
+function billEditable(t){return t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))&&!t.closest(BILL_FREE)&&!(t.tagName==='INPUT'&&/^(search|checkbox|radio)$/.test(t.type))&&t.id!=='q'}
+['beforeinput','paste','drop'].forEach(ev=>document.addEventListener(ev,e=>{if(!billLocked())return;const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement;if(ev==='drop'||billEditable(t)){e.preventDefault();e.stopPropagation();billNudge()}},true));
+document.addEventListener('change',e=>{if(billLocked()&&e.target&&e.target.type==='file'&&!e.target.closest(BILL_FREE)){e.target.value='';e.stopImmediatePropagation();billNudge()}},true);
+document.addEventListener('click',e=>{if(!billLocked())return;const t=e.target.closest&&e.target.closest('#bRun,[data-act="import"],[data-act="wrNew"],[data-act="wrBlank"],[data-act="wrOpen"],[data-act="wrApply"],[data-act="wrFromProject"],[data-act="startBreakdown"],[data-act="genProfiles"],[data-act="genStructure"],[data-act="genDevices"],[data-act="catFill"],[data-bdfill],[data-rw],[data-as],[data-aichk]');if(t&&!t.closest(BILL_FREE)){e.preventDefault();e.stopImmediatePropagation();billNudge()}},true);
+/* Terms, privacy, refunds and contact: shown in the app and on the start screen (Razorpay asks for these on the site) */
+const POL_MAIL='bhargavwritings4@gmail.com',POL_DATE='5 December 2026';
+const POLICY={
+ terms:['Terms of service',[
+  ['Who we are',`ScriptDesk is a screenwriting and film pre-production app run by Bhargav Madasu in India. In these terms "we" means ScriptDesk and "you" means the person using it. Write to ${POL_MAIL} with any question.`],
+  ['Your account',`You need an account to use ScriptDesk. Keep your password and sign-in codes to yourself; you are responsible for what happens under your account. You must be 18 or older, or have a parent or guardian agree to these terms for you.`],
+  ['ScriptDesk Pro',`ScriptDesk Pro costs ${inr(PRICE.month)} a month or ${inr(PRICE.year)} a year, including any applicable taxes. New accounts get a ${PRICE.days}-day free trial with no card needed. One trial per person.`],
+  ['Billing',`Payments are taken by Razorpay. When you subscribe you authorise a recurring charge on your chosen card, UPI Autopay mandate or bank account, on the same date each month or year, until you cancel. If you subscribe during the trial, the first charge is on the day the trial ends. If a renewal fails, Razorpay tries again for a few days; Pro stays open meanwhile and closes if the payment does not go through.`],
+  ['Price changes','We tell you by email at least 30 days before a price change. The new price applies from your next renewal after that date, and you can cancel before it does.'],
+  ['Cancelling','You can cancel any time from Plan and billing. Pro stays open until the end of the period you paid for and nothing more is charged. Refunds are covered in the Refunds and cancellation policy.'],
+  ['Your scripts',`Everything you write or import stays yours. We claim no rights in it. We only store and process it to run the app for you. When Pro ends you can still open, read and download your scripts; writing, imports and Bibo need Pro.`],
+  ['Bibo','Bibo, the assistant inside ScriptDesk, uses AI services to read and suggest. Its answers can be wrong. Check breakdowns, schedules, costs and permission notes before you rely on them. Permission and cost notes are guidance, not legal or financial advice.'],
+  ['Fair use','Do not use ScriptDesk to break the law, to upload anything you have no right to use, to attack or overload the service, or to resell access. We may suspend an account that does, after telling you why where the law allows.'],
+  ['Availability','We work to keep ScriptDesk running and your data safe, but we cannot promise it will never be interrupted. Keep your own downloads of important work.'],
+  ['Liability','To the extent the law allows, our total liability to you is limited to what you paid us in the 12 months before the claim. Nothing in these terms limits rights you have as a consumer under Indian law.'],
+  ['Law','These terms are governed by the laws of India. We will try to settle any dispute with you directly first.']]],
+ privacy:['Privacy policy',[
+  ['What we keep',`Your name, email address and profile photo if you add one; the scripts and reports you make; your settings; and a list of recent sign-ins (time, device type) so you can spot one that was not you.`],
+  ['Where your scripts live','On your device first. When you sign in, ScriptDesk keeps a copy in our cloud database (Google Firebase) so you can work on another device. Private and team scripts are encrypted on your device before they leave it, with a key we do not have.'],
+  ['Bibo and AI services','When you ask Bibo for help, the text it needs (for example a scene) is sent to the AI service connected in Settings, under that service’s own privacy terms. Nothing is sent to an AI service unless you use Bibo.'],
+  ['Payments','Razorpay handles all payments. We receive only the status of your subscription, the plan, dates and receipt links. We never see or store your card, UPI or bank details.'],
+  ['Emails and codes','We send sign-in codes and important account and billing emails. We do not send marketing email without asking.'],
+  ['What we never do','We do not sell your data, show ads, or use your scripts to train AI models. Some free AI services you can connect may use what they receive; Settings says which.'],
+  ['Storage on your device','The app stores your work and settings in your browser or app storage. We use no advertising or tracking cookies.'],
+  ['Deleting your data',`Write to ${POL_MAIL} from your account email and we delete your account. Your scripts, notes and sign-in history are then removed from our database. Payment records are kept by Razorpay as the law requires.`],
+  ['Contact',`Questions or requests about your data: ${POL_MAIL}. We answer within 7 working days.`]]],
+ refund:['Refunds and cancellation',[
+  ['Free trial',`New accounts get ${PRICE.days} days of ScriptDesk Pro free. Nothing is charged during the trial. Cancel before it ends and you pay nothing.`],
+  ['Cancelling','Cancel any time from Plan and billing. Pro stays open until the end of the period you paid for, then stops. You are not charged again.'],
+  ['Monthly plan','Monthly payments are not refunded for a part of a month, because you can cancel before the next renewal.'],
+  ['Yearly plan','If you ask within 7 days of a yearly charge, we refund it in full and Pro stops. After 7 days the year runs to its end without a refund.'],
+  ['Charged by mistake','If you were charged twice, charged after you cancelled, or charged when the app did not work for you because of a fault on our side, we refund the charge in full.'],
+  ['How refunds are paid','To the card, UPI account or bank account you paid with, through Razorpay, within 7 working days of our approval. Your bank may take a few more days to show it.'],
+  ['How to ask',`Write to ${POL_MAIL} from your account email with the date of the charge. We reply within 2 working days.`]]],
+ contact:['Contact',[
+  ['Email',`${POL_MAIL}. We answer within 2 working days.`],
+  ['Billing questions','Include your account email and the date of the charge. Razorpay receipts also carry the payment id.'],
+  ['Studios and teams','For a team plan or a demo for your production house, write to the same address.']]]};
+function policyOpen(k){const p=POLICY[k];if(!p)return;const [title,secs]=p;
+  openModal(`<div class="modal-h"><h2>${esc(title)}</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b pol"><p class="pol-d">Last updated ${POL_DATE}</p>${secs.map(([h,t])=>`<h3>${esc(h)}</h3><p>${esc(t)}</p>`).join('')}<p class="pl-legal">${Object.keys(POLICY).filter(x=>x!==k).map(x=>`<button type="button" data-pol="${x}">${esc(POLICY[x][0])}</button>`).join('')}</p></div>`)}
 function profileOpen(){const p=profileGet();let photo=p.photo&&p.photo.startsWith('data:')?p.photo:'';let cleared=false;const idx=lsGet('index')||[];const mine=idx.filter(x=>!x.sample);const scenes=mine.reduce((a,x)=>a+(+x.scenes||0),0);
   openModal(`<div class="modal-h"><h2>Your profile</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b pf-f">
   <div class="pf-top"><div class="pf-av" id="pfAv"></div><div class="pf-acts"><label class="btn sm" for="pfFile">Choose photo</label><input type="file" id="pfFile" accept="image/*" hidden><button type="button" class="btn sm ghost" id="pfRm">Remove photo</button></div></div>
+  <button type="button" class="btn sm" data-plan="open" style="margin:0 0 14px">Plan and billing</button>
   <div class="pf-stats"><div><b>${mine.length}</b><span>Scripts</span></div><div><b>${scenes}</b><span>Scenes</span></div><div><b>${p.role?esc(p.role):'-'}</b><span>Your role</span></div></div>
   <div class="two"><div class="fieldbox"><label for="pfName">Full name</label><input type="text" id="pfName" maxlength="80" autocomplete="name" value="${esc(p.name)}"></div><div class="fieldbox"><label for="pfRole">Role</label><select id="pfRole"><option value="">Choose a role</option>${PF_ROLES.map(r=>`<option${p.role===r?' selected':''}>${esc(r)}</option>`).join('')}</select></div></div>
   <div class="two"><div class="fieldbox"><label for="pfStudio">Production house</label><input type="text" id="pfStudio" maxlength="80" autocomplete="organization" placeholder="Used for new scripts" value="${esc(p.studio)}"></div><div class="fieldbox"><label for="pfCity">City</label><input type="text" id="pfCity" maxlength="60" autocomplete="address-level2" value="${esc(p.city)}"></div></div>
@@ -9333,8 +9515,8 @@ function fbGate(note){return new Promise(async res=>{let fx;
       <nav class="lp-nav" aria-label="About ScriptDesk">
         <details class="lp-dd"><summary>Product <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lp-menu"><p>Script breakdown<small>Cast, locations, costumes, props and art for every scene.</small></p><p>Single line order<small>Day and night, interior and exterior, pages and cast at a glance.</small></p><p>Stripboard and schedule<small>Plan shoot days from the breakdown.</small></p><p>Reports<small>Export to Excel and PDF.</small></p></div></details>
         <details class="lp-dd"><summary>Industries <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lp-menu"><p>Feature films</p><p>Web series</p><p>Short films</p><p>Ad films</p></div></details>
-        <details class="lp-dd"><summary>Pricing</summary><div class="lp-menu"><p>Pricing will be announced at launch.<small>For studio plans, write to us.</small></p><a href="mailto:bhargavwritings4@gmail.com">bhargavwritings4@gmail.com</a></div></details>
-        <details class="lp-dd"><summary>Resources <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lp-menu"><a href="mailto:bhargavwritings4@gmail.com">Contact us<small>bhargavwritings4@gmail.com</small></a><p>Privacy<small>Private scripts are encrypted on this device before they are saved.</small></p></div></details>
+        <details class="lp-dd"><summary>Pricing</summary><div class="lp-menu"><p>ScriptDesk Pro<small>₹699 a month, or ₹6,990 a year (two months free). Taxes included.</small></p><p>14-day free trial<small>No card needed. Cancel any time.</small></p><button type="button" class="lp-mi" data-plan="open">See everything in Pro</button><a href="mailto:bhargavwritings4@gmail.com">Studio and team plans<small>bhargavwritings4@gmail.com</small></a></div></details>
+        <details class="lp-dd"><summary>Resources <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="lp-menu"><a href="mailto:bhargavwritings4@gmail.com">Contact us<small>bhargavwritings4@gmail.com</small></a><p>Privacy<small>Private scripts are encrypted on this device before they are saved.</small></p><button type="button" class="lp-mi" data-pol="privacy">Privacy policy</button><button type="button" class="lp-mi" data-pol="terms">Terms of service</button><button type="button" class="lp-mi" data-pol="refund">Refunds and cancellation</button></div></details>
       </nav>
       <div class="lp-acts"><button type="button" class="lin" data-fb="tin">Login</button><button type="button" class="out" data-fb="tup">Sign Up</button></div></header>
     <div class="lp-hero"><h1 id="ga-h" aria-label="What you write is cinema."><span aria-hidden="true">What you</span><span aria-hidden="true">write is</span><span aria-hidden="true">cinema.</span></h1><span class="lp-dash" aria-hidden="true"></span><p>From screenwriting to production,<br>ScriptDesk turns your story into<br>a complete filmmaking plan.</p></div>
@@ -9380,7 +9562,7 @@ function gaGateOffline(note){const last=gaLastGet();return new Promise(async res
   d.querySelector('[data-r]').onclick=()=>location.reload();document.body.appendChild(d)})}
 async function fbEnter(u,mode,quiet){GA.fb=true;await gaEnter({sub:u.uid,email:u.email,name:u.name||u.email.split('@')[0],picture:u.picture||''},mode,quiet,'f');GA.user.verified=!!u.verified;GA.user.providers=u.providers||[];GA.user.phone=u.phone||'';
   if(!u.verified&&(u.providers||[]).includes('password'))setTimeout(()=>toast('Check your inbox to verify your email. Teams need a verified email.',6000),1200);
-  await svLoad();if(SV.cfg&&!SV.vk)setTimeout(()=>svUnlockAsk({soft:true}),900)}
+  await svLoad();if(SV.cfg&&!SV.vk)setTimeout(()=>svUnlockAsk({soft:true}),900);billLoad()}
 
 /* ---------- vault: the passphrase-protected key for private scripts and notes ---------- */
 const SV={cfg:null,vk:null,priv:null,pub:null,fails:0,until:0};

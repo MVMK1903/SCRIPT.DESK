@@ -63,9 +63,9 @@ const adminStub = {
 const text = (a) => { try { return JSON.stringify(a); } catch (e) { return String(a); } };
 const stubs = {
   'firebase-admin': adminStub,
-  'firebase-functions/v2/https': { HttpsError, onCall: (opts, fn) => fn },
+  'firebase-functions/v2/https': { HttpsError, onCall: (opts, fn) => fn, onRequest: (opts, fn) => fn },
   'firebase-functions/v1': { region: () => ({ auth: { user: () => ({ onCreate: (fn) => fn, onDelete: (fn) => fn }) } }) },
-  'firebase-functions/params': { defineSecret: (n) => ({ value: () => 'secret-' + n }) },
+  'firebase-functions/params': { defineSecret: (n) => ({ value: () => 'secret-' + n }), defineString: (n) => ({ value: () => 'plan_' + n }) },
   'firebase-functions/logger': { warn: (...a) => logs.push(text(a)), info: (...a) => logs.push(text(a)), error: (...a) => logs.push(text(a)), log: (...a) => logs.push(text(a)) },
   nodemailer: { createTransport: () => ({ sendMail: async (m) => { mails.push(m); } }) }
 };

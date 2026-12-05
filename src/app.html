@@ -3091,6 +3091,54 @@ body.pg-max .ab-title[data-prod=""]::after{content:none}
  .appbar .tops .sync:not(.busy):not(.err) span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 }
 @media (max-width:820px){:root:root #fTitle{text-transform:none;letter-spacing:-.01em}}
+
+/* Motion for clickables and the Bibo side panel: each movement answers a click or shows Bibo at work. Off when the person prefers reduced motion */
+@media (prefers-reduced-motion:no-preference){
+ :root:root :is(.btn,.tab,.nav button,.seg button,.wa-tab,.wa-btns button,.wa-act,.wa-fab,.wr-types button,.hx-chips button){transition:transform .24s cubic-bezier(.34,1.56,.64,1),background-color .15s,border-color .15s,color .15s,box-shadow .2s,opacity .15s}
+ :root:root :is(.btn,.tab,.nav button,.seg button,.wa-tab,.wa-btns button,.wa-act,.wr-types button,.hx-chips button):active:not(:disabled){transform:scale(.95);transition-duration:.08s}
+ /* top-bar icons act out what they do */
+ :root:root .appbar .tops .btn[data-ic]::before,:root:root .top .tops .btn[data-ic]::before{transition:transform .38s cubic-bezier(.34,1.56,.64,1)}
+ @media (hover:hover){
+  :root:root #bUndo:hover:not(:disabled)::before{transform:rotate(-32deg)}
+  :root:root #bMail:hover::before{transform:translate(1px,-2px) rotate(-8deg)}
+  :root:root :is(#bAll,#bMx,#bMp):hover:not(:disabled)::before{transform:translateY(2px)}
+  :root:root #bProjects:hover::before{transform:scale(1.14)}
+  :root:root #bHl:hover::before{transform:rotate(-16deg) translateY(-1px)}
+  #bRun:hover:not(:disabled) .bibo{animation:biboWave .7s ease-in-out}
+ }
+ :root:root #bUndo:active:not(:disabled)::before{transform:rotate(-200deg);transition-duration:.3s}
+ :root:root :is(#bAll,#bMx,#bMp):active:not(:disabled)::before{animation:sdDrop .45s ease-out}
+ @keyframes sdDrop{0%{transform:translateY(0)}45%{transform:translateY(5px);opacity:.4}46%{transform:translateY(-6px);opacity:0}100%{transform:none;opacity:1}}
+ #bRun .bibo{transform-origin:50% 90%}
+ @keyframes biboWave{0%,100%{transform:none}25%{transform:translateY(-4px) rotate(-8deg)}55%{transform:translateY(-1px) rotate(6deg)}80%{transform:rotate(-2deg)}}
+
+ /* Bibo side tab: Bibo peeks now and then, the tab slides out a little on hover */
+ .wa-fab .bibo{transform-origin:50% 90%;animation:biboPeek 6s ease-in-out infinite}
+ @keyframes biboPeek{0%,82%,100%{transform:none}86%{transform:translateY(-3px) rotate(-7deg)}90%{transform:rotate(5deg)}94%{transform:rotate(-2deg)}}
+ @media (hover:hover){body.wr-write .wa-fab:hover{transform:translateX(-5px)}}
+ /* panel opens: its parts arrive one after another, Bibo waves hello */
+ body.wa-open .wr-ai>*{animation:waIn .4s cubic-bezier(.2,.8,.2,1) both}
+ body.wa-open .wr-ai>:nth-child(2){animation-delay:.05s}body.wa-open .wr-ai>:nth-child(3){animation-delay:.1s}body.wa-open .wr-ai>:nth-child(4){animation-delay:.15s}body.wa-open .wr-ai>:nth-child(n+5){animation-delay:.2s}
+ @keyframes waIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+ body.wa-open .wa-hd .bibo{transform-origin:50% 90%;animation:biboWave .8s .25s ease-in-out both}
+ .wa-x{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background-color .15s}.wa-x:hover{transform:rotate(90deg)}
+ /* tabs and panes */
+ .wa-tab[aria-selected=true]{animation:waPill .3s cubic-bezier(.34,1.56,.64,1)}
+ @keyframes waPill{from{transform:scale(.9);opacity:.6}to{transform:none;opacity:1}}
+ .wa-pane:not([hidden]){animation:waPane .28s cubic-bezier(.2,.8,.2,1) both}
+ @keyframes waPane{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+ @media (hover:hover){.wa-act:hover{transform:translateX(3px)}}
+ /* Bibo at work: it bobs, a line sweeps above the answers */
+ .wr-ai:has(.wa-think) .wa-hd .bibo{animation:biboBob .9s ease-in-out infinite}
+ .wa-res{position:relative}
+ .wa-res::before{content:"";position:absolute;top:-1px;left:0;height:2px;width:34%;border-radius:2px;background:var(--accent);opacity:0;pointer-events:none}
+ .wr-ai:has(.wa-think) .wa-res::before{animation:waSweep 1.3s ease-in-out infinite}
+ @keyframes waSweep{0%{opacity:0;transform:translateX(-10%)}20%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateX(200%)}}
+ /* answers rise in one by one */
+ #wrAIout>*{animation:waOpt .42s cubic-bezier(.2,.8,.2,1) both}
+ #wrAIout>:nth-child(2){animation-delay:.07s}#wrAIout>:nth-child(3){animation-delay:.14s}#wrAIout>:nth-child(4){animation-delay:.21s}#wrAIout>:nth-child(n+5){animation-delay:.28s}
+ @keyframes waOpt{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+}
 </style>
 <script>try{var k=localStorage.getItem("scriptdesk.look");document.documentElement.dataset.look="savera";document.documentElement.dataset.theme=k==="dark"?"dark":"light"}catch(e){document.documentElement.dataset.look="savera";document.documentElement.dataset.theme="light"}</script>
 

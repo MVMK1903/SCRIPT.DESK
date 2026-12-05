@@ -2667,6 +2667,16 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 }
 .sk-h{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--muted)}
 /* ---------- Bibo, the assistant inside ScriptDesk ---------- */
+/* Bibo welcome when a script opens */
+#biboHi{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;gap:12px;align-items:center;max-width:min(380px,calc(100vw - 24px));padding:12px 14px 12px 10px;border-radius:16px;background:var(--bg);color:var(--fg);border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+#biboHi .bibo{width:56px;height:56px;margin:0;vertical-align:0;transform-origin:50% 90%}
+#biboHi b{display:block;font-size:15px;font-weight:600}#biboHi span{display:block;font-size:13px;opacity:.75;margin-top:2px}
+#biboHi button{flex:none;align-self:flex-start;background:none;border:0;color:inherit;opacity:.6;font-size:18px;line-height:1;min-width:32px;min-height:32px;border-radius:8px;cursor:pointer}
+#biboHi button:hover,#biboHi button:focus-visible{opacity:1;background:rgba(127,127,127,.15)}
+@media (max-width:600px){#biboHi{left:12px;right:12px;bottom:12px;max-width:none}}
+@media (prefers-reduced-motion:no-preference){#biboHi{animation:biboHiIn .45s cubic-bezier(.2,.8,.2,1) both}#biboHi .bibo{animation:biboWave .9s .35s ease-in-out both}#biboHi.out{animation:biboHiOut .3s ease-in both}}
+@keyframes biboHiIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes biboHiOut{to{opacity:0;transform:translateY(16px)}}
 .bibo{width:24px;height:24px;vertical-align:-7px;margin-right:6px;flex:none;object-fit:contain}
 .bibo.work{width:32px;height:32px;vertical-align:middle;margin-right:8px;transform-origin:50% 90%;animation:biboBob 1.2s ease-in-out infinite}
 #job{display:inline-flex;align-items:center}
@@ -8265,7 +8275,7 @@ $('#bMail').onclick=()=>openMail();$('#bMx').onclick=()=>exportPage('xlsx');$('#
 $('#fTitle').addEventListener('change',e=>{if(!P)return;P.title=e.target.value.trim()||'Untitled film';logChange(`Film title set to ${P.title}`,'x',true);touch([])});
 $('#fProd').addEventListener('change',e=>{if(!P)return;P.production=e.target.value.trim();logChange(`Production house set to ${P.production||'—'}`,'x',true);touch([])});
 
-async function openProject(id){const ie=(lsGet('index')||[]).find(x=>x.id===id);if(ie&&ie.space==='o'){otpForget();if(!GA.user){toast('Sign in to open this locked script.');return}if(!(await otpAsk(id,ie.title)))return}else otpForget();if(ie&&GA.fb&&spSecure(ie.space||'me')&&ie.space!=='o'&&!SV.vk){if(!(await svUnlockAsk({why:'This screenplay is end-to-end encrypted. Unlock your vault to open it.'})))return}const p=await loadProject(id);if(!p){toast('That project could not be opened.');return}await flushNow();P=p;undoStack.length=0;$('#bUndo').disabled=true;lsSet('last',id);page='home';render()} /* opening a script always lands on Home, Overview */
+async function openProject(id){const ie=(lsGet('index')||[]).find(x=>x.id===id);if(ie&&ie.space==='o'){otpForget();if(!GA.user){toast('Sign in to open this locked script.');return}if(!(await otpAsk(id,ie.title)))return}else otpForget();if(ie&&GA.fb&&spSecure(ie.space||'me')&&ie.space!=='o'&&!SV.vk){if(!(await svUnlockAsk({why:'This screenplay is end-to-end encrypted. Unlock your vault to open it.'})))return}const p=await loadProject(id);if(!p){toast('That project could not be opened.');return}await flushNow();P=p;undoStack.length=0;$('#bUndo').disabled=true;lsSet('last',id);page='home';render();biboWelcome()} /* opening a script always lands on Home, Overview */
 async function flushNow(){if(P&&(dirty.meta||dirty.draft||dirty.scenes.size)){clearTimeout(flushT);await flush()}}
 async function profileJob(id){if(JOB)return;if(!AI.sample){noAI('Bibo needs ScriptDesk opened inside Claude. You can type profiles by hand.');return}snapshot();startJob(id?'Writing profile':'Writing character profiles',0);
   try{await aiProfiles(id);logChange(id?`${aName(id)} profile rewritten by Bibo`:'Character profiles written by Bibo','profile',true);touch([]);toast('Profiles written. Edit anything you like.')}catch(e){toast(e&&e.code==='cancelled'?'Stopped.':errMsg(e),5000)}finally{endJob();render(true)}}
@@ -8427,6 +8437,13 @@ const BSX={buf:{},loading:null,proc:null,on(){return true}};
 const BSX_VOL={click:.5,start:.55,complete:.55,error:.5,proc:.2};
 async function biboSfxLoad(){if(BSX.loading)return BSX.loading;BSX.loading=(async()=>{try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)return;const dc=new C(1,1,44100);
   for(const k of Object.keys(BIBO_SFX_DATA)){try{const bin=atob(BIBO_SFX_DATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);BSX.buf[k]=await dc.decodeAudioData(u.buffer)}catch(e){}}}catch(e){}})();return BSX.loading}
+function biboWelcome(){if(!P||P.sample)return;const old=document.getElementById('biboHi');if(old)old.remove();
+  const nm=((profileGet().name||'').trim().split(/\s+/)[0])||'';const n=(P.scenes||[]).length;
+  const d=document.createElement('div');d.id='biboHi';d.setAttribute('role','status');
+  d.innerHTML=`<img class="bibo" src="${BIBO_IMG}" alt="" width="56" height="56"><div><b>Welcome back${nm?', '+esc(nm):''}</b><span>${esc(P.title||'Untitled')} is open${n?' · '+n+(n===1?' scene':' scenes'):''}. Ask me anything.</span></div><button type="button" aria-label="Dismiss">×</button>`;
+  document.body.appendChild(d);try{biboSfx('click')}catch(e){}
+  const bye=()=>{if(!d.isConnected)return;d.classList.add('out');setTimeout(()=>d.remove(),320)};
+  d.querySelector('button').onclick=bye;setTimeout(bye,7000)}
 function biboSfx(k){if(k!=='click')biboProc(false);if(!BSX.on()||document.hidden)return;const b=BSX.buf[k];if(!b){biboSfxLoad();return}const c=bkAudio();if(!c)return;
   try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=BSX_VOL[k]||.5;s.connect(g);g.connect(c.destination);s.start()}catch(e){}}
 /* the thinking loop: fades in, drops to under half after 20 seconds of a long job, fades out when Bibo is done */
@@ -10145,7 +10162,7 @@ const PRIV=(()=>{
   render();pfPaint();
   if(!(navigator.webdriver&&!/[?&]shelf\b/.test(location.search)))shelfOpen(); /* the script shelf is the first thing people see after signing in */
   const lastId=lsGet('last');
-  if(lastId){const p=await loadProject(lastId);if(p){P=p;render()}}
+  if(lastId){const p=await loadProject(lastId);if(p){P=p;render();biboWelcome()}}
   if(!P){const idx=lsGet('index')||[];if(idx.length){const p=await loadProject(idx[0].id);if(p){P=p;render()}}}
   if(!P){const idx=lsGet('index')||[];for(const x of idx){if(x.space==='o')continue;const p=await loadProject(x.id);if(p){P=p;break}}if(P)render()}
   if(!P){if((lsGet('index')||[]).some(x=>x.space&&x.space!=='me')){render()}else{P=sampleProject();saveLocal();render()}}
@@ -10156,7 +10173,7 @@ const PRIV=(()=>{
   setSync('ok',cloudOK?'Saved to your account':'Saved on this device');
   if(cloudOK&&CDEL.list().length)CDEL.run();
   if(cloudOK){const cloud=(await cloudIndex()).filter(x=>!CDEL.has(x.id));const want=lsGet('last')||(cloud[0]&&cloud[0].id);
-    if(want&&(!P||P.sample||P.id===want)){const p=await loadProject(want);if(p){P=p}}
+    if(want&&(!P||P.sample||P.id===want)){const p=await loadProject(want);if(p){P=p;setTimeout(biboWelcome,400)}}
     if(P&&!P.sample&&!cloud.find(x=>x.id===P.id)){dirty.meta=true;P.scenes.forEach(s=>dirty.scenes.add(s.id));flush()}}
   render(true)})();
 window.addEventListener('pagehide',()=>{saveLocal()});

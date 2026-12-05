@@ -2667,6 +2667,30 @@ button,a,summary,select,label,[role=button],.tab,.btn{-webkit-tap-highlight-colo
 }
 .sk-h{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--muted)}
 /* ---------- Bibo, the assistant inside ScriptDesk ---------- */
+/* Bibo chat */
+#bcFab{position:fixed;right:20px;bottom:20px;z-index:55;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 4px;border-radius:999px;background:var(--bg);color:var(--fg);border:1px solid rgba(127,127,127,.3);box-shadow:0 6px 20px rgba(0,0,0,.16);font:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:48px}
+#bcFab .bibo{width:40px;height:40px;margin:0;vertical-align:0}
+#bcFab:hover{box-shadow:0 8px 26px rgba(0,0,0,.22)}#bcFab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body.bc-on #bcFab,body.wr-write #bcFab,html.sh-on #bcFab,html.sh-on #bcPanel,#bcFab[hidden]{display:none}
+#bcPanel{position:fixed;right:16px;bottom:16px;top:72px;z-index:70;width:min(420px,calc(100vw - 32px));display:flex;flex-direction:column;background:var(--bg);color:var(--fg);border:1px solid rgba(127,127,127,.28);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden}
+#bcPanel[hidden]{display:none}
+#bcPanel header{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-bottom:1px solid rgba(127,127,127,.18)}
+#bcPanel header .bibo{width:32px;height:32px;margin:0;vertical-align:0}#bcPanel header b{font-size:16px}.bc-sub{font-size:12px;color:var(--muted);flex:1}
+.bc-x{background:none;border:0;color:inherit;font-size:22px;line-height:1;min-width:40px;min-height:40px;border-radius:10px;cursor:pointer}.bc-x:hover,.bc-x:focus-visible{background:var(--fill)}
+.bc-list{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.bc-m{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.bc-m.me{align-self:flex-end;background:var(--accent-soft);color:var(--fg);border-bottom-right-radius:4px}
+.bc-m.bo{align-self:flex-start;background:var(--fill);border-bottom-left-radius:4px}
+.bc-did{margin:8px 0 6px;padding-left:18px;font-size:13px}.bc-did li{margin:2px 0}.bc-skip{margin:6px 0;font-size:12px;color:var(--muted)}
+.bc-m .btn{margin-top:4px}
+.bc-hi{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:6px 2px}.bc-hi .bibo{width:48px;height:48px;margin:0}.bc-hi b{font-size:15px}.bc-hi span{font-size:13px;color:var(--muted)}
+.bc-chips{display:flex;flex-wrap:wrap;gap:8px}.bc-chips button{font:inherit;font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.3);background:none;color:inherit;cursor:pointer;min-height:36px}.bc-chips button:hover{background:var(--fill)}
+.bc-form{display:flex;gap:8px;align-items:flex-end;padding:10px;border-top:1px solid rgba(127,127,127,.18)}
+.bc-form textarea{flex:1;resize:none;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;border:1px solid rgba(127,127,127,.35);background:var(--bg);color:var(--fg);max-height:140px}
+.bc-form .btn{min-height:40px}
+#biboHi .bh-chat{margin-top:8px}
+@media (max-width:600px){#bcPanel{inset:0;width:auto;border-radius:0;top:0}#bcFab{right:12px;bottom:12px}}
+@media (prefers-reduced-motion:no-preference){#bcPanel:not([hidden]){animation:biboHiIn .35s cubic-bezier(.2,.8,.2,1) both}}
 /* Bibo welcome when a script opens */
 #biboHi{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;gap:12px;align-items:center;max-width:min(380px,calc(100vw - 24px));padding:12px 14px 12px 10px;border-radius:16px;background:var(--bg);color:var(--fg);border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #biboHi .bibo{width:56px;height:56px;margin:0;vertical-align:0;transform-origin:50% 90%}
@@ -7886,7 +7910,7 @@ function homeDash(){const d=homeData();const last=(()=>{try{return localStorage.
 R.home=()=>P?homeDash():homeWelcome();
 function sampleHidden(){if(VIEW.hideSample)return true;try{return localStorage.getItem('scriptdesk.hideSample')==='1'}catch(e){return false}}
 function tidyHeads(root){root.querySelectorAll('.ph .grow>p').forEach(p=>{if(p.querySelector('button,a,input,select,textarea')||/^Sign in/.test(p.textContent.trim()))return;const h=p.parentNode.querySelector('h1');const t=p.textContent.replace(/\s+/g,' ').trim();if(h&&t)h.title=t;p.remove()})}
-function render(keepScroll){applySbColors();const c=$('#content');const ae=document.activeElement;if(ae&&c.contains(ae)&&(ae.isContentEditable||ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&ae.id!=='q'))){needsRender=true;return}const st=keepScroll?c.scrollTop:0;
+function render(keepScroll){applySbColors();try{bcFab()}catch(e){}const c=$('#content');const ae=document.activeElement;if(ae&&c.contains(ae)&&(ae.isContentEditable||ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&ae.id!=='q'))){needsRender=true;return}const st=keepScroll?c.scrollTop:0;
   $('#nav').innerHTML=navHtml();$('#nav2').innerHTML=navHtml();rememberTab();syncStabs();syncLn();wxApplyView();
   if(page==='projects'){page='home';setTimeout(()=>{try{shelfOpen()}catch(e){}},0)} /* the old Projects page is gone: your scripts live on the shelf */
   if(!P)page='home';
@@ -8437,13 +8461,97 @@ const BSX={buf:{},loading:null,proc:null,on(){return true}};
 const BSX_VOL={click:.5,start:.55,complete:.55,error:.5,proc:.2};
 async function biboSfxLoad(){if(BSX.loading)return BSX.loading;BSX.loading=(async()=>{try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)return;const dc=new C(1,1,44100);
   for(const k of Object.keys(BIBO_SFX_DATA)){try{const bin=atob(BIBO_SFX_DATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);BSX.buf[k]=await dc.decodeAudioData(u.buffer)}catch(e){}}}catch(e){}})();return BSX.loading}
+/* ================= Bibo chat: ask about the project, or ask for changes ================= */
+const BC={open:false,busy:false,msgs:[],lastUndo:-1};
+const BC_FIELDS={desc:'Description',title:'Scene title',loc:'Location',eff:'Effect / time',notes:'Notes',mood:'Mood and purpose',setup:'Setup',timeline:'Timeline',crowd:'Juniors / crowd',artists:'Artists',sd:'Song',fd:'Fight / stunt'};
+function bcContext(){const lim=P.scenes.length>120?90:220;
+  const arts=P.artists.map(a=>`${a.name}${a.designation?' | '+a.designation:''}${a.actor?' | actor: '+a.actor:''}${a.tier?' | '+a.tier:''}`).join('\n');
+  const sc=P.scenes.map(s=>{const L=[`SC ${s.no} | ${eff(s)} | ${s.loc}${s.title?' | '+s.title:''}`];if(s.desc)L.push(' desc: '+cut(s.desc,lim));
+    if(s.artists.length)L.push(' artists: '+s.artists.map(aName).join(', '));
+    if(s.costumes.length)L.push(' costumes: '+s.costumes.map(c=>(c.a?aName(c.a):c.n)+': '+c.c).join('; '));
+    LK.forEach(k=>{if((s[k]||[]).length)L.push(' '+k+': '+s[k].join(', '))});
+    if(s.song)L.push(' song: '+(s.song.unit||'')+' '+(s.song.d||''));if(s.fight)L.push(' fight: '+(s.fight.unit||'')+' '+(s.fight.d||''));
+    if(s.notes)L.push(' notes: '+cut(s.notes,120));return L.join('\n')}).join('\n');
+  return (`FILM: ${P.title||'Untitled'}${P.production?' ('+P.production+')':''}\nCHARACTERS:\n${arts||'none'}\nSCENES:\n${sc}`).slice(0,90000)}
+const BC_RULES=`You are Bibo, the assistant inside ScriptDesk, a film pre-production app (script breakdown, single line orders, costumes, props, locations, schedules). The user is a filmmaker, often Telugu/Hindi/Indian; they may write in English, Tinglish or an Indian language. Reply in the same language they used, short and plain.
+Answer questions only from the project data given. If something is not in the data, say so.
+When the user asks to change something, return actions. Never invent scene numbers or characters that are not in the data. If the request is unclear (which scene? which character?), ask one short question and return no actions.
+Action types (use names and scene numbers exactly as in the data):
+{"type":"set_scene","scene":"<no>","field":"desc|title|loc|eff|notes|mood|setup|timeline|crowd|artists|sd|fd","value":"<new full value>"}
+{"type":"set_list","scene":"<no>","list":"<one of: ${Object.keys(LISTS).join(', ')}>","value":["<full new list>"]}
+{"type":"set_costume","scene":"<no or ALL>","artist":"<character>","costume":"<costume text>"}
+{"type":"rename_character","from":"<old>","to":"<new>"}
+{"type":"set_character","artist":"<character>","field":"actor|designation|phone|tier","value":"<value>"}
+{"type":"rename_location","from":"<old>","to":"<new>"}
+{"type":"rename_item","list":"<list>","from":"<old item>","to":"<new item, empty to remove everywhere>"}
+"eff" is like "INT / NIGHT". "artists" and "crowd" are comma-separated. For set_scene and set_list give the complete new value, keeping what should stay.
+Return only JSON: {"reply":"<what you did or the answer>","actions":[...]}`;
+function bcScene(no){const k=U(String(no||'').replace(/^(SC|SCENE)\s*(NO\.?)?\s*/i,'')).trim();return P.scenes.find(s=>U(s.no)===k)}
+function bcApply(list){const done=[],skip=[];const sids=new Set();
+  const add=(msg,key,ids)=>{done.push(msg);logChange('Bibo · '+msg,key);(ids||[]).forEach(i=>sids.add(i))};
+  for(const a of list.slice(0,60)){try{const t=a&&a.type;
+    if(t==='set_scene'){const s=bcScene(a.scene);const f=String(a.field||'');if(!s||!BC_FIELDS[f]){skip.push(`Scene ${a.scene||'?'} · ${f}`);continue}
+      const v=String(a.value??'').slice(0,4000);setSceneField(s,f,v);add(`Sc ${s.no} · ${BC_FIELDS[f]} → "${cut(v,60)||'—'}"`,f==='crowd'?'crowd':f,[s.id])}
+    else if(t==='set_list'){const s=bcScene(a.scene);const k=String(a.list||'');if(!s||!LISTS[k]){skip.push(`Scene ${a.scene||'?'} · ${k}`);continue}
+      s[k]=uniq((Array.isArray(a.value)?a.value:splitList(a.value)).map(x=>cleanItem?cleanItem(String(x)):String(x).trim()).filter(Boolean));s.locked[k]=1;add(`Sc ${s.no} · ${LISTS[k]} → ${cut(s[k].join(', '),60)||'—'}`,k,[s.id])}
+    else if(t==='set_costume'){const ar=findArtist(a.artist);const c=String(a.costume||'').trim().slice(0,400);if(!ar||!c){skip.push(`Costume for ${a.artist||'?'}`);continue}
+      const all=/^all$/i.test(String(a.scene||''));const ss=all?P.scenes.filter(s=>s.artists.includes(ar.id)):[bcScene(a.scene)].filter(Boolean);
+      if(!ss.length){skip.push(`Costume for ${ar.name} in scene ${a.scene}`);continue}
+      ss.forEach(s=>{const i=s.costumes.findIndex(x=>x.a===ar.id);if(i>=0)s.costumes[i].c=c;else s.costumes.push({a:ar.id,n:'',c});s.locked.costumes=1;if(!s.artists.includes(ar.id))s.artists.push(ar.id)});
+      add(`${ar.name} costume in ${all?ss.length+' scenes':'Sc '+ss[0].no} → "${cut(c,50)}"`,'costumes',ss.map(s=>s.id))}
+    else if(t==='rename_character'){const ar=findArtist(a.from);const nn=U(String(a.to||'')).trim();if(!ar||!nn){skip.push(`Rename ${a.from||'?'}`);continue}
+      const other=findArtist(nn);if(other&&other.id!==ar.id){skip.push(`${nn} already exists`);continue}const old=ar.name;const ids=renameArtistAll(ar,nn,true);add(`${old} renamed to ${nn} everywhere (${ids.length} scenes)`,'rename',ids)}
+    else if(t==='set_character'){const ar=findArtist(a.artist);const f=String(a.field||'');if(!ar||!['actor','designation','phone','tier'].includes(f)){skip.push(`${a.artist||'?'} · ${f}`);continue}
+      let v=String(a.value??'').trim().slice(0,120);if(f==='designation')v=U(v);if(f==='tier')v=/prim|main|lead/i.test(v)?'Primary':'Secondary';ar[f]=v;ar.locked=1;add(`${ar.name} · ${f} → ${v||'—'}`,f==='tier'?'tier':'artistInfo',[])}
+    else if(t==='rename_location'){const from=U(String(a.from||'')).trim(),to=U(String(a.to||'')).trim();const ss=P.scenes.filter(s=>U(s.loc)===from);if(!ss.length||!to){skip.push(`Location ${a.from||'?'}`);continue}
+      ss.forEach(s=>{s.loc=to;s.locked.loc=1});add(`Location ${from} → ${to} (${ss.length} scenes)`,'loc',ss.map(s=>s.id))}
+    else if(t==='rename_item'){const k=String(a.list||'');const old=String(a.from||'').trim().toLowerCase();if(!LISTS[k]||!old){skip.push(`Item ${a.from||'?'}`);continue}const nv=String(a.to||'').trim();const ids=[];
+      P.scenes.forEach(s=>{const i=(s[k]||[]).findIndex(x=>x.toLowerCase()===old);if(i>=0){if(nv)s[k][i]=nv;else s[k].splice(i,1);s[k]=uniq(s[k]);s.locked[k]=1;ids.push(s.id)}});
+      if(!ids.length){skip.push(`${a.from} not found in ${LISTS[k]}`);continue}add(`${LISTS[k]}: ${a.from} → ${nv||'removed'} (${ids.length} scenes)`,k,ids)}
+    else if(t)skip.push(String(t))}catch(e){skip.push(String(a&&a.type||'change'))}}
+  return {done,skip,sids:[...sids]}}
+function bcDraw(){const box=document.getElementById('bcList');if(!box)return;
+  box.innerHTML=BC.msgs.length?BC.msgs.map((m,i)=>`<div class="bc-m ${m.me?'me':'bo'}">${esc(m.t).replace(/\n/g,'<br>')}${m.done&&m.done.length?`<ul class="bc-did">${m.done.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${m.skip&&m.skip.length?`<p class="bc-skip">Could not do: ${esc(m.skip.join('; '))}</p>`:''}${m.undo!=null?`<button type="button" class="btn sm ghost" data-bcundo="${i}">${m.undone?'Undone':'Undo these changes'}</button>`:''}</div>`).join('')
+    :`<div class="bc-hi"><img class="bibo" src="${BIBO_IMG}" alt="" width="48" height="48"><b>Hi${(profileGet().name||'').trim()?', '+esc(profileGet().name.trim().split(/\s+/)[0]):''}. Ask me about ${esc(P?P.title||'this script':'your script')}.</b><span>I can answer questions and change things for you: descriptions, character names, costumes, props, locations. Every change can be undone.</span></div>
+      <div class="bc-chips">${['Which scenes have the most characters?','How many night scenes are there?','List the props for scene 1'].map(x=>`<button type="button" data-bcq="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+  if(BC.busy)box.insertAdjacentHTML('beforeend','<div class="bc-m bo"><div class="wa-think"><i></i><i></i><i></i><span>Bibo is thinking</span></div></div>');
+  box.scrollTop=box.scrollHeight}
+function bcOpen(on){let p=document.getElementById('bcPanel');
+  if(!p){p=document.createElement('section');p.id='bcPanel';p.setAttribute('aria-label','Chat with Bibo');p.hidden=true;
+    p.innerHTML=`<header><img class="bibo" src="${BIBO_IMG}" alt="" width="32" height="32"><b>Bibo</b><span class="bc-sub">Your project assistant</span><button type="button" class="bc-x" data-bcx aria-label="Close chat">×</button></header>
+      <div id="bcList" class="bc-list" aria-live="polite"></div>
+      <form id="bcForm" class="bc-form"><textarea id="bcIn" rows="2" maxlength="1500" placeholder="Ask anything, or say what to change" aria-label="Message Bibo"></textarea><button type="submit" class="btn pri sm">Send</button></form>`;
+    document.body.appendChild(p);
+    p.querySelector('#bcForm').addEventListener('submit',e=>{e.preventDefault();bcSend()});
+    p.querySelector('#bcIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();bcSend()}if(e.key==='Escape')bcOpen(false)})}
+  BC.open=on!==false;p.hidden=!BC.open;document.body.classList.toggle('bc-on',BC.open);const f=document.getElementById('bcFab');if(f)f.setAttribute('aria-expanded',String(BC.open));
+  if(BC.open){bcDraw();setTimeout(()=>{const i=document.getElementById('bcIn');if(i)i.focus()},60);try{biboSfx('click')}catch(e){}}}
+async function bcSend(q){const inp=document.getElementById('bcIn');q=String(q??(inp?inp.value:'')).trim();if(!q||BC.busy||!P)return;if(inp)inp.value='';
+  BC.msgs.push({me:1,t:q});
+  if(!AI.sample){BC.msgs.push({t:'I need a service for Bibo to answer. Open Settings and connect one (free options are available).'});bcDraw();return}
+  BC.busy=true;bcDraw();biboProc(true);
+  const hist=BC.msgs.slice(-9,-1).map(m=>(m.me?'User: ':'Bibo: ')+m.t+(m.done&&m.done.length?' [done: '+m.done.join('; ')+']':'')).join('\n');
+  try{const r=await ask(BC_RULES+'\n\nPROJECT DATA:\n'+bcContext()+(hist?'\n\nCONVERSATION SO FAR:\n'+hist:'')+'\n\nUser: '+q,{modelTier:'complex'});
+    const acts=r&&Array.isArray(r.actions)?r.actions.filter(x=>x&&typeof x==='object'):[];let m={t:String((r&&r.reply)||'').trim()||'Done.'};
+    if(acts.length){snapshot();const mark=undoStack.length;const res=bcApply(acts);m.done=res.done;m.skip=res.skip;
+      if(res.done.length){touch(res.sids);renderChecksBtn&&renderChecksBtn();render(true);m.undo=mark}else{undoStack.pop();$('#bUndo').disabled=!undoStack.length}}
+    BC.msgs.push(m);biboSfx('complete')}
+  catch(e){BC.msgs.push({t:e&&e.code==='plan_locked'?'Your trial has ended, so I can only read. Subscribe to keep working with me.':errMsg(e)});biboSfx('error')}
+  finally{BC.busy=false;biboProc(false);bcDraw()}}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-bcx],[data-bcq],[data-bcundo],#bcFab,[data-bcopen]');if(!t)return;
+  if(t.id==='bcFab'||t.dataset.bcopen!==undefined){const h=document.getElementById('biboHi');if(h)h.remove();bcOpen(!BC.open||t.dataset.bcopen!==undefined);return}
+  if(t.dataset.bcx!==undefined){bcOpen(false);return}
+  if(t.dataset.bcq){bcSend(t.dataset.bcq);return}
+  if(t.dataset.bcundo){const m=BC.msgs[+t.dataset.bcundo];if(!m||m.undone)return;if(undoStack.length!==m.undo){toast('Other edits came after this. Use the Undo button at the top, step by step.');return}undo();m.undone=1;bcDraw()}});
+function bcFab(){let f=document.getElementById('bcFab');if(!f){f=document.createElement('button');f.type='button';f.id='bcFab';f.setAttribute('aria-label','Chat with Bibo');f.setAttribute('aria-expanded','false');f.innerHTML=`<img class="bibo" src="${BIBO_IMG}" alt="" width="40" height="40"><span>Chat</span>`;document.body.appendChild(f)}
+  f.hidden=!P||P.sample||document.documentElement.classList.contains('sh-on')}
 function biboWelcome(){if(!P||P.sample)return;const old=document.getElementById('biboHi');if(old)old.remove();
   const nm=((profileGet().name||'').trim().split(/\s+/)[0])||'';const n=(P.scenes||[]).length;
   const d=document.createElement('div');d.id='biboHi';d.setAttribute('role','status');
-  d.innerHTML=`<img class="bibo" src="${BIBO_IMG}" alt="" width="56" height="56"><div><b>Welcome back${nm?', '+esc(nm):''}</b><span>${esc(P.title||'Untitled')} is open${n?' · '+n+(n===1?' scene':' scenes'):''}. Ask me anything.</span></div><button type="button" aria-label="Dismiss">×</button>`;
+  d.innerHTML=`<img class="bibo" src="${BIBO_IMG}" alt="" width="56" height="56"><div><b>Welcome back${nm?', '+esc(nm):''}</b><span>${esc(P.title||'Untitled')} is open${n?' · '+n+(n===1?' scene':' scenes'):''}. Ask me anything.</span><button type="button" class="btn sm pri bh-chat" data-bcopen>Chat with Bibo</button></div><button type="button" aria-label="Dismiss">×</button>`;
   document.body.appendChild(d);try{biboSfx('click')}catch(e){}
   const bye=()=>{if(!d.isConnected)return;d.classList.add('out');setTimeout(()=>d.remove(),320)};
-  d.querySelector('button').onclick=bye;setTimeout(bye,7000)}
+  d.querySelector('button[aria-label="Dismiss"]').onclick=bye;setTimeout(bye,7000)}
 function biboSfx(k){if(k!=='click')biboProc(false);if(!BSX.on()||document.hidden)return;const b=BSX.buf[k];if(!b){biboSfxLoad();return}const c=bkAudio();if(!c)return;
   try{const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=BSX_VOL[k]||.5;s.connect(g);g.connect(c.destination);s.start()}catch(e){}}
 /* the thinking loop: fades in, drops to under half after 20 seconds of a long job, fades out when Bibo is done */

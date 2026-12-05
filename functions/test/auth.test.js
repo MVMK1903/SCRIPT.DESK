@@ -124,7 +124,7 @@ test('account triggers: profile on create, everything removed on delete', async 
   await onUserCreate({ uid: 'u1', email: 'a@b.com' });
   const p = h.store.get('profiles/u1');
   assert.equal(p.plan, 'trial'); assert.deepEqual(Object.keys(p).sort(), ['bill', 'createdAt', 'plan', 'prefs']);
-  assert.equal(p.bill.status, 'trial'); assert.equal(p.bill.trialEnds - p.createdAt, 14 * 86400000);
+  assert.equal(p.bill.status, 'trial'); assert.equal(p.bill.trialEnds - p.createdAt, 7 * 86400000);
   h.store.set('users/u1/projects/p1', { x: 1 }); h.store.set('users/u2/projects/p1', { x: 1 });
   h.store.set('publicKeys/u1', {}); h.store.set('otpKeys/u1_p1', { owner: 'u1' }); h.store.set('otpKeys/u2_p1', { owner: 'u2' });
   h.store.set('otpCodes/u1_p1', {}); h.store.set('otpCodes/u2_p1', {});

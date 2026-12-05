@@ -7,7 +7,7 @@ Two plans, each monthly or yearly (two months free), taxes included:
 | Pro | ₹3,000 | ₹30,000 | 1 | 2 |
 | Ultra Pro | ₹6,000 | ₹60,000 | 3 | 5 |
 
-Every new account gets a **14-day free trial of Pro** (no card). Prices and limits live in `PLANS` in `src/app.html`; the
+Every new account gets a **7-day free trial of Pro** (no card) with **3 free document downloads**. Prices and limits live in `PLANS` in `src/app.html`; the
 amounts charged come from the Razorpay plans, so change both together.
 
 The script limit counts the owner's own scripts (not the sample, not team scripts) and stops new scripts, imports and
@@ -19,7 +19,9 @@ locked. The Claude preview always stays open.
 
 ## What happens after the trial
 
-Scripts stay open to read and download (Excel, PDF, email). Writing, imports and Bibo ask for Pro. A failed renewal keeps
+Scripts stay open to read, and their backup file is always free. Report downloads (any Excel, PDF or other file, and
+emails with attachments) use the 3 free downloads, counted on the server (`useDownload`) across the trial and after it,
+until the person subscribes. Writing, imports and Bibo ask for a plan. A failed renewal keeps
 Pro open for 3 days while Razorpay retries. Cancelling keeps Pro to the end of the paid period; cancelling during the
 trial stops the subscription and nothing is charged. Moving between plans or periods happens at the next renewal;
 Razorpay cannot change a UPI Autopay subscription, so those people cancel and subscribe to the other plan.
@@ -42,7 +44,7 @@ Razorpay cannot change a UPI Autopay subscription, so those people cancel and su
    - put the plan ids in `functions/.env`: `RZP_PLAN_PRO_MONTH`, `RZP_PLAN_PRO_YEAR`, `RZP_PLAN_ULTRA_MONTH`,
      `RZP_PLAN_ULTRA_YEAR`
 7. **Deploy**: run the "Deploy ScriptDesk server (Firebase)" workflow, or `firebase deploy --only functions,firestore:rules`.
-   New functions: `subStatus`, `subCreate`, `subVerify`, `subCancel`, `subChange`, `subInvoices`, `rzpWebhook`.
+   New functions: `subStatus`, `useDownload`, `subCreate`, `subVerify`, `subCancel`, `subChange`, `subInvoices`, `rzpWebhook`.
 8. **Webhook** (Account & Settings → Webhooks → Add): URL
    `https://asia-south1-scriptdesk-3bed2.cloudfunctions.net/rzpWebhook`, the secret from step 6, and these events:
    subscription.authenticated, activated, charged, pending, halted, cancelled, completed, paused, resumed, updated.

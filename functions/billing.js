@@ -3,7 +3,8 @@
 // each monthly or yearly.
 //
 // The plan lives only on the server, in profiles/{uid}.bill, which the database rules stop every app from writing. The app
-// reads it to decide what is open. Every new account gets a 14-day trial with no card. Subscribing during the trial sets
+// reads it to decide what is open. Every new account gets a 7-day trial with no card, with 3 free
+// document downloads (counted here, so they cannot be reset on the device). Subscribing during the trial sets
 // up the payment mandate now and charges from the day the trial ends. After the trial or a lapsed subscription, the app
 // keeps scripts open to read and download; only writing and Bibo need Pro.
 //
@@ -17,7 +18,8 @@ const { OPTS, RZP_KEY_ID, RZP_KEY_SECRET, RZP_WEBHOOK_SECRET, RZP_PLAN_PRO_MONTH
 const { db, signedIn } = require('./common');
 
 const DAY = 86400000;
-const TRIAL_DAYS = 14;
+const TRIAL_DAYS = 7;
+const FREE_DOWNLOADS = 3;    // during the trial and after it, until the person subscribes
 const GRACE_DAYS = 3;          // a failed renewal keeps Pro open this long while Razorpay retries
 const CYCLES = { month: 120, year: 10 }; // ten years; the person can cancel any time
 const API = 'https://api.razorpay.com/v1';
@@ -50,7 +52,8 @@ function view(b, now = Date.now()) {
   else if (b.status === 'cancelled' || b.status === 'completed') pro = now < end;
   return {
     status: b.status || 'none', pro, tier: b.tier || 'pro', period: b.period || null, switchTo: b.switchTo || null, trialEnds: b.trialEnds || null, periodEnd: end || null,
-    chargeAt: b.chargeAt || null, cancelAtEnd: !!b.cancelAtEnd, checkedAt: now
+    chargeAt: b.chargeAt || null, cancelAtEnd: !!b.cancelAtEnd, checkedAt: now,
+    freeDownloadsLeft: Math.max(0, FREE_DOWNLOADS - (b.freeDownloads || 0))
   };
 }
 
@@ -100,6 +103,22 @@ function merge(bill, s, at) {
 }
 
 exports.subStatus = onCall(OPTS, async (req) => view(await billOf(signedIn(req).uid)));
+
+// A subscriber downloads freely. Anyone else (on the trial, or after it) uses one of FREE_DOWNLOADS, counted once each.
+exports.useDownload = onCall(OPTS, async (req) => {
+  const { uid } = signedIn(req);
+  await billOf(uid);
+  return db().runTransaction(async (tx) => {
+    const d = await tx.get(prof(uid));
+    const bill = (d.exists && d.data().bill) || {};
+    const v = view(bill);
+    if (v.pro && bill.status !== 'trial') return { ok: true, unlimited: true };
+    const used = bill.freeDownloads || 0;
+    if (used >= FREE_DOWNLOADS) return { ok: false, left: 0 };
+    tx.update(prof(uid), { bill: { ...bill, freeDownloads: used + 1 } });
+    return { ok: true, left: FREE_DOWNLOADS - used - 1 };
+  });
+});
 
 // Start a subscription. Returns the id Razorpay Checkout needs; nothing is charged until the person pays there.
 exports.subCreate = onCall({ ...OPTS, secrets: KEYS }, async (req) => {

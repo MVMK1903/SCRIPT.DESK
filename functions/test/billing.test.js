@@ -40,18 +40,18 @@ const subEvent = (event, s, created_at = 100) => ({ event, created_at, payload: 
 test.beforeEach(() => { h.reset(); fakeRzp(); });
 test.after(() => { global.fetch = realFetch; });
 
-test('first check starts a 14-day trial with Pro open; needs sign-in', async () => {
+test('first check starts a 7-day trial with Pro open; needs sign-in', async () => {
   assert.equal((await fails(call(b.subStatus, {}, null))).code, 'unauthenticated');
   const v = await call(b.subStatus);
-  assert.equal(v.status, 'trial'); assert.equal(v.pro, true); assert.equal(v.trialEnds - h.state.now, 14 * DAY);
-  h.state.now += 15 * DAY;
+  assert.equal(v.status, 'trial'); assert.equal(v.pro, true); assert.equal(v.trialEnds - h.state.now, 7 * DAY);
+  h.state.now += 8 * DAY;
   const later = await call(b.subStatus);
   assert.equal(later.pro, false); assert.equal(later.trialEnds, v.trialEnds, 'the trial is not restarted');
 });
 
 test('the app cannot see keys or ids in the status', async () => {
   const v = await call(b.subStatus);
-  assert.deepEqual(Object.keys(v).sort(), ['cancelAtEnd', 'chargeAt', 'checkedAt', 'period', 'periodEnd', 'pro', 'status', 'switchTo', 'tier', 'trialEnds']);
+  assert.deepEqual(Object.keys(v).sort(), ['cancelAtEnd', 'chargeAt', 'checkedAt', 'freeDownloadsLeft', 'period', 'periodEnd', 'pro', 'status', 'switchTo', 'tier', 'trialEnds']);
 });
 
 test('subscribe during the trial: charges start when the trial ends', async () => {
@@ -154,4 +154,19 @@ test('Ultra Pro: its own plan id, remembered as the tier; a bad tier is refused;
   assert.deepEqual(v.switchTo, { tier: 'pro', period: 'year' }); assert.equal(v.tier, 'ultra');
   global.fetch = async () => ({ ok: false, status: 400, json: async () => ({ error: { code: 'BAD_REQUEST_ERROR' } }) });
   assert.equal((await fails(call(b.subChange, { tier: 'ultra', period: 'year' }))).code, 'failed-precondition');
+});
+
+test('three free downloads on the trial and after it, counted on the server; a subscriber downloads freely', async () => {
+  assert.equal((await fails(call(b.useDownload, {}, null))).code, 'unauthenticated');
+  assert.deepEqual(await call(b.useDownload), { ok: true, left: 2 });
+  assert.deepEqual(await call(b.useDownload), { ok: true, left: 1 });
+  assert.deepEqual(await call(b.useDownload), { ok: true, left: 0 });
+  assert.deepEqual(await call(b.useDownload), { ok: false, left: 0 });
+  assert.equal((await call(b.subStatus)).freeDownloadsLeft, 0);
+  h.state.now += 8 * DAY;
+  assert.deepEqual(await call(b.useDownload), { ok: false, left: 0 }, 'still none after the trial');
+  const { subId } = await call(b.subCreate, { tier: 'pro', period: 'month' });
+  const end = Math.floor(h.state.now / 1000) + 30 * 86400;
+  await hook(subEvent('subscription.activated', { id: subId, plan_id: 'plan_RZP_PLAN_PRO_MONTH', status: 'active', current_end: end, notes: { uid: 'u1' } }, 70));
+  assert.deepEqual(await call(b.useDownload), { ok: true, unlimited: true });
 });

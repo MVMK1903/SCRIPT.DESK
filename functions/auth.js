@@ -194,8 +194,8 @@ exports.signupGate = onCall({ ...OPTS, secrets: [GMAIL_USER, GMAIL_APP_PASSWORD]
 // A small, non-sensitive profile for each account: user id, plan, preferences. Never a password or a token.
 const REGION = 'asia-south1';
 exports.onUserCreate = v1.region(REGION).auth.user().onCreate(async (user) => {
-  const now = Date.now(); // every new account starts a 14-day ScriptDesk Pro trial, no card needed
-  await db().doc(`profiles/${user.uid}`).set({ plan: 'trial', prefs: {}, createdAt: now, bill: { status: 'trial', trialEnds: now + 14 * 86400000, updated: now } });
+  const now = Date.now(); // every new account starts a 7-day ScriptDesk Pro trial, no card needed
+  await db().doc(`profiles/${user.uid}`).set({ plan: 'trial', prefs: {}, createdAt: now, bill: { status: 'trial', trialEnds: now + 7 * 86400000, updated: now } });
 });
 
 exports.onUserDelete = v1.region(REGION).auth.user().onDelete(async (user) => {

@@ -1,0 +1,21 @@
+/* Bibo sounds: all five decode; click, job start, thinking loop, done and error play at the right moments; the Settings switch stops them */
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const pg=await (await b.newContext({viewport:{width:1366,height:800}})).newPage();const er=[];pg.on('pageerror',x=>er.push(x.message));
+await pg.addInitScript(()=>{window.__played=[];const st=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...a){const k=Object.keys(BSX.buf).find(k=>BSX.buf[k]===this.buffer);if(k)window.__played.push(k+(this.loop?':loop':''));return st.apply(this,a)}});
+await pg.goto('file://'+process.env.F);await pg.waitForTimeout(1200);
+await pg.evaluate(async()=>{document.getElementById('galock')?.remove();localStorage.removeItem('scriptdesk.biboSound');P=sampleProject();go('breakdown');render();await biboSfxLoad()});
+const r={};
+r.decoded=await pg.evaluate(()=>Object.keys(BSX.buf).sort().join(','));
+r.loopDur=await pg.evaluate(()=>BSX.buf.proc&&BSX.buf.proc.duration.toFixed(2));
+await pg.click('#bRun').catch(()=>{});await pg.waitForTimeout(150);
+r.job=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));startJob('Reading',1);await w(1100);const looping=!!BSX.proc;endJob();await w(50);const stopped=!BSX.proc;
+  startJob('Reading',1);await w(100);JOB.fatal={code:'bad_key'};endJob();await w(50);
+  startJob('Reading',1);await w(100);JOB.ctl.abort();endJob();return {looping,stopped}});
+r.played=await pg.evaluate(()=>window.__played.join(' '));
+await pg.evaluate(()=>{window.__played.length=0;closeModal();openSettings()});await pg.waitForTimeout(300);
+r.hasSwitch=await pg.evaluate(()=>!!document.getElementById('sBiboSnd')&&document.getElementById('sBiboSnd').checked);
+await pg.click('#sBiboSnd');await pg.evaluate(()=>{closeModal();startJob('Reading',1);endJob()});await pg.waitForTimeout(1200);
+r.off=await pg.evaluate(()=>({stored:localStorage.getItem('scriptdesk.biboSound'),played:window.__played.join(' ')}));
+await b.close();
+const ok=r.decoded==='click,complete,error,proc,start'&&r.loopDur==='2.00'&&r.job.looping&&r.job.stopped&&/^click start proc:loop complete start error start$/.test(r.played)&&r.hasSwitch&&r.off.stored==='0'&&r.off.played===''&&!er.length;
+console.log(ok?'ok bibo sounds':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();

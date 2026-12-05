@@ -1,5 +1,6 @@
 'use strict';
-// ScriptDesk Pro subscriptions with Razorpay.
+// ScriptDesk subscriptions with Razorpay: Pro (1 script, 2 team members) and Ultra Pro (3 scripts, 5 team members),
+// each monthly or yearly.
 //
 // The plan lives only on the server, in profiles/{uid}.bill, which the database rules stop every app from writing. The app
 // reads it to decide what is open. Every new account gets a 14-day trial with no card. Subscribing during the trial sets
@@ -12,7 +13,7 @@
 const { onCall, onRequest, HttpsError } = require('firebase-functions/v2/https');
 const logger = require('firebase-functions/logger');
 const crypto = require('crypto');
-const { OPTS, RZP_KEY_ID, RZP_KEY_SECRET, RZP_WEBHOOK_SECRET, RZP_PLAN_MONTH, RZP_PLAN_YEAR } = require('./config');
+const { OPTS, RZP_KEY_ID, RZP_KEY_SECRET, RZP_WEBHOOK_SECRET, RZP_PLAN_PRO_MONTH, RZP_PLAN_PRO_YEAR, RZP_PLAN_ULTRA_MONTH, RZP_PLAN_ULTRA_YEAR } = require('./config');
 const { db, signedIn } = require('./common');
 
 const DAY = 86400000;
@@ -22,7 +23,20 @@ const CYCLES = { month: 120, year: 10 }; // ten years; the person can cancel any
 const API = 'https://api.razorpay.com/v1';
 const KEYS = [RZP_KEY_ID, RZP_KEY_SECRET];
 const prof = (uid) => db().doc(`profiles/${uid}`);
-const periodOf = (planId) => (planId && planId === RZP_PLAN_YEAR.value() ? 'year' : 'month');
+const PLAN_IDS = () => ({ pro: { month: RZP_PLAN_PRO_MONTH.value(), year: RZP_PLAN_PRO_YEAR.value() }, ultra: { month: RZP_PLAN_ULTRA_MONTH.value(), year: RZP_PLAN_ULTRA_YEAR.value() } });
+const planId = (tier, period) => PLAN_IDS()[tier][period];
+// which plan a Razorpay plan id is; an unknown id counts as Pro monthly
+function planOf(id) {
+  const ids = PLAN_IDS();
+  for (const tier of ['pro', 'ultra']) for (const period of ['month', 'year']) if (id && ids[tier][period] === id) return { tier, period };
+  return { tier: 'pro', period: 'month' };
+}
+function choice(d) {
+  const tier = d && d.tier, period = d && d.period;
+  if (tier !== 'pro' && tier !== 'ultra') throw new HttpsError('invalid-argument', 'Choose Pro or Ultra Pro.');
+  if (period !== 'month' && period !== 'year') throw new HttpsError('invalid-argument', 'Choose monthly or yearly.');
+  return { tier, period };
+}
 
 // What the app is told: plain fields, never a key or a payment detail.
 function view(b, now = Date.now()) {
@@ -35,7 +49,7 @@ function view(b, now = Date.now()) {
   else if (b.status === 'pending') pro = now < Math.max(end, b.failedAt || 0) + GRACE_DAYS * DAY;
   else if (b.status === 'cancelled' || b.status === 'completed') pro = now < end;
   return {
-    status: b.status || 'none', pro, period: b.period || null, trialEnds: b.trialEnds || null, periodEnd: end || null,
+    status: b.status || 'none', pro, tier: b.tier || 'pro', period: b.period || null, switchTo: b.switchTo || null, trialEnds: b.trialEnds || null, periodEnd: end || null,
     chargeAt: b.chargeAt || null, cancelAtEnd: !!b.cancelAtEnd, checkedAt: now
   };
 }
@@ -74,7 +88,8 @@ async function saveBill(uid, bill) {
 }
 // Copy what Razorpay says about the subscription onto the account.
 function merge(bill, s, at) {
-  const out = { ...bill, subId: s.id, status: s.status, period: periodOf(s.plan_id), updated: Date.now(), lastEventAt: at || bill.lastEventAt || 0 };
+  const pl = planOf(s.plan_id);
+  const out = { ...bill, subId: s.id, status: s.status, tier: pl.tier, period: pl.period, updated: Date.now(), lastEventAt: at || bill.lastEventAt || 0 };
   if (s.current_end) out.periodEnd = s.current_end * 1000;
   out.chargeAt = s.charge_at ? s.charge_at * 1000 : null;
   if (s.status === 'pending' && bill.status !== 'pending') out.failedAt = Date.now();
@@ -89,19 +104,18 @@ exports.subStatus = onCall(OPTS, async (req) => view(await billOf(signedIn(req).
 // Start a subscription. Returns the id Razorpay Checkout needs; nothing is charged until the person pays there.
 exports.subCreate = onCall({ ...OPTS, secrets: KEYS }, async (req) => {
   const { uid } = signedIn(req);
-  const period = req.data && req.data.period;
-  if (period !== 'month' && period !== 'year') throw new HttpsError('invalid-argument', 'Choose monthly or yearly.');
-  const planId = period === 'year' ? RZP_PLAN_YEAR.value() : RZP_PLAN_MONTH.value();
-  if (!planId) throw new HttpsError('failed-precondition', 'Payments are not set up yet.');
+  const { tier, period } = choice(req.data);
+  const pid = planId(tier, period);
+  if (!pid) throw new HttpsError('failed-precondition', 'Payments are not set up yet.');
   const bill = await billOf(uid);
-  if (['active', 'authenticated', 'pending'].includes(bill.status) && bill.subId) throw new HttpsError('already-exists', 'You already have ScriptDesk Pro. Manage it from Plan and billing.');
+  if (['active', 'authenticated', 'pending'].includes(bill.status) && bill.subId) throw new HttpsError('already-exists', 'You already have a subscription. Manage it from Plan and billing.');
   const now = Date.now();
-  if (bill.pendingSubId && bill.pendingPeriod === period && now - (bill.pendingAt || 0) < 30 * 60000) return { subId: bill.pendingSubId, keyId: RZP_KEY_ID.value() };
-  const body = { plan_id: planId, total_count: CYCLES[period], quantity: 1, customer_notify: 1, notes: { uid } };
+  if (bill.pendingSubId && bill.pendingPlan === pid && now - (bill.pendingAt || 0) < 30 * 60000) return { subId: bill.pendingSubId, keyId: RZP_KEY_ID.value() };
+  const body = { plan_id: pid, total_count: CYCLES[period], quantity: 1, customer_notify: 1, notes: { uid } };
   if (bill.status === 'trial' && bill.trialEnds > now + 5 * 60000) body.start_at = Math.floor(bill.trialEnds / 1000); // charge from the end of the trial
   const s = await rzp('POST', '/subscriptions', body);
-  await prof(uid).update({ bill: { ...bill, pendingSubId: s.id, pendingPeriod: period, pendingAt: now } });
-  logger.info('subscription started', { uid, period });
+  await prof(uid).update({ bill: { ...bill, pendingSubId: s.id, pendingPlan: pid, pendingAt: now } });
+  logger.info('subscription started', { uid, tier, period });
   return { subId: s.id, keyId: RZP_KEY_ID.value() };
 });
 
@@ -131,21 +145,24 @@ exports.subCancel = onCall({ ...OPTS, secrets: KEYS }, async (req) => {
   if (!bill.subId || !['active', 'authenticated', 'pending'].includes(bill.status)) throw new HttpsError('failed-precondition', 'There is no subscription to cancel.');
   const now = bill.status === 'authenticated';
   const s = await rzp('POST', `/subscriptions/${bill.subId}/cancel`, { cancel_at_cycle_end: now ? 0 : 1 });
-  if (now) return saveBill(uid, { ...bill, status: 'trial', subId: null, period: null, chargeAt: null, cancelAtEnd: false, updated: Date.now() });
+  if (now) return saveBill(uid, { ...bill, status: 'trial', subId: null, tier: 'pro', period: null, chargeAt: null, cancelAtEnd: false, updated: Date.now() });
   return saveBill(uid, { ...merge(bill, s), status: s.status === 'cancelled' ? 'cancelled' : bill.status, cancelAtEnd: true });
 });
 
-// Monthly <-> yearly, from the next renewal.
+// Another plan or period (Pro <-> Ultra Pro, monthly <-> yearly), from the next renewal. Razorpay cannot change a UPI
+// Autopay or e-mandate subscription; then the person cancels and subscribes to the other plan when this one ends.
 exports.subChange = onCall({ ...OPTS, secrets: KEYS }, async (req) => {
   const { uid } = signedIn(req);
-  const period = req.data && req.data.period;
-  if (period !== 'month' && period !== 'year') throw new HttpsError('invalid-argument', 'Choose monthly or yearly.');
+  const { tier, period } = choice(req.data);
   const bill = await billOf(uid);
   if (!bill.subId || bill.status !== 'active') throw new HttpsError('failed-precondition', 'Only an active subscription can switch.');
-  if (bill.period === period) return view(bill);
-  const planId = period === 'year' ? RZP_PLAN_YEAR.value() : RZP_PLAN_MONTH.value();
-  await rzp('PATCH', `/subscriptions/${bill.subId}`, { plan_id: planId, remaining_count: CYCLES[period], schedule_change_at: 'cycle_end', customer_notify: 1 });
-  return saveBill(uid, { ...bill, switchTo: period, updated: Date.now() });
+  if ((bill.tier || 'pro') === tier && bill.period === period) return view(bill);
+  try {
+    await rzp('PATCH', `/subscriptions/${bill.subId}`, { plan_id: planId(tier, period), remaining_count: CYCLES[period], schedule_change_at: 'cycle_end', customer_notify: 1 });
+  } catch (e) {
+    throw new HttpsError('failed-precondition', 'This payment method cannot switch plans. Cancel, then subscribe to the other plan when this period ends.');
+  }
+  return saveBill(uid, { ...bill, switchTo: { tier, period }, updated: Date.now() });
 });
 
 // Receipts for this account's subscription.
@@ -186,7 +203,7 @@ exports.rzpWebhook = onRequest({ ...OPTS, secrets: [RZP_WEBHOOK_SECRET] }, async
     if ((bill.subId || bill.pendingSubId) && bill.subId !== s.id && bill.pendingSubId !== s.id) return; // not this account's current one
     if (at && bill.lastEventAt && at < bill.lastEventAt) return;
     const nb = merge(bill, s, at);
-    if (ev.event === 'subscription.charged' && nb.switchTo === nb.period) delete nb.switchTo;
+    if (ev.event === 'subscription.charged' && nb.switchTo && nb.switchTo.tier === nb.tier && nb.switchTo.period === nb.period) delete nb.switchTo;
     const v = view(nb);
     if (d.exists) tx.update(prof(uid), { bill: nb, plan: v.pro ? 'pro' : 'free' });
     else tx.set(prof(uid), { prefs: {}, createdAt: Date.now(), bill: nb, plan: v.pro ? 'pro' : 'free' });

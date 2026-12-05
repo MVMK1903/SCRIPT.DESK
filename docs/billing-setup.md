@@ -1,8 +1,18 @@
 # ScriptDesk Pro: switching on subscriptions
 
-ScriptDesk Pro is one plan: **₹3,000 a month** or **₹30,000 a year** (two months free), taxes included, with a
-**14-day free trial** for every new account (no card). Prices live in `PRICE` in `src/app.html`; the amounts charged come
-from the Razorpay plans, so change both together.
+Two plans, each monthly or yearly (two months free), taxes included:
+
+| Plan | Monthly | Yearly | Scripts | Team members besides the owner |
+| --- | --- | --- | --- | --- |
+| Pro | ₹3,000 | ₹30,000 | 1 | 2 |
+| Ultra Pro | ₹6,000 | ₹60,000 | 3 | 5 |
+
+Every new account gets a **14-day free trial of Pro** (no card). Prices and limits live in `PLANS` in `src/app.html`; the
+amounts charged come from the Razorpay plans, so change both together.
+
+The script limit counts the owner's own scripts (not the sample, not team scripts) and stops new scripts, imports and
+opened backups past it. The team limit stops invitations in the app, and the database rules refuse a team larger than
+the owner's plan allows.
 
 Until the steps below are done, every build stays fully open: the plan screen says "Payments open soon" and nothing is
 locked. The Claude preview always stays open.
@@ -11,7 +21,8 @@ locked. The Claude preview always stays open.
 
 Scripts stay open to read and download (Excel, PDF, email). Writing, imports and Bibo ask for Pro. A failed renewal keeps
 Pro open for 3 days while Razorpay retries. Cancelling keeps Pro to the end of the paid period; cancelling during the
-trial stops the subscription and nothing is charged.
+trial stops the subscription and nothing is charged. Moving between plans or periods happens at the next renewal;
+Razorpay cannot change a UPI Autopay subscription, so those people cancel and subscribe to the other plan.
 
 ## Steps
 
@@ -21,14 +32,15 @@ trial stops the subscription and nothing is charged.
    asks for a **business address** on the contact page: add it to `POLICY.contact` in `src/app.html` first. The website
    was paused on 10 Nov 2026; it has to be live again for KYC.
 3. **Enable Subscriptions** in the Razorpay dashboard (Subscriptions may need a request to Razorpay support).
-4. **Create two plans** (Subscriptions → Plans): "ScriptDesk Pro monthly", period monthly, interval 1, ₹3,000; "ScriptDesk
-   Pro yearly", period yearly, interval 1, ₹30,000. Copy both plan ids (`plan_…`).
+4. **Create four plans** (Subscriptions → Plans): Pro monthly ₹3,000, Pro yearly ₹30,000, Ultra Pro monthly ₹6,000 and
+   Ultra Pro yearly ₹60,000, each with interval 1. Copy the four plan ids (`plan_…`).
 5. **API keys** (Account & Settings → API keys): generate a key pair. Test mode first.
 6. **Server settings**: in the `functions` folder
    - `npx -y firebase-tools@latest functions:secrets:set RZP_KEY_ID`
    - `npx -y firebase-tools@latest functions:secrets:set RZP_KEY_SECRET`
    - `npx -y firebase-tools@latest functions:secrets:set RZP_WEBHOOK_SECRET` (any long random text; use the same in step 8)
-   - put the plan ids in `functions/.env`: `RZP_PLAN_MONTH=plan_…` and `RZP_PLAN_YEAR=plan_…`
+   - put the plan ids in `functions/.env`: `RZP_PLAN_PRO_MONTH`, `RZP_PLAN_PRO_YEAR`, `RZP_PLAN_ULTRA_MONTH`,
+     `RZP_PLAN_ULTRA_YEAR`
 7. **Deploy**: run the "Deploy ScriptDesk server (Firebase)" workflow, or `firebase deploy --only functions,firestore:rules`.
    New functions: `subStatus`, `subCreate`, `subVerify`, `subCancel`, `subChange`, `subInvoices`, `rzpWebhook`.
 8. **Webhook** (Account & Settings → Webhooks → Add): URL

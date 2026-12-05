@@ -23,6 +23,9 @@ await set({status:'trial',pro:true,trialEnds:now+9*D-1000,checkedAt:now});await 
 r.trial=await pg.evaluate(()=>({chip:document.getElementById('bPlan').textContent,hidden:document.getElementById('bPlan').hidden,cta:document.querySelector('.pl-go').textContent,locked:billLocked()}));
 await pg.screenshot({path:OUT+'/plan_trial.png'});
 await pg.click('[data-plan="per"][data-per="year"]');r.year=await pg.evaluate(()=>document.querySelector('.pl-amt').textContent);
+await pg.click('[data-plan="tier"][data-tier="ultra"]');r.ultra=await pg.evaluate(()=>({amt:document.querySelector('.pl-amt').textContent,line:document.querySelector('.pl-lab').textContent,cta:document.querySelector('.pl-go').textContent,cmp:document.querySelector('.pl-cmp').textContent}));
+await pg.evaluate(()=>{BILL.tier='pro';BILL.per='month'});
+r.limits=await pg.evaluate(()=>{const idx=lsGet('index')||[];lsSet('index',[{id:'a1',title:'Mine'}]);const one=billCanAddScript();BILL.v={...BILL.v,status:'active',tier:'ultra',pro:true,periodEnd:Date.now()+9e8};const ultraOne=billCanAddScript();lsSet('index',[{id:'a1'},{id:'a2'},{id:'a3'}]);const ultraThree=billCanAddScript();lsSet('index',idx);return {proAtOne:one,ultraAtOne:ultraOne,ultraAtThree:ultraThree}});
 await set({status:'trial',pro:true,trialEnds:now+2*D,checkedAt:now});await pg.evaluate(()=>{closeModal();go('breakdown');render()});await pg.waitForTimeout(400);
 r.banner=await pg.evaluate(()=>!!document.querySelector('.bill-bn')&&document.querySelector('.bill-bn').textContent.includes('in 2 days'));
 await set({status:'active',pro:true,period:'month',periodEnd:now+20*D,chargeAt:now+20*D,checkedAt:now});await pg.waitForTimeout(450);
@@ -45,5 +48,5 @@ const ph=await page(390,800);await ph.evaluate(()=>{document.getElementById('gal
 r.phoneFits=await ph.evaluate(()=>{const c=document.querySelector('.pl-card').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth});
 await ph.screenshot({path:OUT+'/plan_phone.png'});
 await b.close();
-const ok=r.landing===true&&r.polOver&&r.off.on===false&&r.off.chip&&!r.off.locked&&r.offCard&&r.trial.chip.startsWith('Trial · 9 days')&&!r.trial.hidden&&r.trial.cta==='Subscribe'&&!r.trial.locked&&/30,000/.test(r.year)&&r.banner&&r.active.chipHidden&&!r.active.cta&&r.active.cancel&&r.active.swap&&r.active.inv&&r.pending==='Payment failed'&&r.ended.chip==='Trial ended'&&r.ended.locked&&r.ended.cls&&r.typeBlocked&&r.nudge&&r.biboBlocked&&r.readOpen&&r.phoneFits&&!er.length;
+const ok=r.landing===true&&r.polOver&&r.off.on===false&&r.off.chip&&!r.off.locked&&r.offCard&&r.trial.chip.startsWith('Trial · 9 days')&&!r.trial.hidden&&r.trial.cta==='Subscribe to Pro'&&!r.trial.locked&&/30,000/.test(r.year)&&r.banner&&r.active.chipHidden&&!r.active.cta&&r.active.cancel&&r.active.swap&&r.active.inv&&r.pending==='Payment failed'&&r.ended.chip==='Trial ended'&&r.ended.locked&&r.ended.cls&&r.typeBlocked&&r.nudge&&r.biboBlocked&&r.readOpen&&r.phoneFits&&/60,000\/year/.test(r.ultra.amt)&&/3 scripts and 5 team members/.test(r.ultra.line)&&r.ultra.cta==='Subscribe to Ultra Pro'&&/60,000/.test(r.ultra.cmp)&&r.limits.proAtOne===false&&r.limits.ultraAtOne===true&&r.limits.ultraAtThree===false&&!er.length;
 console.log(ok?'ok billing plan':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();

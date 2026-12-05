@@ -14,6 +14,13 @@ service cloud.firestore {
     function otpEnforced() { return false; }
     function otpPass() { return !otpEnforced() || request.auth.token.get('otpAuth', 0) == request.auth.token.auth_time; }
     function myEmail() { return request.auth.token.email.lower(); }
+    // People a team may hold, owner included: Pro 1 + 2 members, Ultra Pro 1 + 5. Accounts from before plans existed
+    // (no bill on their profile) are not limited.
+    function teamLimit() {
+      let ref = /databases/$(database)/documents/profiles/$(request.auth.uid);
+      let p = exists(ref) ? get(ref).data : {};
+      return !('bill' in p) ? 1000 : (p.bill.get('tier', 'pro') == 'ultra' ? 6 : 3);
+    }
 
     // Each account's own data: projects (and their chunks), notes, sign-in activity, vault record.
     match /users/{uid} {
@@ -43,7 +50,9 @@ service cloud.firestore {
                     && request.resource.data.memberUids == [request.auth.uid];
       allow update: if signedIn() && resource.data.owner == request.auth.uid
                     && request.resource.data.owner == resource.data.owner
-                    && request.auth.uid in request.resource.data.memberUids;
+                    && request.auth.uid in request.resource.data.memberUids
+                    && (request.resource.data.memberUids.size() <= resource.data.memberUids.size()
+                        || request.resource.data.memberUids.size() <= teamLimit());
       allow delete: if signedIn() && resource.data.owner == request.auth.uid;
 
       // The team key, wrapped separately for each member. Only that member can read their copy.

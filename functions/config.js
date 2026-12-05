@@ -10,7 +10,9 @@ module.exports = {
   RZP_KEY_ID: defineSecret('RZP_KEY_ID'),
   RZP_KEY_SECRET: defineSecret('RZP_KEY_SECRET'),
   RZP_WEBHOOK_SECRET: defineSecret('RZP_WEBHOOK_SECRET'),
-  // Plan ids from the Razorpay dashboard (Subscriptions > Plans): ScriptDesk Pro monthly and yearly.
-  RZP_PLAN_MONTH: defineString('RZP_PLAN_MONTH', { default: '' }),
-  RZP_PLAN_YEAR: defineString('RZP_PLAN_YEAR', { default: '' })
+  // Plan ids from the Razorpay dashboard (Subscriptions > Plans): Pro and Ultra Pro, each monthly and yearly.
+  RZP_PLAN_PRO_MONTH: defineString('RZP_PLAN_PRO_MONTH', { default: '' }),
+  RZP_PLAN_PRO_YEAR: defineString('RZP_PLAN_PRO_YEAR', { default: '' }),
+  RZP_PLAN_ULTRA_MONTH: defineString('RZP_PLAN_ULTRA_MONTH', { default: '' }),
+  RZP_PLAN_ULTRA_YEAR: defineString('RZP_PLAN_ULTRA_YEAR', { default: '' })
 };

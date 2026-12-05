@@ -51,41 +51,41 @@ test('first check starts a 14-day trial with Pro open; needs sign-in', async () 
 
 test('the app cannot see keys or ids in the status', async () => {
   const v = await call(b.subStatus);
-  assert.deepEqual(Object.keys(v).sort(), ['cancelAtEnd', 'chargeAt', 'checkedAt', 'period', 'periodEnd', 'pro', 'status', 'trialEnds']);
+  assert.deepEqual(Object.keys(v).sort(), ['cancelAtEnd', 'chargeAt', 'checkedAt', 'period', 'periodEnd', 'pro', 'status', 'switchTo', 'tier', 'trialEnds']);
 });
 
 test('subscribe during the trial: charges start when the trial ends', async () => {
   const st = await call(b.subStatus);
-  const r = await call(b.subCreate, { period: 'month' });
+  const r = await call(b.subCreate, { tier: 'pro', period: 'month' });
   assert.match(r.subId, /^sub_/); assert.equal(r.keyId, 'secret-RZP_KEY_ID');
-  const c = calls[0]; assert.equal(c.body.plan_id, 'plan_RZP_PLAN_MONTH'); assert.equal(c.body.total_count, 120);
+  const c = calls[0]; assert.equal(c.body.plan_id, 'plan_RZP_PLAN_PRO_MONTH'); assert.equal(c.body.total_count, 120);
   assert.equal(c.body.start_at, Math.floor(st.trialEnds / 1000)); assert.equal(c.body.notes.uid, 'u1');
   assert.equal(c.auth, 'Basic ' + Buffer.from('secret-RZP_KEY_ID:secret-RZP_KEY_SECRET').toString('base64'));
-  assert.equal((await call(b.subCreate, { period: 'month' })).subId, r.subId, 'a second press reuses the same subscription');
+  assert.equal((await call(b.subCreate, { tier: 'pro', period: 'month' })).subId, r.subId, 'a second press reuses the same subscription');
   assert.equal(calls.length, 1);
 });
 
 test('yearly uses the yearly plan; bad period is refused', async () => {
-  await call(b.subCreate, { period: 'year' });
-  assert.equal(calls[0].body.plan_id, 'plan_RZP_PLAN_YEAR'); assert.equal(calls[0].body.total_count, 10);
-  assert.equal((await fails(call(b.subCreate, { period: 'week' }))).code, 'invalid-argument');
+  await call(b.subCreate, { tier: 'pro', period: 'year' });
+  assert.equal(calls[0].body.plan_id, 'plan_RZP_PLAN_PRO_YEAR'); assert.equal(calls[0].body.total_count, 10);
+  assert.equal((await fails(call(b.subCreate, { tier: 'pro', period: 'week' }))).code, 'invalid-argument');
 });
 
 test('checkout reply: only the right signature, made with our own subscription id, turns Pro on', async () => {
-  const { subId } = await call(b.subCreate, { period: 'month' });
+  const { subId } = await call(b.subCreate, { tier: 'pro', period: 'month' });
   subs.get(subId).status = 'authenticated';
   const pay = 'pay_ABCDEFGH12345';
   assert.equal((await fails(call(b.subVerify, { paymentId: pay, signature: hmac(KEY, `${pay}|sub_someoneelse`) }))).code, 'permission-denied');
   assert.equal((await fails(call(b.subVerify, { paymentId: pay, signature: 'zz' }))).code, 'invalid-argument');
   const v = await call(b.subVerify, { paymentId: pay, signature: hmac(KEY, `${pay}|${subId}`) });
   assert.equal(v.status, 'authenticated'); assert.equal(v.pro, true); assert.equal(v.period, 'month');
-  assert.equal((await fails(call(b.subCreate, { period: 'month' }))).code, 'already-exists');
+  assert.equal((await fails(call(b.subCreate, { tier: 'pro', period: 'month' }))).code, 'already-exists');
 });
 
 test('webhook: wrong signature refused, renewals and failures update the plan, replays and old events ignored', async () => {
-  const { subId } = await call(b.subCreate, { period: 'month' });
+  const { subId } = await call(b.subCreate, { tier: 'pro', period: 'month' });
   const end = Math.floor(h.state.now / 1000) + 30 * 86400;
-  const s = { id: subId, plan_id: 'plan_RZP_PLAN_MONTH', status: 'active', current_end: end, charge_at: end, notes: { uid: 'u1' } };
+  const s = { id: subId, plan_id: 'plan_RZP_PLAN_PRO_MONTH', status: 'active', current_end: end, charge_at: end, notes: { uid: 'u1' } };
   assert.equal(await hook(subEvent('subscription.charged', s), 'f'.repeat(64)), 401);
   assert.equal(await hook(subEvent('subscription.charged', s), ''), 401);
   assert.equal(await hook(subEvent('subscription.charged', s, 200), undefined, 'evt_1'), 200);
@@ -106,7 +106,7 @@ test('webhook: wrong signature refused, renewals and failures update the plan, r
 });
 
 test('webhook ignores subscriptions that do not belong to the account and events with no account', async () => {
-  await call(b.subCreate, { period: 'month' });
+  await call(b.subCreate, { tier: 'pro', period: 'month' });
   assert.equal(await hook(subEvent('subscription.charged', { id: 'sub_OTHER', status: 'active', notes: { uid: 'u1' } })), 200);
   assert.equal((await call(b.subStatus)).status, 'trial');
   assert.equal(await hook(subEvent('subscription.charged', { id: 'sub_X', status: 'active', notes: {} })), 200);
@@ -114,15 +114,15 @@ test('webhook ignores subscriptions that do not belong to the account and events
 });
 
 test('cancel during the trial stops now; cancel after it keeps Pro to the end of the paid period', async () => {
-  const { subId } = await call(b.subCreate, { period: 'month' });
+  const { subId } = await call(b.subCreate, { tier: 'pro', period: 'month' });
   subs.get(subId).status = 'authenticated';
   const pay = 'pay_ABCDEFGH12345';
   await call(b.subVerify, { paymentId: pay, signature: hmac(KEY, `${pay}|${subId}`) });
   let v = await call(b.subCancel);
   assert.equal(calls.at(-1).body.cancel_at_cycle_end, 0); assert.equal(v.status, 'trial'); assert.equal(v.pro, true);
   // now a running subscription
-  const r2 = await call(b.subCreate, { period: 'year' }); const end = Math.floor(h.state.now / 1000) + 365 * 86400;
-  await hook(subEvent('subscription.activated', { id: r2.subId, plan_id: 'plan_RZP_PLAN_YEAR', status: 'active', current_end: end, notes: { uid: 'u1' } }, 900));
+  const r2 = await call(b.subCreate, { tier: 'pro', period: 'year' }); const end = Math.floor(h.state.now / 1000) + 365 * 86400;
+  await hook(subEvent('subscription.activated', { id: r2.subId, plan_id: 'plan_RZP_PLAN_PRO_YEAR', status: 'active', current_end: end, notes: { uid: 'u1' } }, 900));
   subs.get(r2.subId).status = 'active';
   v = await call(b.subCancel);
   assert.equal(calls.at(-1).body.cancel_at_cycle_end, 1); assert.equal(v.cancelAtEnd, true); assert.equal(v.pro, true); assert.equal(v.period, 'year');
@@ -131,13 +131,27 @@ test('cancel during the trial stops now; cancel after it keeps Pro to the end of
 
 test('receipts only pass safe https links', async () => {
   assert.deepEqual((await call(b.subInvoices)).items, []);
-  await call(b.subCreate, { period: 'month' });
+  await call(b.subCreate, { tier: 'pro', period: 'month' });
   const { items } = await call(b.subInvoices);
   assert.equal(items.length, 2); assert.equal(items[0].url, 'https://rzp.io/i/abc'); assert.equal(items[1].url, null); assert.equal(items[0].amount, 69900);
 });
 
 test('Razorpay down: a plain message, nothing saved', async () => {
   global.fetch = async () => ({ ok: false, status: 500, json: async () => ({}) });
-  assert.equal((await fails(call(b.subCreate, { period: 'month' }))).code, 'unavailable');
+  assert.equal((await fails(call(b.subCreate, { tier: 'pro', period: 'month' }))).code, 'unavailable');
   assert.equal(h.store.get('profiles/u1').bill.pendingSubId, undefined);
+});
+
+test('Ultra Pro: its own plan id, remembered as the tier; a bad tier is refused; switching asks Razorpay to change at renewal', async () => {
+  assert.equal((await fails(call(b.subCreate, { tier: 'gold', period: 'month' }))).code, 'invalid-argument');
+  const { subId } = await call(b.subCreate, { tier: 'ultra', period: 'month' });
+  assert.equal(calls[0].body.plan_id, 'plan_RZP_PLAN_ULTRA_MONTH');
+  const end = Math.floor(h.state.now / 1000) + 30 * 86400;
+  await hook(subEvent('subscription.activated', { id: subId, plan_id: 'plan_RZP_PLAN_ULTRA_MONTH', status: 'active', current_end: end, notes: { uid: 'u1' } }, 50));
+  let v = await call(b.subStatus); assert.equal(v.tier, 'ultra'); assert.equal(v.period, 'month');
+  v = await call(b.subChange, { tier: 'pro', period: 'year' });
+  assert.equal(calls.at(-1).method, 'PATCH'); assert.equal(calls.at(-1).body.plan_id, 'plan_RZP_PLAN_PRO_YEAR'); assert.equal(calls.at(-1).body.schedule_change_at, 'cycle_end');
+  assert.deepEqual(v.switchTo, { tier: 'pro', period: 'year' }); assert.equal(v.tier, 'ultra');
+  global.fetch = async () => ({ ok: false, status: 400, json: async () => ({ error: { code: 'BAD_REQUEST_ERROR' } }) });
+  assert.equal((await fails(call(b.subChange, { tier: 'ultra', period: 'year' }))).code, 'failed-precondition');
 });

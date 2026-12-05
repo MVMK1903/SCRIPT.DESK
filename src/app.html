@@ -2499,7 +2499,10 @@ body:has(#galock) .ov{z-index:9999}
 .sh-pop ul{margin:0;padding:0}
 /* sidebar */
 .sh-side{background:var(--sh-side);border-right:1px solid var(--sh-line);padding:32px 12px 24px;display:flex;flex-direction:column;overflow:auto;position:relative;z-index:2}
-.sh-studio{display:flex;align-items:center;gap:15px;padding:0 16px;font-size:17px;font-weight:500}
+.sh-studio{display:flex;align-items:center;gap:15px;padding:8px 16px;font-size:17px;font-weight:500;background:none;border:0;color:inherit;font-family:inherit;text-align:left;width:100%;cursor:pointer;border-radius:10px}
+.sh-studio em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-studio:hover{background:rgba(127,127,127,.12)}
+.sh-studio:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .sh-studio span{width:43px;height:43px;border-radius:50%;background:#3b3734;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:18px;flex:none}
 .sh-new{display:flex;align-items:center;gap:16px;margin:34px 16px 36px;height:51px;padding:0 24px;border:0;border-radius:26px;background:linear-gradient(180deg,#bd2422,#a71c1b);color:#fff!important;font:500 17px "Plus Jakarta Sans",system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(179,32,31,.28)}
 .sh-new:hover{background:var(--sh-red-h)}
@@ -8231,7 +8234,7 @@ function profileOpen(){const p=profileGet();let photo=p.photo&&p.photo.startsWit
   document.getElementById('pfSave').onclick=()=>{const g=id=>document.getElementById(id).value.trim();const em=g('pfEmail');if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('That email address does not look right.');document.getElementById('pfEmail').focus();return}
    const o={name:g('pfName').slice(0,80),role:PF_ROLES.includes(g('pfRole'))?g('pfRole'):'',studio:g('pfStudio').slice(0,80),city:g('pfCity').slice(0,60),email:em.slice(0,120),phone:g('pfPhone').slice(0,30),langs:g('pfLangs').slice(0,100),bio:document.getElementById('pfBio').value.trim().slice(0,300),photo:photo&&photo.startsWith('data:image/jpeg')?photo:'',photoCleared:cleared||undefined};
    if(!lsSet('profile',o)){toast('Your profile could not be saved on this device.');return}
-   pfPaint();closeModal();toast('Profile saved.')}}
+   pfPaint();closeModal();toast('Profile saved.');try{if(document.documentElement.classList.contains('sh-on'))shDraw()}catch(e){}}}
 document.getElementById('bProfile').onclick=profileOpen;
 $('#bTheme').onclick=lookPicker;$('#bTheme').title='Choose your look';$('#bTheme').setAttribute('aria-label','Choose your look');
 setTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
@@ -10043,13 +10046,13 @@ function shDraw(){const s=document.getElementById('shelf');if(!s)return;const bo
     <div class="sh-view" role="group" aria-label="View"><button type="button" data-sh-view="grid" aria-pressed="${SH.view==='grid'}" aria-label="Shelf view">${SH_IC.grid}</button><button type="button" data-sh-view="list" aria-pressed="${SH.view==='list'}" aria-label="List view">${SH_IC.list}</button></div></div>${body}`;
   s.querySelectorAll('.bd-title').forEach(t=>{const av=t.clientWidth*.9;if(!av)return;let w=0;t.querySelectorAll('span').forEach(x=>{w=Math.max(w,x.scrollWidth)});if(w>av){const f=parseFloat(getComputedStyle(t).fontSize);t.style.fontSize=(f*av/w).toFixed(2)+'px'}});
   const me=s.querySelector('.sh-me');const u=GA&&GA.user;if(me){me.innerHTML=u&&u.picture?`<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">`:esc(((u&&(u.name||u.email))||'S')[0].toUpperCase())}
-  const st=s.querySelector('.sh-studio span');if(st)st.textContent=((u&&(u.name||u.email))||'S')[0].toUpperCase();
+  const sn=((profileGet().studio)||'').trim();const st=s.querySelector('.sh-studio span');if(st)st.textContent=(sn||(u&&(u.name||u.email))||'S')[0].toUpperCase();const se=s.querySelector('.sh-studio em');if(se)se.textContent=sn||'My Studio';
   const bell=s.querySelector('.sh-bell i');if(bell){const a=lsGet('activity')||[];bell.hidden=!(a[0]&&a[0].at>(lsGet('bellSeen')||0))}}
 function shBuild(){let s=document.getElementById('shelf');if(s)return s;s=document.createElement('div');s.id='shelf';s.hidden=true;
   s.innerHTML=`<header class="sh-hd"><p class="sh-logo">ScriptDesk</p><ul class="sh-tag" aria-label="What ScriptDesk covers"><li>Screenwriting</li><li>Development</li><li>Production</li></ul>
     <label class="sh-srch">${SH_IC.search}<input id="shQ" type="search" placeholder="Search scripts, projects..." aria-label="Search scripts" autocomplete="off"></label>
     <button type="button" class="sh-bell" aria-label="Recent activity" aria-expanded="false">${SH_IC.bell}<i hidden></i></button><button type="button" class="sh-me" aria-label="Account and security"></button></header>
-    <aside class="sh-side" aria-label="Library"><div class="sh-studio"><span aria-hidden="true">S</span>My Studio</div>
+    <aside class="sh-side" aria-label="Library"><button type="button" class="sh-studio" data-sh-go="studio" aria-label="Your studio and profile"><span aria-hidden="true">S</span><em>My Studio</em></button>
       <button type="button" class="sh-new" data-sh-act="new" aria-haspopup="menu" aria-expanded="false">${SH_IC.plus}New Script</button>
       <nav class="sh-nav" aria-label="Library"><button type="button" data-sh-tab="scripts">${SH_IC.book}Scripts<b>0</b></button><button type="button" data-sh-go="team">${SH_IC.team}Collaboration</button><button type="button" data-sh-tab="archive">${SH_IC.box}Archives</button></nav>
       <div class="sh-sep"></div><nav class="sh-nav" aria-label="More"><button type="button" data-sh-go="settings">${SH_IC.gear}Settings</button><button type="button" data-sh-go="help">${SH_IC.help}Help Center</button></nav></aside>
@@ -10071,6 +10074,7 @@ function shBuild(){let s=document.getElementById('shelf');if(s)return s;s=docume
     if(d.shAct==='new'){const m=s.querySelector('.sh-newm');if(m){m.remove();b.setAttribute('aria-expanded','false');return}b.setAttribute('aria-expanded','true');s.insertAdjacentHTML('beforeend',`<div class="sh-newm sh-menu" role="menu"><button role="menuitem" data-sh-act="write">Write a new script</button><button role="menuitem" data-sh-act="import">Import a script</button></div>`);const nm=s.querySelector('.sh-newm'),r=b.getBoundingClientRect();nm.style.left=Math.max(16,r.left)+'px';nm.style.top=(r.bottom+6)+'px';nm.querySelector('button').focus();return}
     if(d.shAct==='write'||d.shAct==='import'){const m=s.querySelector('.sh-newm');if(m)m.remove();shelfClose();if(d.shAct==='import'){openImport();return}wrNewProject();return}
     if(d.shGo==='team'||b.classList.contains('sh-me')){if(GA.user)(GA.fb?fbAccount:openAccount)();else toast('Sign in to manage your account and teams.');return}
+    if(d.shGo==='studio'){profileOpen();return}
     if(d.shGo==='settings'){openSettings();return}
     if(d.shGo==='help'){openModal(`<div class="modal-h"><h2>Help Center</h2><button class="btn ghost" data-close>Close</button></div><div class="modal-b">${HOME_ITEMS.map(f=>`<h3 style="margin:14px 0 4px">${esc(f.t)}</h3><p class="small muted" style="margin:0 0 6px">${esc(f.s)}</p><ul class="small" style="margin:0 0 8px;padding-left:18px">${f.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')}<p class="small" style="margin-top:16px">Questions or problems: <b>bhargavwritings4@gmail.com</b></p></div>`);return}
     if(b.classList.contains('sh-bell')){shPop(!SH.pop);return}});

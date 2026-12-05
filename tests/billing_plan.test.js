@@ -6,7 +6,7 @@ const OUT=process.env.OUT||'/tmp';
 const page=async(w,h)=>{const pg=await (await b.newContext({viewport:{width:w,height:h}})).newPage();pg.on('pageerror',x=>er.push(x.message+' @ '+(x.stack||'').split('\n').slice(1,4).join(' | ')));await pg.goto('file://'+process.env.F);await pg.waitForTimeout(1200);return pg};
 // 1. landing page pricing and policy (before sign-in)
 let pg=await page(1366,800);
-r.landing=await pg.evaluate(()=>fbGate.toString().includes('₹1,299 a month')&&fbGate.toString().includes('data-pol="refund"'));
+r.landing=await pg.evaluate(()=>fbGate.toString().includes('₹3,000 a month')&&fbGate.toString().includes('data-pol="refund"'));
 await pg.evaluate(()=>{document.getElementById('galock')?.remove();const g=document.createElement('div');g.id='galock';g.className='lp';g.innerHTML='<button data-pol="refund">r</button>';document.body.appendChild(g)});
 await pg.click('#galock [data-pol="refund"]');await pg.waitForTimeout(300);
 r.polOver=await pg.evaluate(()=>{const m=document.querySelector('.modal');return !!m&&m.textContent.includes('Refunds and cancellation')&&document.elementFromPoint(innerWidth/2,innerHeight/2).closest('.modal')!==null});
@@ -17,7 +17,7 @@ await pg.evaluate(()=>planOpen());await pg.waitForTimeout(300);
 r.offCard=await pg.evaluate(()=>document.querySelector('#plCard').textContent.includes('Payments open soon'));
 await pg.screenshot({path:OUT+'/plan_off.png'});
 // 3. billing on: states
-const set=async v=>pg.evaluate(v=>{window.__FB_FAKE_BILL=true;BILL.v=v;BILL.inv=[];billApply();closeModal();planOpen();BILL.inv=[{at:Date.now()-864e5*20,amount:129900,status:'paid',url:'https://rzp.io/i/x'}];document.getElementById('plInv')&&(document.getElementById('plInv').innerHTML=planInvHtml())},v);
+const set=async v=>pg.evaluate(v=>{window.__FB_FAKE_BILL=true;BILL.v=v;BILL.inv=[];billApply();closeModal();planOpen();BILL.inv=[{at:Date.now()-864e5*20,amount:300000,status:'paid',url:'https://rzp.io/i/x'}];document.getElementById('plInv')&&(document.getElementById('plInv').innerHTML=planInvHtml())},v);
 const D=864e5,now=Date.now();
 await set({status:'trial',pro:true,trialEnds:now+9*D-1000,checkedAt:now});await pg.waitForTimeout(450);
 r.trial=await pg.evaluate(()=>({chip:document.getElementById('bPlan').textContent,hidden:document.getElementById('bPlan').hidden,cta:document.querySelector('.pl-go').textContent,locked:billLocked()}));
@@ -26,7 +26,7 @@ await pg.click('[data-plan="per"][data-per="year"]');r.year=await pg.evaluate(()
 await set({status:'trial',pro:true,trialEnds:now+2*D,checkedAt:now});await pg.evaluate(()=>{closeModal();go('breakdown');render()});await pg.waitForTimeout(400);
 r.banner=await pg.evaluate(()=>!!document.querySelector('.bill-bn')&&document.querySelector('.bill-bn').textContent.includes('in 2 days'));
 await set({status:'active',pro:true,period:'month',periodEnd:now+20*D,chargeAt:now+20*D,checkedAt:now});await pg.waitForTimeout(450);
-r.active=await pg.evaluate(()=>({chipHidden:document.getElementById('bPlan').hidden,cta:!!document.querySelector('.pl-go'),cancel:!!document.querySelector('[data-plan="cancel"]'),swap:!!document.querySelector('[data-plan="swap"]'),inv:document.querySelector('.pl-tab')?.textContent.includes('₹1,299')}));
+r.active=await pg.evaluate(()=>({chipHidden:document.getElementById('bPlan').hidden,cta:!!document.querySelector('.pl-go'),cancel:!!document.querySelector('[data-plan="cancel"]'),swap:!!document.querySelector('[data-plan="swap"]'),inv:document.querySelector('.pl-tab')?.textContent.includes('₹3,000')}));
 await pg.screenshot({path:OUT+'/plan_active.png'});
 await set({status:'pending',pro:true,period:'month',periodEnd:now-D,checkedAt:now});r.pending=await pg.evaluate(()=>document.querySelector('.pl-chip').textContent);
 // 4. trial over: locked
@@ -45,5 +45,5 @@ const ph=await page(390,800);await ph.evaluate(()=>{document.getElementById('gal
 r.phoneFits=await ph.evaluate(()=>{const c=document.querySelector('.pl-card').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth});
 await ph.screenshot({path:OUT+'/plan_phone.png'});
 await b.close();
-const ok=r.landing===true&&r.polOver&&r.off.on===false&&r.off.chip&&!r.off.locked&&r.offCard&&r.trial.chip.startsWith('Trial · 9 days')&&!r.trial.hidden&&r.trial.cta==='Subscribe'&&!r.trial.locked&&/12,990/.test(r.year)&&r.banner&&r.active.chipHidden&&!r.active.cta&&r.active.cancel&&r.active.swap&&r.active.inv&&r.pending==='Payment failed'&&r.ended.chip==='Trial ended'&&r.ended.locked&&r.ended.cls&&r.typeBlocked&&r.nudge&&r.biboBlocked&&r.readOpen&&r.phoneFits&&!er.length;
+const ok=r.landing===true&&r.polOver&&r.off.on===false&&r.off.chip&&!r.off.locked&&r.offCard&&r.trial.chip.startsWith('Trial · 9 days')&&!r.trial.hidden&&r.trial.cta==='Subscribe'&&!r.trial.locked&&/30,000/.test(r.year)&&r.banner&&r.active.chipHidden&&!r.active.cta&&r.active.cancel&&r.active.swap&&r.active.inv&&r.pending==='Payment failed'&&r.ended.chip==='Trial ended'&&r.ended.locked&&r.ended.cls&&r.typeBlocked&&r.nudge&&r.biboBlocked&&r.readOpen&&r.phoneFits&&!er.length;
 console.log(ok?'ok billing plan':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();

@@ -1,6 +1,6 @@
 # ScriptDesk Pro: switching on subscriptions
 
-ScriptDesk Pro is one plan: **₹1,299 a month** or **₹12,990 a year** (two months free), taxes included, with a
+ScriptDesk Pro is one plan: **₹3,000 a month** or **₹30,000 a year** (two months free), taxes included, with a
 **14-day free trial** for every new account (no card). Prices live in `PRICE` in `src/app.html`; the amounts charged come
 from the Razorpay plans, so change both together.
 
@@ -21,8 +21,8 @@ trial stops the subscription and nothing is charged.
    asks for a **business address** on the contact page: add it to `POLICY.contact` in `src/app.html` first. The website
    was paused on 10 Nov 2026; it has to be live again for KYC.
 3. **Enable Subscriptions** in the Razorpay dashboard (Subscriptions may need a request to Razorpay support).
-4. **Create two plans** (Subscriptions → Plans): "ScriptDesk Pro monthly", period monthly, interval 1, ₹1,299; "ScriptDesk
-   Pro yearly", period yearly, interval 1, ₹12,990. Copy both plan ids (`plan_…`).
+4. **Create two plans** (Subscriptions → Plans): "ScriptDesk Pro monthly", period monthly, interval 1, ₹3,000; "ScriptDesk
+   Pro yearly", period yearly, interval 1, ₹30,000. Copy both plan ids (`plan_…`).
 5. **API keys** (Account & Settings → API keys): generate a key pair. Test mode first.
 6. **Server settings**: in the `functions` folder
    - `npx -y firebase-tools@latest functions:secrets:set RZP_KEY_ID`

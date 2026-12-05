@@ -8597,7 +8597,7 @@ async function biboWelcomeSnd(){if(document.hidden)return;const c=bkAudio();if(!
 function biboWelcome(){if(!P||P.sample)return;const now=Date.now();if(BWS.last&&BWS.last.id===P.id&&now-BWS.last.at<15000)return;BWS.last={id:P.id,at:now};const old=document.getElementById('biboHi');if(old)old.remove();
   const nm=((profileGet().name||'').trim().split(/\s+/)[0])||'';const n=(P.scenes||[]).length;
   const d=document.createElement('div');d.id='biboHi';d.setAttribute('role','status');
-  d.innerHTML=`<img class="bibo" src="${BIBO_IMG}" alt="" width="56" height="56"><div><b>Welcome back${nm?', '+esc(nm):''}</b><span>${esc(P.title||'Untitled')} is open${n?' · '+n+(n===1?' scene':' scenes'):''}. Tap Ask Bibo to chat with me.</span></div><button type="button" aria-label="Dismiss">×</button>`;
+  d.innerHTML=`<img class="bibo" src="${BIBO_IMG}" alt="" width="56" height="56"><div><b>Hi${nm?' '+esc(nm):''}, I'm Bibo</b><span>Welcome back. ${esc(P.title||'Untitled')} is open${n?' · '+n+(n===1?' scene':' scenes'):''}. Tap Ask Bibo to chat with me.</span></div><button type="button" aria-label="Dismiss">×</button>`;
   document.body.appendChild(d);try{biboWelcomeSnd()}catch(e){}
   const bye=()=>{if(!d.isConnected)return;d.classList.add('out');setTimeout(()=>d.remove(),320)};
   d.querySelector('button[aria-label="Dismiss"]').onclick=bye;setTimeout(bye,7000)}

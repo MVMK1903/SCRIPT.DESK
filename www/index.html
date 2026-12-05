@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-c6jB2o73Fc08s2jLc6TroNhtC/+8yCcor5U0Ak6OD70=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net https://api.razorpay.com https://checkout.razorpay.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-3egjMmpZbHscrlXZmZoEwpRUceTnbSq3CfTUCSdu4Ak=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net https://api.razorpay.com https://checkout.razorpay.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -5393,13 +5393,30 @@ const TTS={eng:null,loading:null,state:'idle',pct:0,err:'',ctx:null,src:null};
 function kLabel(id){const v=K_VOICES.find(x=>x[0]===id);return v?`${v[1]} (${v[2]})`:id}
 function ttsStatusText(){return TTS.state==='ready'?'Natural voices are ready.':TTS.state==='loading'?`Loading the natural voices… ${TTS.pct}%`:TTS.state==='error'?`Could not load the natural voices (${TTS.err}). Device voices are used instead.${TTS.raw?' Technical detail: '+TTS.raw:''}`:'Natural voices are not loaded yet.'}
 function ttsStatusShow(){const el=document.getElementById('ttsSt');if(el)el.textContent=ttsStatusText();const b=document.querySelector('[data-ttsload]');if(b){b.disabled=TTS.state==='loading';b.textContent=TTS.state==='ready'?'Natural voices ready':TTS.state==='loading'?'Loading…':'Load natural voices (about 90 MB, once)'}}
+/* The voice model runs in a background worker. Running it on the page itself froze the whole app while each
+   sentence was being made (and while ~90 MB loaded), so the page now only sends text and plays what comes back. */
+const TTS_WORKER_SRC=`let eng=null;
+self.onmessage=async e=>{const m=e.data||{};try{
+  if(m.t==='load'){if(!eng){const mod=await import(m.url);const prog=p=>{if(p&&typeof p.progress==='number')postMessage({t:'prog',pct:p.progress})};
+    eng=await mod.KokoroTTS.from_pretrained(m.model,{dtype:'q8',device:'wasm',progress_callback:prog})}postMessage({t:'ready'});return}
+  if(m.t==='gen'){const a=await eng.generate(m.text,{voice:m.voice,speed:m.speed});const d=a.audio||a.data||a;const f=d instanceof Float32Array?d:Float32Array.from(d);
+    postMessage({t:'audio',id:m.id,data:f,sr:a.sampling_rate||a.sampleRate||24000},[f.buffer]);return}
+}catch(err){postMessage({t:'err',id:m.id,msg:String(err&&err.message||err).slice(0,200)})}};`;
+TTS.wait=new Map();TTS.seq=0;
+function ttsWorker(){if(TTS.w)return TTS.w;if(typeof Worker==='undefined'||typeof Blob==='undefined')throw new Error('background workers are not available here');
+  const url=URL.createObjectURL(new Blob([TTS_WORKER_SRC],{type:'text/javascript'}));const w=new Worker(url); /* classic worker: module workers from a blob fail in the installed app (file pages) */TTS.w=w;
+  w.onmessage=e=>{const m=e.data||{};if(m.t==='prog'){TTS.pct=Math.max(TTS.pct,Math.min(99,Math.round(m.pct)));ttsStatusShow();return}
+    const k=m.t==='ready'||(m.t==='err'&&m.id==null)?'load':m.id;const p=TTS.wait.get(k);if(!p)return;TTS.wait.delete(k);if(m.t==='err')p.rej(new Error(m.msg));else p.res(m)};
+  w.onerror=e=>{const msg=(e&&e.message)||'the voice worker stopped';TTS.wait.forEach(p=>p.rej(new Error(msg)));TTS.wait.clear()};
+  return w}
+function ttsAsk(msg,key){return new Promise((res,rej)=>{TTS.wait.set(key,{res,rej});try{ttsWorker().postMessage(msg)}catch(e){TTS.wait.delete(key);rej(e)}})}
 async function ttsLoad(){if(TTS.eng)return TTS.eng;if(TTS.loading)return TTS.loading;TTS.state='loading';TTS.pct=0;TTS.err='';ttsStatusShow();
-  TTS.loading=(async()=>{try{const mod=window.SD_TTS_MODULE||await import(KOKORO_URL);const prog=p=>{if(p&&typeof p.progress==='number'){TTS.pct=Math.max(TTS.pct,Math.min(99,Math.round(p.progress)));ttsStatusShow()}};
-      let eng;const gpu=!!(navigator.gpu);
-      try{eng=await mod.KokoroTTS.from_pretrained(KOKORO_MODEL,{dtype:gpu?'fp32':'q8',device:gpu?'webgpu':'wasm',progress_callback:prog})}
-      catch(e){if(!gpu)throw e;eng=await mod.KokoroTTS.from_pretrained(KOKORO_MODEL,{dtype:'q8',device:'wasm',progress_callback:prog})}
+  TTS.loading=(async()=>{try{let eng;
+      if(window.SD_TTS_MODULE){const mod=window.SD_TTS_MODULE;const m=await mod.KokoroTTS.from_pretrained(KOKORO_MODEL,{dtype:'q8',device:'wasm',progress_callback:()=>{}});eng={generate:(x,o)=>m.generate(x,o)}}
+      else{await ttsAsk({t:'load',url:KOKORO_URL,model:KOKORO_MODEL},'load');
+        eng={generate:async(text,o)=>{const id=++TTS.seq;const r=await ttsAsk({t:'gen',id,text,voice:o.voice,speed:o.speed},id);return {audio:r.data,sampling_rate:r.sr}}}}
       TTS.eng=eng;TTS.state='ready';TTS.pct=100;ttsStatusShow();return eng}
-    catch(e){TTS.state='error';TTS.raw=String(e&&e.message||e).slice(0,140);TTS.err=/fetch|network|load/i.test(TTS.raw)?'the model could not be downloaded. This page may block it, or you are offline; the installed app and the web app can download it':TTS.raw;TTS.loading=null;ttsStatusShow();if(document.getElementById('vpBody'))voiceModal();throw e}})();
+    catch(e){TTS.state='error';TTS.raw=String(e&&e.message||e).slice(0,140);TTS.err=/fetch|network|load|import/i.test(TTS.raw)?'the model could not be downloaded. This page may block it, or you are offline; the installed app and the web app can download it':TTS.raw;TTS.loading=null;try{if(TTS.w){TTS.w.terminate();TTS.w=null}}catch(x){}ttsStatusShow();if(document.getElementById('vpBody'))voiceModal();throw e}})();
   return TTS.loading}
 function ttsAudioCtx(){if(!TTS.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;TTS.ctx=new C()}if(TTS.ctx.state==='suspended')TTS.ctx.resume().catch(()=>{});return TTS.ctx}
 async function ttsSynth(text,voice,speed){const eng=await ttsLoad();const a=await eng.generate(text,{voice,speed:Math.max(.6,Math.min(1.4,speed||1))});
@@ -5443,7 +5460,7 @@ const raWait=ms=>new Promise(r=>ms>0?setTimeout(r,ms):r());
 async function raSay(it){const V=VO();const rate=(+V.rate||1)*(it.rm||1);
   if(V.engine==='natural'&&!RA.lang&&TTS.state!=='error'){try{const voice=kVoiceFor(it.who);const buf=await (RA.cache&&RA.cache.get(it)||ttsSynth(it.text,voice,rate));if(RA.cache)RA.cache.delete(it);if(!RA.on)return;await ttsPlay(buf);return}catch(e){if(!RA.on)return;if(TTS.state!=='error'){TTS.state='error';TTS.err='playing failed';console.warn('tts play',e);ttsStatusShow()}toast('Natural voices stopped working, so the device voices take over.',5000)}}
   return new Promise(res=>{const u=new SpeechSynthesisUtterance(it.text);const vp=chVoiceFor(it.who,RA.lang);if(vp.voice){u.voice=vp.voice;u.lang=vp.voice.lang}u.pitch=Math.max(.5,Math.min(1.6,vp.pitch+(it.kind==='a'?-.06:0)));u.rate=Math.max(.5,Math.min(1.8,rate));u.onend=res;u.onerror=res;speechSynthesis.speak(u)})}
-function raPrefetch(){const V=VO();if(V.engine!=='natural'||RA.lang||TTS.state!=='ready')return;RA.cache=RA.cache||new Map();for(let k=RA.i+1;k<=RA.i+2;k++){const it=RA.q[k];if(it&&!RA.cache.has(it)){const p=ttsSynth(it.text,kVoiceFor(it.who),(+V.rate||1)*(it.rm||1));p.catch(()=>{});RA.cache.set(it,p)}}}
+function raPrefetch(){const V=VO();if(V.engine!=='natural'||RA.lang||TTS.state!=='ready')return;RA.cache=RA.cache||new Map();for(let k=RA.i+1;k<=RA.i+1;k++){const it=RA.q[k];if(it&&!RA.cache.has(it)){const p=ttsSynth(it.text,kVoiceFor(it.who),(+V.rate||1)*(it.rm||1));p.catch(()=>{});RA.cache.set(it,p)}}}
 function raStart(){if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){if(VO().engine!=='natural'){toast('Read-aloud is not available in this browser.');return}}
   const d=wrDoc();if(!d)return;wrSave();const kids=[...d.children];let start=Math.max(0,kids.indexOf(wrCur()));while(start>0&&(kids[start].dataset.t==='d'||kids[start].dataset.t==='p'))start--;
   const q=[];let spk=null,om=false,hint='',lastWho=null;for(let i=0;i<kids.length;i++){const el=kids[i],t=el.dataset.t,x=el.textContent.trim();if(t==='h'){om=!!el.dataset.om}

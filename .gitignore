@@ -5,3 +5,7 @@ www/google.json
 config/firebase.json
 functions/.env
 functions/node_modules/
+stt-server/key.json
+stt-server/.env
+stt-server/__pycache__/
+stt-server/tests/__pycache__/

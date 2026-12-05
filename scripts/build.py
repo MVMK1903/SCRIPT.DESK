@@ -135,6 +135,9 @@ def firebase_config():
     # secrets and plan ids set first (see docs). Without it every build stays fully open.
     if keep.get('server') and str(c.get('billing', '')).lower() in ('1', 'true', 'yes'):
         keep['billing'] = True
+    # "stt": "https://..." is the ScriptDesk speech-to-text server (stt-server/). Voice typing stays hidden without it.
+    if keep.get('server') and re.fullmatch(r'https://[A-Za-z0-9.-]+(:\d+)?(/[A-Za-z0-9._~/-]*)?', str(c.get('stt', '')).strip()):
+        keep['stt'] = str(c.get('stt')).strip().rstrip('/')
     return keep if keep.get('apiKey') and keep.get('projectId') else None
 
 def csp_policy(page):
@@ -168,7 +171,7 @@ def headers_file(page):
             '  X-Content-Type-Options: nosniff\n'
             '  X-Frame-Options: DENY\n'
             '  Referrer-Policy: strict-origin-when-cross-origin\n'
-            '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()\n'
+            '  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()\n'
             '  Cross-Origin-Opener-Policy: same-origin-allow-popups\n'
             '  Cross-Origin-Resource-Policy: same-origin\n'
             '/sw.js\n'

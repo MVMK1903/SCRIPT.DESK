@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-etlALjggAhjm+xJ5t0R1J3HEXO7YZLChKubNro660Nw=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net https://api.razorpay.com https://checkout.razorpay.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-98ei+vlaziWrNPs2G8WU2ImNLGVFOuLhm/K8jQayVvY=' 'sha256-y8Liwh2Q3ZnPPRtpC41S9wPbrE05GCOjP1hWVrl+HnQ=' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://accounts.google.com https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http: ws://localhost:* ws://127.0.0.1:*; worker-src 'self' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; frame-src https://accounts.google.com https://*.firebaseapp.com https://*.web.app https://www.google.com https://recaptcha.google.com https://www.recaptcha.net https://api.razorpay.com https://checkout.razorpay.com; media-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="sd-firebase" content="{&quot;apiKey&quot;:&quot;AIzaSyBith21aiHZmoljuHHTYNvjsu3WW996BYI&quot;,&quot;authDomain&quot;:&quot;scriptdesk-3bed2.firebaseapp.com&quot;,&quot;projectId&quot;:&quot;scriptdesk-3bed2&quot;,&quot;appId&quot;:&quot;1:92605570010:web:af45a40ce5169c5a65bee3&quot;,&quot;storageBucket&quot;:&quot;scriptdesk-3bed2.firebasestorage.app&quot;,&quot;messagingSenderId&quot;:&quot;92605570010&quot;}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e4e7ec">
@@ -2706,6 +2706,14 @@ html.sh-on #bcPanel{display:none}
 .bc-form .btn{min-height:40px}
 @media (max-width:600px){#bcPanel{inset:0;width:auto;border-radius:0;top:0}}
 @media (prefers-reduced-motion:no-preference){#bcPanel:not([hidden]){animation:biboHiIn .35s cubic-bezier(.2,.8,.2,1) both}}
+.stt{display:flex;flex-direction:column;gap:4px;align-items:center}
+.stt-mic{width:40px;height:40px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.stt-mic:hover{background:var(--fill)}.stt-mic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stt-mic[data-state="rec"]{background:#c62828;border-color:#c62828;color:#fff}
+.stt-mic[data-state="busy"]{opacity:.6;cursor:progress}
+.stt-lang{font:inherit;font-size:11px;max-width:64px;border:0;background:none;color:var(--muted);padding:0;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.stt-mic[data-state="rec"]{animation:sttPulse 1.4s ease-in-out infinite}}
+@keyframes sttPulse{0%,100%{box-shadow:0 0 0 0 rgba(198,40,40,.45)}50%{box-shadow:0 0 0 8px rgba(198,40,40,0)}}
 /* Bibo welcome when a script opens */
 #biboHi{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;gap:12px;align-items:center;max-width:min(380px,calc(100vw - 24px));padding:12px 14px 12px 10px;border-radius:16px;background:var(--bg);color:var(--fg);border:1px solid rgba(127,127,127,.28);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 #biboHi .bibo{width:56px;height:56px;margin:0;vertical-align:0;transform-origin:50% 90%}
@@ -8476,6 +8484,38 @@ const BSX={buf:{},loading:null,proc:null,on(){return true}};
 const BSX_VOL={click:.5,start:.55,complete:.55,error:.5,proc:.2};
 async function biboSfxLoad(){if(BSX.loading)return BSX.loading;BSX.loading=(async()=>{try{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!C)return;const dc=new C(1,1,44100);
   for(const k of Object.keys(BIBO_SFX_DATA)){try{const bin=atob(BIBO_SFX_DATA[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);BSX.buf[k]=await dc.decodeAudioData(u.buffer)}catch(e){}}}catch(e){}})();return BSX.loading}
+/* ================= Voice typing (runs on the ScriptDesk speech-to-text server, stt-server/) ================= */
+const STT_LANGS=[['te','Telugu'],['hi','Hindi'],['en','English'],['ta','Tamil'],['kn','Kannada'],['ml','Malayalam'],['mr','Marathi'],['bn','Bengali']];
+const STT={rec:null,chunks:[],stream:null,timer:null,busy:false,max:60000};
+function sttOn(){return !!(window.__STT_FAKE||(FB_CFG&&FB_CFG.stt&&FB_SERVER&&GA.fb&&GA.user))&&!!(navigator.mediaDevices&&window.MediaRecorder)}
+function sttLang(){const s=lsGet('sttLang');if(STT_LANGS.some(x=>x[0]===s))return s;const pl=String(profileGet().langs||'').toLowerCase();const hit=STT_LANGS.find(([,n])=>pl.includes(n.toLowerCase()));return hit?hit[0]:'te'}
+function sttMicHtml(){const l=sttLang();return `<div class="stt"><button type="button" class="stt-mic" data-stt="mic" aria-label="Speak instead of typing" aria-pressed="false">${STT_IC}</button><select class="stt-lang" data-stt="lang" aria-label="Language you will speak">${STT_LANGS.map(([k,n])=>`<option value="${k}"${k===l?' selected':''}>${n}</option>`).join('')}</select></div>`}
+const STT_IC='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function sttUi(state,msg){document.querySelectorAll('.stt-mic').forEach(b=>{b.dataset.state=state||'';b.setAttribute('aria-pressed',String(state==='rec'));b.setAttribute('aria-label',state==='rec'?'Stop and convert to text':state==='busy'?'Converting speech to text':'Speak instead of typing')});
+  const i=document.getElementById('bcIn');if(i)i.placeholder=state==='rec'?'Listening… tap the mic to stop':state==='busy'?'Turning your words into text…':'Ask anything, or say what to change';if(msg)toast(msg,4500)}
+async function sttStart(){if(STT.rec||STT.busy)return;let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}})}
+  catch(e){sttUi('',e&&e.name==='NotAllowedError'?'Allow the microphone for ScriptDesk in your browser to use voice typing.':'No microphone was found.');return}
+  const type=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus',''].find(x=>!x||(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(x)));
+  const rec=new MediaRecorder(stream,type?{mimeType:type,audioBitsPerSecond:32000}:undefined);STT.rec=rec;STT.stream=stream;STT.chunks=[];
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)STT.chunks.push(e.data)};
+  rec.onstop=()=>{clearTimeout(STT.timer);stream.getTracks().forEach(t=>t.stop());const blob=new Blob(STT.chunks,{type:rec.mimeType||type||'audio/webm'});STT.rec=null;STT.stream=null;sttSend(blob)};
+  rec.start(1000);sttUi('rec');try{bcIdle()}catch(e){}STT.timer=setTimeout(()=>{if(STT.rec)STT.rec.stop()},STT.max)}
+function sttStop(){if(STT.rec&&STT.rec.state!=='inactive')STT.rec.stop()}
+async function sttSend(blob){if(!blob||blob.size<800){sttUi('','That was too short. Hold the mic a little longer.');return}
+  STT.busy=true;sttUi('busy');
+  try{const tok=window.__STT_FAKE?'test':(GA.fb&&GA.fb.token?await GA.fb.token():null);if(!tok)throw {message:'Sign in to use voice typing.'};
+    const fd=new FormData();fd.append('lang',sttLang());fd.append('audio',blob,'speech.'+(/mp4/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm'));
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),90000);
+    let r;try{r=await fetch(((window.__STT_FAKE&&window.__STT_FAKE.url)||FB_CFG.stt)+'/transcribe',{method:'POST',headers:{Authorization:'Bearer '+tok},body:fd,signal:ctl.signal})}finally{clearTimeout(to)}
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw {message:(j.error&&j.error.message)||'Voice typing failed. Try again.'};
+    const text=String(j.text||'').trim();if(!text){sttUi('','I could not hear any words. Try again closer to the mic.');return}
+    const i=document.getElementById('bcIn');if(i){const v=i.value;i.value=(v&&!/\s$/.test(v)?v+' ':v)+text;i.focus();i.setSelectionRange(i.value.length,i.value.length);try{bcIdle()}catch(e){}}
+    sttUi('')}
+  catch(e){sttUi('',e&&e.name==='AbortError'?'The voice server took too long. Try a shorter recording.':(e&&e.message)||'Voice typing failed. Try again.')}
+  finally{STT.busy=false;if(document.querySelector('.stt-mic[data-state="busy"]'))sttUi('')}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-stt="mic"]');if(!b)return;e.preventDefault();if(STT.rec)sttStop();else sttStart()});
+document.addEventListener('change',e=>{if(e.target&&e.target.dataset&&e.target.dataset.stt==='lang')lsSet('sttLang',e.target.value)});
 /* ================= Bibo chat: ask about the project, or ask for changes ================= */
 const BC={open:false,busy:false,msgs:[],lastUndo:-1};
 const BC_FIELDS={desc:'Description',title:'Scene title',loc:'Location',eff:'Effect / time',notes:'Notes',mood:'Mood and purpose',setup:'Setup',timeline:'Timeline',crowd:'Juniors / crowd',artists:'Artists',sd:'Song',fd:'Fight / stunt'};
@@ -8540,10 +8580,10 @@ function bcOpen(on){let p=document.getElementById('bcPanel');
     p.querySelector('#bcForm').addEventListener('submit',e=>{e.preventDefault();bcSend()});
     ['input','pointerdown','focusin'].forEach(ev=>p.addEventListener(ev,bcIdle));p.querySelector('#bcIn').addEventListener('keydown',e=>{bcIdle();if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();bcSend()}if(e.key==='Escape')bcOpen(false)})}
   BC.open=on!==false;p.hidden=!BC.open;document.body.classList.toggle('bc-on',BC.open);const rb=document.getElementById('bRun');if(rb)rb.setAttribute('aria-expanded',String(BC.open));
-  if(BC.open){const h=document.getElementById('biboHi');if(h)h.remove();bcDraw();setTimeout(()=>{const i=document.getElementById('bcIn');if(i)i.focus()},60);bcIdle()}else clearTimeout(BC.idle)}
+  if(!BC.open)sttStop();if(BC.open){const fm=document.getElementById('bcForm');if(fm&&sttOn()&&!fm.querySelector('.stt'))fm.insertAdjacentHTML('afterbegin',sttMicHtml());const h=document.getElementById('biboHi');if(h)h.remove();bcDraw();setTimeout(()=>{const i=document.getElementById('bcIn');if(i)i.focus()},60);bcIdle()}else clearTimeout(BC.idle)}
 /* the chat closes after a minute with no typing (never while Bibo is still answering) */
 const BC_IDLE_MS=60000;
-function bcIdle(){clearTimeout(BC.idle);if(!BC.open)return;BC.idle=setTimeout(()=>{if(!BC.open)return;if(BC.busy){bcIdle();return}bcOpen(false)},BC_IDLE_MS)}
+function bcIdle(){clearTimeout(BC.idle);if(!BC.open)return;BC.idle=setTimeout(()=>{if(!BC.open)return;if(BC.busy||STT.rec||STT.busy){bcIdle();return}bcOpen(false)},BC_IDLE_MS)}
 async function bcSend(q){const inp=document.getElementById('bcIn');q=String(q??(inp?inp.value:'')).trim();if(!q||BC.busy||!P)return;if(inp)inp.value='';
   BC.msgs.push({me:1,t:q});
   if(!AI.sample){BC.msgs.push({t:'I need a service for Bibo to answer. Open Settings and connect one (free options are available).'});bcDraw();return}
@@ -9621,6 +9661,7 @@ function fbInit(){if(FBX.ready)return FBX.ready;
       list:async p=>(await FS.getDocs(cref(p))).docs.map(d=>({id:d.id,data:d.data()})),
       where:async(p,f,op,v,group)=>(await FS.getDocs(FS.query(group?FS.collectionGroup(db,p):cref(p),FS.where(f,op,v)))).docs.map(d=>({id:d.id,path:d.ref.path,data:d.data()})),
       call:async(name,data)=>(await FN.httpsCallable(fns,name)(data)).data,
+      token:async()=>auth.currentUser?await auth.currentUser.getIdToken():null,
       phoneLink:async(n,el)=>{try{conf=await AU.linkWithPhoneNumber(auth.currentUser,n,recap(el))}catch(e){try{if(rcv)rcv.clear()}catch(x){}rcv=null;throw e}},
       phoneReauth:async(n,el)=>{try{conf=await AU.reauthenticateWithPhoneNumber(auth.currentUser,n,recap(el))}catch(e){try{if(rcv)rcv.clear()}catch(x){}rcv=null;throw e}},
       phoneConfirm:async code=>{if(!conf)throw {code:'auth/code-expired'};await conf.confirm(code);conf=null;try{if(rcv)rcv.clear()}catch(e){}rcv=null;await auth.currentUser.getIdToken(true)}});

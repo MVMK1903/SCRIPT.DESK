@@ -11,10 +11,8 @@ await pg.keyboard.press('Meta+Shift+Digit4');assert.strictEqual(await shown(),tr
 await pg.waitForTimeout(1700);
 await pg.emulateMedia({media:'print'});assert.deepStrictEqual(await pg.evaluate(()=>[...document.body.children].filter(e=>getComputedStyle(e).display!=='none'&&!/^(SCRIPT|STYLE)$/.test(e.tagName)).map(e=>e.id)),['privVeil'],'only the cover prints');
 await pg.emulateMedia({media:'screen'});
-await pg.evaluate(()=>openSettings());await pg.waitForTimeout(300);
-assert.strictEqual(await pg.evaluate(()=>document.getElementById('sPriv').checked),true,'toggle on by default');
-await pg.evaluate(()=>{const c=document.getElementById('sPriv');c.checked=false;c.dispatchEvent(new Event('change',{bubbles:true}))});
-assert.strictEqual(await pg.evaluate(()=>localStorage.getItem('scriptdesk.privacy')),'0','toggle saved');
-await pg.keyboard.press('PrintScreen');assert.strictEqual(await shown(),false,'no veil when switched off');
+await pg.evaluate(()=>{localStorage.setItem('scriptdesk.privacy','0');openSettings()});await pg.waitForTimeout(300);
+assert.strictEqual(await pg.evaluate(()=>!!document.getElementById('sPriv')),false,'no switch in Settings');
+await pg.keyboard.press('PrintScreen');assert.strictEqual(await shown(),true,'still covers even if storage says off');
 assert.deepStrictEqual(errs,[],'no page errors');
 console.log('ok screen privacy');await b.close()})().catch(e=>{console.error(e.message);process.exit(1)});

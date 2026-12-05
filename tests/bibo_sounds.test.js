@@ -13,9 +13,9 @@ r.job=await pg.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));s
   startJob('Reading',1);await w(100);JOB.ctl.abort();endJob();return {looping,stopped}});
 r.played=await pg.evaluate(()=>window.__played.join(' '));
 await pg.evaluate(()=>{window.__played.length=0;closeModal();openSettings()});await pg.waitForTimeout(300);
-r.hasSwitch=await pg.evaluate(()=>!!document.getElementById('sBiboSnd')&&document.getElementById('sBiboSnd').checked);
-await pg.click('#sBiboSnd');await pg.evaluate(()=>{closeModal();startJob('Reading',1);endJob()});await pg.waitForTimeout(1200);
-r.off=await pg.evaluate(()=>({stored:localStorage.getItem('scriptdesk.biboSound'),played:window.__played.join(' ')}));
+r.noSwitch=await pg.evaluate(()=>!document.getElementById('sBiboSnd'));
+await pg.evaluate(()=>{localStorage.setItem('scriptdesk.biboSound','0');closeModal();startJob('Reading',1);endJob()});await pg.waitForTimeout(1200);
+r.off={played:await pg.evaluate(()=>window.__played.join(' '))};
 await b.close();
-const ok=r.decoded==='click,complete,error,proc,start'&&r.loopDur==='2.00'&&r.job.looping&&r.job.stopped&&/^click start proc:loop complete start error start$/.test(r.played)&&r.hasSwitch&&r.off.stored==='0'&&r.off.played===''&&!er.length;
+const ok=r.decoded==='click,complete,error,proc,start'&&r.loopDur==='2.00'&&r.job.looping&&r.job.stopped&&/^click start proc:loop complete start error start$/.test(r.played)&&r.noSwitch&&/start/.test(r.off.played)&&!er.length;
 console.log(ok?'ok bibo sounds':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();

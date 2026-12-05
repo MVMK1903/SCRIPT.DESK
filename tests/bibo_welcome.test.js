@@ -1,10 +1,10 @@
 const {chromium}=require('playwright');
-(async()=>{const b=await chromium.launch();const pg=await b.newPage({viewport:{width:1280,height:800}});const er=[];pg.on('pageerror',e=>er.push(e.message));
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});const pg=await b.newPage({viewport:{width:1280,height:800}});const er=[];pg.on('pageerror',e=>er.push(e.message));
 await pg.goto('file://'+process.env.F);await pg.waitForTimeout(900);
 const r=await pg.evaluate(async()=>{document.querySelectorAll('#galock').forEach(x=>x.remove());lsSet('profile',{name:'Bhargav Madasu'});
  P=sampleProject();P.sample=false;P.id='w1';P.title='Night Has No Mercy';wrFromProject();saveLocal();
- const o={sample:null};await openProject('w1');await new Promise(r=>setTimeout(r,200));
+ const o={sample:null};await openProject('w1');await new Promise(r=>setTimeout(r,600));o.snd=window.__welcomePlayed||0;o.dec=!!(await biboWelcomeLoad())&&BWS.buf.duration.toFixed(1);
  const el=document.getElementById('biboHi');o.text=el?el.innerText.replace(/\n/g,' | '):null;o.img=!!(el&&el.querySelector('img.bibo'));
  el&&el.querySelector('button').click();await new Promise(r=>setTimeout(r,500));o.gone=!document.getElementById('biboHi');
  P=sampleProject();biboWelcome();o.sampleNone=!document.getElementById('biboHi');return o});
-await b.close();const ok=/Welcome back, Bhargav/.test(r.text||'')&&/Night Has No Mercy is open/.test(r.text)&&r.img&&r.gone&&r.sampleNone&&!er.length;console.log(ok?'ok bibo welcome':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();
+await b.close();const ok=/Welcome back, Bhargav/.test(r.text||'')&&/Night Has No Mercy is open/.test(r.text)&&r.img&&r.gone&&r.sampleNone&&+r.dec>1.7&&r.snd===1&&!er.length;console.log(ok?'ok bibo welcome':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();

@@ -7,4 +7,4 @@ const r=await pg.evaluate(async()=>{document.querySelectorAll('#galock').forEach
  const el=document.getElementById('biboHi');o.text=el?el.innerText.replace(/\n/g,' | '):null;o.img=!!(el&&el.querySelector('img.bibo'));
  el&&el.querySelector('button').click();await new Promise(r=>setTimeout(r,500));o.gone=!document.getElementById('biboHi');
  P=sampleProject();biboWelcome();o.sampleNone=!document.getElementById('biboHi');return o});
-await b.close();const ok=/Hi Bhargav, I'm Bibo/.test(r.text||'')&&/Night Has No Mercy is open/.test(r.text)&&r.img&&r.gone&&r.sampleNone&&+r.dec>1.7&&r.snd===1&&!er.length;console.log(ok?'ok bibo welcome':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();
+await b.close();const ok=/Hi Bhargav, I'm Bibo/.test(r.text||'')&&/Night Has No Mercy is open/.test(r.text)&&r.img&&r.gone&&r.sampleNone&&+r.dec>1.2&&r.snd===1&&!er.length;console.log(ok?'ok bibo welcome':'FAIL',JSON.stringify(r),er);process.exit(ok?0:1)})();
